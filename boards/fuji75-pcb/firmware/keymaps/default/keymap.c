@@ -19,8 +19,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     [FN] = LAYOUT(
         QK_BOOT, _______, QK_LOCK, _______, _______, KC_MPLY, KC_MPRV, KC_MNXT, _______, _______, KC_PSCR, KC_SCRL, KC_PAUS, _______,
-        _______, _______, _______, _______, _______, _______, _______, KC_P7,   KC_P8,   KC_P9,   KC_MUTE, KC_VOLD, KC_VOLU, _______, RM_TOGG,
-        _______, _______, _______, _______, _______, _______, _______, KC_P4,   KC_P5,   KC_P6,   _______, _______, _______, _______, _______,
+        _______, _______, _______, _______, _______, _______, _______, KC_P7,   KC_P8,   KC_P9,   KC_MUTE, KC_VOLD, KC_VOLU, DB_TOGG, RM_TOGG,
+        _______, _______, _______, _______, _______, _______, _______, KC_P4,   KC_P5,   KC_P6,   _______, _______, _______, LED_GAUGE,_______,
         KC_NUM,  _______, _______, _______, _______, _______, _______, KC_P1,   KC_P2,   KC_P3,   _______, _______, _______,          KC_HOME,
         _______, _______, _______, _______, _______, _______, _______, KC_P0,   _______, _______, _______, _______, RM_VALU,          KC_END,
         _______, _______, _______,                            _______,          _______, _______, _______, RM_PREV, RM_VALD, RM_NEXT
@@ -46,7 +46,29 @@ static void light_key(uint8_t row, uint8_t col, uint8_t led_min, uint8_t led_max
     rgb_matrix_set_color(index, rgb.r, rgb.g, rgb.b);
 }
 
+// While Fn is held, darkens every key without an Fn action. Reads the live keymap, so it follows VIA remaps.
+static void draw_fn_hints(uint8_t led_min, uint8_t led_max) {
+    if (!layer_state_is(FN)) {
+        return;
+    }
+    for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+        for (uint8_t col = 0; col < MATRIX_COLS; col++) {
+            uint8_t index = g_led_config.matrix_co[row][col];
+            if (index < led_min || index >= led_max) {
+                continue;
+            }
+            // Held keys stay lit, Fn included.
+            keypos_t key = {.row = row, .col = col};
+            if (keymap_key_to_keycode(FN, key) == KC_TRNS && !matrix_is_on(row, col)) {
+                rgb_matrix_set_color(index, 0, 0, 0);
+            }
+        }
+    }
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    draw_fn_hints(led_min, led_max);
+
     led_t led_state = host_keyboard_led_state();
 
     // The Caps key shows Num Lock while Fn is held (Fn+Caps is NumLk).
@@ -57,5 +79,6 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (led_state.scroll_lock) {
         light_key(F11_ROW, F11_COL, led_min, led_max);
     }
-    return false;
+    // True lets the keyboard draw the LED gauge on top.
+    return true;
 }

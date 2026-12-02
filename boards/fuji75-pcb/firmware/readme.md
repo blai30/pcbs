@@ -38,6 +38,7 @@ Enter the bootloader one of these ways:
 - Press Fn+Esc
 - A board with blank flash starts in the bootloader on its own
 - v1.1.0: hold the boot button and press the reset button next to it (SW101). No unplugging needed
+- v1.1.0: press the reset button twice within 200 ms. Every start waits out that window before the keyboard runs
 
 The board shows up as a drive named `RPI-RP2`. Copy the `.uf2` file onto it. It restarts on its own.
 
@@ -57,6 +58,12 @@ The board has no lock LEDs, so the key LEDs show them:
 
 They only show while RGB is on (Fn+Insert). On v1.1.0 the LEDs also lose power while RGB is off and while the PC sleeps.
 
+## Fn hints
+
+Holding Fn turns off every key without an Fn action. The keys that stay lit show what Fn can do. It follows the live keymap, including VIA remaps.
+
+## Idle timeout
+
 The LEDs turn off after 10 minutes without a keypress, indicators included. The next keypress turns them back on. On v1.1.0 they lose power while off. The timeout is `rgb_matrix.timeout` in `keyboard.json` (in ms, 0 turns it off).
 
 ## Brightness
@@ -68,3 +75,30 @@ On v1.1.0 the board measures its LED voltage and adjusts the budget between 300 
 Each frame is measured before it goes out. If it would draw more than the budget, the whole frame scales down evenly. At 800 mA, one full color on every key runs at about 73%. White tops out at about 62 of 255. Fewer lit keys or mixed effects reach full brightness when they stay under budget.
 
 The same build runs on v1.0.0 and v1.1.0. It reads GP0 at startup to tell them apart (tied to GND on v1.1.0, pulled up internally on v1.0.0).
+
+## LED gauge
+
+Hold Fn+Backslash to see the current budget on the number row. Each key is 100 mA, so 1 through 0 is 100 to 1000 mA. The bar goes from red at 1 to green at 0. On v1.0.0 it always shows 8 keys (800 mA). On v1.1.0 it shows 3 to 10 keys as the budget adjusts.
+
+## Console
+
+The firmware can print the LED power state once a second:
+
+1. Press Fn+Backspace to turn on debug output.
+2. Run `qmk console` in QMK MSYS.
+3. Press Fn+Backspace again to turn it off.
+
+Each line looks like this:
+
+```
+led: power 1, fault 0, limited 0, 4880 mV, budget 950 mA, 4170 scans/s
+```
+
+- `power`: the LED power switch is on
+- `fault`: U6 reported a fault and the LEDs are off until RGB is turned back on
+- `limited`: the last frame was scaled down to fit the budget
+- `mV`: the averaged LED voltage (v1.1.0 only, 0 on v1.0.0)
+- `budget`: the current LED budget
+- `scans/s`: matrix scans per second
+
+Debug output is off after every restart.

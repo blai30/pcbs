@@ -3,6 +3,10 @@
 
 #pragma once
 
+// Press reset twice within 200 ms to enter the bootloader. Every start waits out that window first.
+#define RP2040_BOOTLOADER_DOUBLE_TAP_RESET
+#define RP2040_BOOTLOADER_DOUBLE_TAP_RESET_TIMEOUT 200U
+
 // The custom driver skips the automatic WS2812 LED count.
 #define WS2812_LED_COUNT RGB_MATRIX_LED_COUNT
 

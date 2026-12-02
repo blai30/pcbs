@@ -9,6 +9,13 @@
   "keycodes": [
     "qmk_lighting"
   ],
+  "customKeycodes": [
+    {
+      "name": "LED Gauge",
+      "title": "Hold to show the LED current budget on the number row",
+      "shortName": "Gauge"
+    }
+  ],
   "menus": [
     {
       "label": "Lighting",
