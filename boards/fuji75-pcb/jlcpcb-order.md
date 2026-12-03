@@ -112,13 +112,13 @@ Bake Components remark:
 Please bake LED1-LED82 (SK6812MINI-E, LCSC C5149201) before reflow. They are moisture sensitive (MSL 5a). Follow the datasheet or J-STD-033 for bake time and temperature.
 ```
 
-Assembly remark (the box cuts off at 500 characters, this is 491):
+Assembly remark (the box cuts off at 500 characters, this is 454):
 
 ```
 Stabilizers are not in the BOM.
 LED1-LED82 (SK6812MINI-E) are reverse-mount on the bottom, lens facing up through the cutout. Pin 1 (GND) is the pad at the silkscreen triangle. CPL rotations include a 180 degree offset for JLCPCB's library.
 SW1-SW82: coordinates are the socket body center.
-U2 (USBLC6-2SC6): pin 1 at the silkscreen triangle (the preview shows the dot on pin 6). Pin 2 is GND, pin 5 is 5 V. Turned 180 degrees it shorts 5 V to GND.
+U2 (USBLC6-2SC6): pin 1 at the silkscreen triangle. Pin 2 is GND, pin 5 is 5 V. Turned 180 degrees it shorts 5 V to GND.
 U6: pin 1 (IN) at the silkscreen triangle.
 ```
 
@@ -135,11 +135,11 @@ After uploading the BOM and CPL, JLCPCB matches every line by its LCSC number. C
 
 ## Placement preview
 
-The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, LEDs 180). Check every part type:
+The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, U2 90, LEDs 180). Check every part type:
 
 - U1, U3, U4, U5, Q1, J1: the magenta dot sits at the silkscreen triangle, and the part's leads line up with the pads (U4's body lies the long way between its two pad columns)
-- U2: the dot shows on the pin 6 corner (a preview quirk, covered in the assembly remark). The body and pin columns should line up with the pads
-- U6 (bottom, behind J1): the magenta dot at the silkscreen triangle. Pin 2 is GND and pin 1 is the input. U6 has no offset in `fab.py` yet, so check this one first
+- U2: the magenta dot at the silkscreen triangle, and the leads sit on the two pad columns like U6's. The U2 offset wasn't in `fab.py` for the first v1.1.0 order (it was fixed in the preview with one "Rotate Right"), so check this one first
+- U6 (bottom, behind J1): the magenta dot at the silkscreen triangle. Pin 2 is GND and pin 1 is the input. It needs no offset
 - Diodes: the stripe (cathode) faces the row line (down on most keys, right on the five keys at the right edge)
 - LEDs: "GND" sits on the pad next to the silkscreen triangle. Rows 0, 2, and 4 are turned 180 degrees from rows 1, 3, and 5
 - Hotswap sockets: the two pins sit in the plated holes and both metal tabs sit on their pads
