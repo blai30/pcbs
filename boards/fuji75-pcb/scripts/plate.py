@@ -280,15 +280,21 @@ def write_plate(pcb, outline, cutouts, rings):
     plate = pcbnew.CreateEmptyBoard()
     # Same stackup as the PCB: 1.6 mm FR4, white mask, black silkscreen.
     plate.SetDesignSettings(pcb.GetDesignSettings())
+    # One closed polygon per edge, so the Gerber draws each as a continuous loop. JLCPCB read loose
+    # segments as a 14 mm board.
     for shape in [outline, *cutouts]:
-        points = shape.simplify(0.002).exterior.coords
-        for start, end in zip(points, points[1:]):
-            segment = pcbnew.PCB_SHAPE(plate, pcbnew.SHAPE_T_SEGMENT)
-            segment.SetStart(pcbnew.VECTOR2I_MM(*start))
-            segment.SetEnd(pcbnew.VECTOR2I_MM(*end))
-            segment.SetLayer(pcbnew.Edge_Cuts)
-            segment.SetWidth(pcbnew.FromMM(0.05))
-            plate.Add(segment)
+        chain = pcbnew.SHAPE_LINE_CHAIN()
+        for x, y in shape.simplify(0.002).exterior.coords[:-1]:
+            chain.Append(pcbnew.VECTOR2I_MM(x, y))
+        chain.SetClosed(True)
+        edge = pcbnew.SHAPE_POLY_SET()
+        edge.AddOutline(chain)
+        graphic = pcbnew.PCB_SHAPE(plate, pcbnew.SHAPE_T_POLY)
+        graphic.SetPolyShape(edge)
+        graphic.SetFilled(False)
+        graphic.SetWidth(pcbnew.FromMM(0.05))
+        graphic.SetLayer(pcbnew.Edge_Cuts)
+        plate.Add(graphic)
     for ring in rings:
         # Copper plus a matching mask opening.
         for layer in (pcbnew.F_Cu, pcbnew.F_Mask):
