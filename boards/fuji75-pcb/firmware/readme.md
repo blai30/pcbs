@@ -60,7 +60,18 @@ They only show while RGB is on (Fn+Insert). On v1.1.0 the LEDs also lose power w
 
 ## Fn hints
 
-Holding Fn turns off every key without an Fn action. The keys that stay lit show what Fn can do. It follows the live keymap, including VIA remaps.
+Holding Fn turns off every key without an Fn action. The keys that stay lit are colored by what they do:
+
+- Red: firmware (bootloader, keyboard lock, debug)
+- Yellow: system and navigation (Print Screen, Scroll Lock, Pause, Home, End)
+- Green: numpad and Num Lock
+- Blue: media and volume
+- Purple: lighting (RGB controls, LED gauge)
+- White: anything else
+
+The colors follow the brightness setting. Pressing any lighting key (Fn+arrows, Fn+Insert) hides the hints until Fn is released, so the effect and brightness being adjusted show on every key.
+
+It follows the live keymap, including VIA remaps. The lock indicators still show white on top.
 
 ## Idle timeout
 

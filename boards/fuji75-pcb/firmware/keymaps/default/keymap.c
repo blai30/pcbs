@@ -46,9 +46,61 @@ static void light_key(uint8_t row, uint8_t col, uint8_t led_min, uint8_t led_max
     rgb_matrix_set_color(index, rgb.r, rgb.g, rgb.b);
 }
 
-// While Fn is held, darkens every key without an Fn action. Reads the live keymap, so it follows VIA remaps.
+// Fn hint hues by what the key does, on QMK's 0 to 255 hue scale. Anything else shows white.
+#define HINT_FIRMWARE_HUE 0
+#define HINT_SYSTEM_HUE 43
+#define HINT_NUMPAD_HUE 85
+#define HINT_MEDIA_HUE 170
+#define HINT_LIGHTING_HUE 191
+
+// Set by a lighting key under Fn. Hides the hints until Fn is released, so the effect being adjusted shows in full.
+static bool adjusting_lighting = false;
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed && IS_QK_LIGHTING(keycode)) {
+        adjusting_lighting = true;
+    }
+    return true;
+}
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    if (!layer_state_cmp(state, FN)) {
+        adjusting_lighting = false;
+    }
+    return state;
+}
+
+// Follows the brightness setting.
+static hsv_t hint_color(uint16_t keycode) {
+    uint8_t value = rgb_matrix_get_val();
+    switch (keycode) {
+        case QK_BOOT:
+        case QK_LOCK:
+        case DB_TOGG:
+            return (hsv_t){HINT_FIRMWARE_HUE, 255, value};
+        case KC_PSCR:
+        case KC_SCRL:
+        case KC_PAUS:
+        case KC_HOME:
+        case KC_END:
+            return (hsv_t){HINT_SYSTEM_HUE, 255, value};
+        case KC_NUM ... KC_KP_DOT:
+            return (hsv_t){HINT_NUMPAD_HUE, 255, value};
+        case LED_GAUGE:
+            return (hsv_t){HINT_LIGHTING_HUE, 255, value};
+    }
+    if (IS_CONSUMER_KEYCODE(keycode)) {
+        return (hsv_t){HINT_MEDIA_HUE, 255, value};
+    }
+    if (IS_QK_LIGHTING(keycode)) {
+        return (hsv_t){HINT_LIGHTING_HUE, 255, value};
+    }
+    return (hsv_t){0, 0, value};
+}
+
+// While Fn is held, colors each key with an Fn action by category and darkens the rest. Reads the live keymap, so it follows VIA remaps.
 static void draw_fn_hints(uint8_t led_min, uint8_t led_max) {
-    if (!layer_state_is(FN)) {
+    if (!layer_state_is(FN) || adjusting_lighting) {
         return;
     }
     for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
@@ -57,9 +109,13 @@ static void draw_fn_hints(uint8_t led_min, uint8_t led_max) {
             if (index < led_min || index >= led_max) {
                 continue;
             }
-            // Held keys stay lit, Fn included.
-            keypos_t key = {.row = row, .col = col};
-            if (keymap_key_to_keycode(FN, key) == KC_TRNS && !matrix_is_on(row, col)) {
+            keypos_t key     = {.row = row, .col = col};
+            uint16_t keycode = keymap_key_to_keycode(FN, key);
+            if (keycode != KC_TRNS) {
+                rgb_t rgb = hsv_to_rgb(hint_color(keycode));
+                rgb_matrix_set_color(index, rgb.r, rgb.g, rgb.b);
+            } else if (!matrix_is_on(row, col)) {
+                // Held keys keep the effect, Fn included.
                 rgb_matrix_set_color(index, 0, 0, 0);
             }
         }
