@@ -1,0 +1,985 @@
+"""Checks proto75-case.FCStd against the spec. Run from the repo root with freecadcmd:
+
+    "C:/Program Files/FreeCAD 1.1/bin/freecadcmd.exe" boards/proto75/case/check.py
+
+Prints each failure and exits with 1 if there are any.
+"""
+
+import math
+import os
+import sys
+import traceback
+
+import FreeCAD
+import MeshPart
+import Part
+from FreeCAD import BoundBox, Placement, Rotation, Vector
+from shapely import Point, box, unary_union
+from shapely.affinity import translate
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import layout  # noqa: E402
+
+BED = 256.0
+# Changed one at a time to check that the model rebuilds.
+REBUILD = {"AirGap": 2.0, "PadSqueeze": 0.3, "PadThickness": 3.2, "FoamThickness": 3.0, "SeamOffset": 52.0, "LapSplitDepth": 20.25, "ShellClearance": 0.35, "PlateThickness": 1.5, "BarThickness": 6.0, "BarWidth": 32.0, "TongueThickness": 1.4, "HookClearance": 0.4}
+# Checks that only run under the REBUILD changes that can affect them (and on the unchanged model). The
+# closing sweep depends on the clearances and on where the parting plane (the rim) sits. The halves are
+# only rebuilt and checked when the seams or the lap move, and the test slices only on the unchanged model.
+REBUILD_ONLY = {
+    "check_closing": ("ShellClearance", "HookClearance", "PadThickness", "PadSqueeze", "PlateThickness"),
+    "check_halves": ("SeamOffset", "LapSplitDepth"),
+}
+# Bodies the model must have.
+BODIES = ("Case", "Bottom", "Top") + layout.REFERENCE_BODIES
+PARTS = layout.PRINTED_BODIES + layout.TEST_BODIES
+# ISO 14580 M3 head diameter.
+M3_HEAD = 5.5
+# The CNC check samples each face's wall thickness on a grid this fine (mm).
+CNC_GRID = 5.0
+failures = []
+
+
+def fail(message):
+    failures.append(message)
+    # Key names like the arrows don't fit the Windows console's code page.
+    print("FAIL", message.encode("ascii", "backslashreplace").decode())
+
+
+def param_values(params):
+    """Every PARAMETERS value as a plain number. Float properties have no Value."""
+    return {name: getattr(getattr(params, name), "Value", getattr(params, name)) for name in layout.PARAMETERS}
+
+
+def face(polygon, height):
+    """A flat face of a shapely polygon (holes included) at the given height."""
+    wires = [Part.makePolygon([Vector(x, y, height) for x, y in ring.coords]) for ring in [polygon.exterior, *polygon.interiors]]
+    return Part.makeFace(wires, "Part::FaceMakerBullseye")
+
+
+def slab(polygon, top, bottom, frame):
+    """A plate-frame polygon (or multipolygon) extruded between plate heights bottom and top, placed in the case."""
+    parts = getattr(polygon, "geoms", [polygon])
+    solid = Part.makeCompound([face(part, bottom).extrude(Vector(0, 0, top - bottom)) for part in parts]) if len(parts) > 1 else face(polygon, bottom).extrude(Vector(0, 0, top - bottom))
+    solid.Placement = frame
+    return solid
+
+
+def prism(polygon, bottom, top):
+    """A case (X, Y) polygon extruded between case heights bottom and top."""
+    return face(polygon, bottom).extrude(Vector(0, 0, top - bottom))
+
+
+def overlap(first, second):
+    # An empty intersection comes back as a null shape.
+    common = first.common(second)
+    return 0 if common.isNull() else common.Volume
+
+
+def case_box(x0, y0, z0, x1, y1, z1):
+    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, Vector(x0, y0, z0))
+
+
+def check_derived(params, values):
+    derived = layout.derive(values)
+    for name in layout.DERIVED:
+        actual = getattr(params, name).Value
+        if abs(actual - derived[name]) > 1e-6:
+            fail("Params.%s is %.4f, layout.derive says %.4f" % (name, actual, derived[name]))
+
+
+def broken_features(doc):
+    return [obj.Label for obj in doc.Objects if "Invalid" in obj.State or "Error" in obj.State]
+
+
+def check_solid(label, body, prefix="", validate=True):
+    if (validate and not body.Shape.isValid()) or len(body.Shape.Solids) != 1:
+        fail("%s%s isn't one valid solid" % (prefix, label))
+    # A bad boolean can leave an invalid solid that later features happen to repair.
+    for feature in body.Group:
+        if feature.TypeId != "PartDesign::Pocket" or feature.BaseFeature is None:
+            continue
+        if not feature.Shape.isValid():
+            fail("%s%s %s isn't a valid solid" % (prefix, label, feature.Label))
+        elif feature.Shape.Volume > feature.BaseFeature.Shape.Volume + 1:
+            fail("%s%s %s adds material" % (prefix, label, feature.Label))
+
+
+def check_bodies(doc, prefix="", parts=PARTS):
+    # Under a REBUILD change (prefix), the reference bodies skip the slow validity check (check_reference
+    # compares them), and only the parts that were rebuilt are checked.
+    for label in BODIES:
+        body = doc.getObject(label)
+        if body is not None:
+            check_solid(label, body, prefix, not prefix or label not in layout.REFERENCE_BODIES)
+    for label in parts:
+        body = doc.getObject(label)
+        if body is not None:
+            check_solid(label, body, prefix)
+
+
+def check_features(doc):
+    broken = broken_features(doc)
+    if broken:
+        fail("broken features: %s" % broken)
+    for obj in doc.Objects:
+        if obj.TypeId == "Sketcher::SketchObject" and not obj.FullyConstrained:
+            fail("%s isn't fully constrained" % obj.Label)
+    for label in BODIES + PARTS:
+        if doc.getObject(label) is None:
+            fail("missing body %s" % label)
+    check_bodies(doc)
+
+
+def along(frame, x, y, w, length, radius):
+    """A cylinder along the plate normal, from plate frame point (x, y, w) for length (negative goes down)."""
+    normal = frame.Rotation.multVec(Vector(0, 0, 1))
+    start = frame.multVec(Vector(x, y, w if length > 0 else w + length))
+    return Part.makeCylinder(radius, abs(length), start, normal)
+
+
+def plate_placement(values, derived):
+    """Maps plate frame (x, y, w) to case (X, Y, Z)."""
+    return Placement(Vector(derived["PlateX0"], derived["PlateY0"], derived["PlateZ0"]), Rotation(Vector(1, 0, 0), values["TypingAngle"]))
+
+
+def top_front_height(doc):
+    """Z of the top case's highest point at case Y 1.5 (just behind the front edge chamfer), on the center line."""
+    shape = doc.getObject("Top").Shape
+    center = doc.getObject("Params").CaseWidth.Value / 2
+    line = Part.makeLine(Vector(center, 1.5, -5), Vector(center, 1.5, 80))
+    return max(point.z for point in (vertex.Point for vertex in shape.common(line).Vertexes))
+
+
+def normal_span(shape, frame, x, y):
+    """Lowest and highest plate height of the shape on the plate normal through plate frame (x, y)."""
+    line = Part.makeLine(frame.multVec(Vector(x, y, -60)), frame.multVec(Vector(x, y, 20)))
+    heights = [frame.inverse().multVec(vertex.Point).z for vertex in shape.common(line).Vertexes]
+    return min(heights), max(heights)
+
+
+def check_back_skirt(bottom, top, frame, values, derived):
+    # Between the hooks, the back skirt ends at the hook line, and the bottom case's step sits ShellClearance below it.
+    x = 0.25 * derived["CaseWidth"] - derived["PlateX0"]
+    y = derived["BackFace"] - values["ShellThickness"] / 2
+    for name, actual, expected in (("back skirt bottom", normal_span(top, frame, x, y)[0], derived["HookW"]), ("bottom case back step", normal_span(bottom, frame, x, y)[1], derived["HookW"] - values["ShellClearance"])):
+        if abs(actual - expected) > 0.01:
+            fail("%s is at plate height %.2f, expected %.2f" % (name, actual, expected))
+
+
+def check_junction(bottom, top, frame, values, derived):
+    # Where each side shell ends, the halves keep ShellClearance apart, and the bottom case's inside corner
+    # along the plate normal is a JUNCTION_RADIUS round, not a sharp edge.
+    normal = frame.Rotation.multVec(Vector(0, 0, 1))
+    to_plate = frame.inverse()
+    band = values["ShellThickness"] + values["ShellClearance"]
+    front = layout.BACK_BAND_Y + values["ShellClearance"]
+    radius = layout.JUNCTION_RADIUS
+    # Below the parting plane, where the halves touch.
+    high = min(derived["HookW"] + 3, -derived["LedgeDepth"] - 1)
+    for side, face_x, inward in (("left", -derived["PlateX0"], 1), ("right", derived["CaseWidth"] - derived["PlateX0"], -1)):
+        x0, x1 = sorted((face_x - inward * 2, face_x + inward * (band + 4)))
+        region = slab(box(x0, layout.BACK_BAND_Y - 5, x1, layout.BACK_BAND_Y + 5), high, -60, frame)
+        gap = bottom.common(region).distToShape(top.common(region))[0]
+        if gap < values["ShellClearance"] - 0.02:
+            fail("%s shell end is %.3f mm from the bottom case, needs %.2f" % (side, gap, values["ShellClearance"]))
+        corner_x = face_x + inward * band
+        for edge in bottom.Edges:
+            if not isinstance(edge.Curve, Part.Line) or abs(edge.Curve.Direction.dot(normal)) < 0.999:
+                continue
+            middle = to_plate.multVec(edge.valueAt((edge.FirstParameter + edge.LastParameter) / 2))
+            if abs(middle.x - corner_x) < 0.05 and layout.BACK_BAND_Y - 0.05 < middle.y < front + 0.05:
+                fail("%s junction has a sharp edge along the plate normal" % side)
+        center_x, center_y = corner_x - inward * radius, front - radius
+        rounds = []
+        for face in bottom.Faces:
+            surface = face.Surface
+            if not isinstance(surface, Part.Cylinder) or surface.Radius < radius - 1e-6 or abs(surface.Axis.dot(normal)) < 0.999:
+                continue
+            center = to_plate.multVec(surface.Center)
+            if abs(center.x - center_x) < 0.05 and abs(center.y - center_y) < 0.05:
+                rounds.append(face)
+        if not rounds:
+            fail("%s junction has no %.1f mm round in the bottom case" % (side, radius))
+
+
+def plate_solid(values, derived, push):
+    """The plate with its cutouts and holes, moved along the plate normal by push."""
+    plate = layout.plate_outline().difference(unary_union(layout.plate_holes()))
+    return slab(plate, push, push - values["PlateThickness"], plate_placement(values, derived))
+
+
+def pcb_solid(values, derived, push):
+    """The PCB envelope from its top down to the socket bottoms, moved along the plate normal by push."""
+    return slab(layout.pcb_envelope(), push - values["PcbTop"], push - derived["SocketDepth"], plate_placement(values, derived))
+
+
+def s1_board(values):
+    """The S1 outline in place, case X and Y."""
+    return translate(layout.s1_outline(), *layout.s1_center(values))
+
+
+def s1_solid(values, derived):
+    """The S1 board on its posts, with the USB-C receptacle and the Pico-EZmate header."""
+    x, y = layout.s1_center(values)
+    top = derived["S1BoardTopZ"]
+    board = prism(s1_board(values), top - layout.S1_THICKNESS, top)
+    width, depth, height = layout.S1_USB_SIZE
+    usb_x, port_y = x + layout.S1_USB_OFFSET, derived["S1PortY"]
+    receptacle = case_box(usb_x - width / 2, port_y - depth, top, usb_x + width / 2, port_y, top + height)
+    # The header sits on the board's front edge, where the cable leaves toward the PCB.
+    width, depth, height = layout.S1_HEADER_SIZE
+    header_x, front = x + layout.S1_HEADER_OFFSET, y - layout.S1_DEPTH / 2
+    header = case_box(header_x - width / 2, front, top, header_x + width / 2, front + depth, top + height)
+    return board.fuse([receptacle, header])
+
+
+def usb_plug(values, derived):
+    """A USB-C plug's overmold at the spec maximum (12.35 x 6.5 mm) with 1 mm corners, 20 mm long, pushed into the port."""
+    radius = 1.0
+    center, z = derived["CaseWidth"] / 2, derived["UsbCenterZ"]
+    outline = box(center - 12.35 / 2 + radius, z - 6.5 / 2 + radius, center + 12.35 / 2 - radius, z + 6.5 / 2 - radius).buffer(radius, 32)
+    wire = Part.makePolygon([Vector(x, derived["S1PortY"] + 0.3, height) for x, height in outline.exterior.coords])
+    return Part.Face(wire).extrude(Vector(0, 20, 0))
+
+
+def check_float(bottom, top, values, derived):
+    # The plate probes leave out the switch cutouts and screw holes: a solid plate is quicker and
+    # stricter, and no part of either case reaches into a hole at the plate's height.
+    frame = plate_placement(values, derived)
+
+    def plate(outline, push):
+        return slab(outline, push, push - values["PlateThickness"], frame)
+
+    # Pressed down by the full air gap, only the tabs may reach the bottom case (they land on the ledges
+    # first). The plate's main rectangle touches nothing.
+    for push, outline in ((0, layout.plate_outline()), (0.05 - values["AirGap"], layout.plate_main())):
+        volume = overlap(plate(outline, push), bottom)
+        if volume > 0.01:
+            fail("plate %s touches Bottom (%.2f mm3)" % ("pressed down %.2f mm outside its tabs" % -push if push else "at rest", volume))
+    # Pushed up, the plate touches nothing in the top case (the top pads sit in their pockets) until it
+    # reaches the screw tongues, TongueGap above it. Outside the tongues it clears a full pad release.
+    tongues = unary_union([layout.tongue(screw).buffer(layout.CNC_RADIUS) for screw in layout.screws()])
+    release = values["PadThickness"] - derived["Compressed"]
+    for push, state, outline in (
+        (0, "at rest", layout.plate_outline()),
+        (values["TongueGap"] - 0.05, "pushed up %.2f mm" % (values["TongueGap"] - 0.05), layout.plate_outline()),
+        (release, "pushed up a full release (%.2f mm) outside the tongues" % release, layout.plate_outline().difference(tongues)),
+    ):
+        volume = overlap(plate(outline, push), top)
+        if volume > 0.01:
+            fail("plate %s touches Top (%.2f mm3)" % (state, volume))
+    # The PCB touches nothing at rest, or pressed down as far as it goes: the full air gap, or until the
+    # tabs reach the ledges.
+    travel = min(values["AirGap"], derived["LedgeDepth"] - values["PlateThickness"])
+    for push in (0, 0.05 - travel):
+        state = "pressed down %.2f mm" % -push if push else "at rest"
+        part = pcb_solid(values, derived, push)
+        for label, shape in (("Bottom", bottom), ("Top", top)):
+            volume = overlap(part, shape)
+            if volume > 0.01:
+                fail("PCB touches %s %s (%.2f mm3)" % (label, state, volume))
+
+
+def check_foam(bottom, frame, values, derived):
+    # The case foam lies on the floor, with holes around the bosses and the S1 pocket cut out.
+    bosses = unary_union([Point(screw.x, screw.y).buffer(values["BossDiameter"] / 2 + 0.5) for screw in layout.screws()])
+    foam = slab(layout.plate_main().buffer(-0.5).difference(bosses), values["FoamThickness"] - derived["FloorDepth"], -derived["FloorDepth"], frame)
+    foam = foam.cut(prism(s1_board(values).buffer(layout.S1_CLEARANCE), -1, 60))
+    volume = overlap(foam, bottom)
+    if volume > 0.01:
+        fail("case foam doesn't fit Bottom (%.2f mm3)" % volume)
+
+
+def check_pads(bottom, frame, values, derived):
+    # Each bottom pad pocket is PadPocketDepth deep under the ledge. A pad's inner edge may hang past
+    # the ledge into the cavity, so only the part over the ledge needs a floor.
+    floor = -derived["LedgeDepth"] - values["PadPocketDepth"]
+    cavity = layout.plate_main().buffer(values["PlateClearance"])
+    # The probes all sit in this slab, so a local piece of the case answers them exactly (and quicker).
+    bottom = bottom.common(slab(unary_union(layout.pads()).buffer(1), floor + 1, floor - 1, frame))
+    for pad in layout.pads():
+        where = "pad pocket at plate (%.1f, %.1f)" % (pad.centroid.x, pad.centroid.y)
+        volume = overlap(slab(pad, floor + 0.15, floor + 0.05, frame), bottom)
+        if volume > 0.01:
+            fail("%s is shallower than PadPocketDepth (%.2f mm3)" % (where, volume))
+        seat = slab(pad.difference(cavity), floor - 0.05, floor - 0.15, frame)
+        missing = seat.Volume - overlap(seat, bottom)
+        if missing > 0.01:
+            fail("%s has no floor at PadPocketDepth (%.2f mm3 missing)" % (where, missing))
+
+
+def check_weight_bar(doc, bottom, values, derived):
+    bar = doc.getObject("WeightBar")
+    if bar is None:
+        return
+    volume = overlap(bar.Shape, bottom)
+    if volume > 0.01:
+        fail("WeightBar touches Bottom (%.2f mm3)" % volume)
+    # The pocket's front edge is where the floor meets it. The bar's top sits BAR_CLEARANCE under it.
+    x, y = derived["CaseWidth"] / 2 + 50, derived["BarFrontY"] - 0.01
+    heights = [vertex.Point.z for vertex in bottom.common(Part.makeLine(Vector(x, y, -1), Vector(x, y, 80))).Vertexes]
+    if not heights:
+        fail("Bottom has no floor in front of the weight bar pocket at case (%.1f, %.1f)" % (x, y))
+        return
+    edge = max(heights)
+    clearance = edge - bar.Shape.BoundBox.ZMax
+    if abs(clearance - layout.BAR_CLEARANCE) > 0.01:
+        fail("WeightBar top is %.2f under the pocket's front edge, expected %.2f" % (clearance, layout.BAR_CLEARANCE))
+
+
+def check_reference(doc, label, solid):
+    # A reference body matches the check's own solid: same volume and bounding box.
+    body = doc.getObject(label)
+    if body is None:
+        return
+    shape = body.Shape
+    corners = (shape.BoundBox.getPoint(i) - solid.BoundBox.getPoint(i) for i in (0, 6))
+    if abs(shape.Volume - solid.Volume) > 0.01 or max(corner.Length for corner in corners) > 0.01:
+        fail("%s reference body doesn't match the checked one (%.2f vs %.2f mm3)" % (label, shape.Volume, solid.Volume))
+
+
+def check_s1(doc, bottom, top, values, derived):
+    s1 = s1_solid(values, derived)
+    check_reference(doc, "S1", s1)
+    volume = overlap(s1, bottom)
+    if volume > 0.01:
+        fail("S1 touches Bottom (%.2f mm3)" % volume)
+    gap = s1.distToShape(pcb_solid(values, derived, -values["AirGap"]))[0]
+    if gap < 0.5:
+        fail("S1 is %.2f mm from the PCB pressed down by AirGap, needs 0.5" % gap)
+    volume = overlap(usb_plug(values, derived), bottom)
+    if volume > 0.01:
+        fail("USB-C plug touches Bottom (%.2f mm3)" % volume)
+    # The board rests only on the pocket's raised ends. Between them it has S1PostHeight of room under it, out to
+    # its back edge and under the whole receptacle. Only the floor pocket's corner rounds (CNC_RADIUS in from the
+    # ends) may reach under the board's corners there.
+    reach = (layout.S1_HOLE_SPACING - values["S1PostDiameter"]) / 2 - layout.CNC_RADIUS
+    half = layout.S1_USB_SIZE[0] / 2
+    under = unary_union([box(-reach, -10, reach, 10), box(layout.S1_USB_OFFSET - half, -10, layout.S1_USB_OFFSET + half, 10)])
+    board_bottom = derived["S1BoardTopZ"] - layout.S1_THICKNESS
+    room = prism(translate(layout.s1_outline().intersection(under), *layout.s1_center(values)), board_bottom - values["S1PostHeight"] + 0.01, board_bottom - 0.01)
+    volume = overlap(room, bottom)
+    if volume > 0.01:
+        fail("Bottom is in the S1PostHeight of room under the S1 between its supports (%.2f mm3)" % volume)
+    # Nothing on the top case reaches into the S1 pocket, the room for its cable plug, or the USB-C plug.
+    room = prism(s1_board(values).buffer(layout.S1_CLEARANCE), derived["S1FloorZ"], derived["S1BoardTopZ"] + layout.S1_TALL)
+    for label, shape in (("S1 pocket", room), ("USB-C plug", usb_plug(values, derived))):
+        volume = overlap(shape, top)
+        if volume > 0.01:
+            fail("%s touches Top (%.2f mm3)" % (label, volume))
+
+
+def check_s1_back(bottom, frame, values, derived):
+    # Above the back step, the S1 pocket opens back through the wall (under the back skirt), with no
+    # sliver left behind it. Below the step, the back wall stays whole above the USB-C opening.
+    x = layout.s1_center(values)[0] - derived["PlateX0"]
+    half = layout.S1_LENGTH / 2 + layout.S1_CLEARANCE - 0.01
+    step = derived["HookW"] - values["ShellClearance"]
+    behind = slab(box(x - half, derived["S1StepY"], x + half, derived["BackFace"] + 5), 0, step + 0.01, frame)
+    volume = overlap(behind, bottom)
+    if volume > 0.01:
+        fail("Bottom has %.2f mm3 left behind the S1 pocket above the back step" % volume)
+    wall = slab(box(x - half, derived["BackFace"] - values["ShellThickness"] - values["ShellClearance"] + 0.01, x + half, derived["BackFace"] - 0.01), step - 0.01, step - 1.5, frame)
+    missing = wall.Volume - overlap(wall, bottom)
+    if missing > 0.01:
+        fail("Bottom's back wall under the step behind the S1 is cut (%.2f mm3 missing)" % missing)
+
+
+def check_bosses(bottom, frame, values, derived):
+    # Each insert hole is open, with solid boss (or floor) all around it.
+    top, depth = derived["BossTopW"], -values["InsertDepth"]
+    for screw in layout.screws():
+        volume = overlap(along(frame, screw.x, screw.y, top, depth, values["InsertHole"] / 2), bottom)
+        if volume > 0.01:
+            fail("%s insert hole isn't open (%.2f mm3)" % (screw.name, volume))
+        ring = along(frame, screw.x, screw.y, top, depth, values["BossDiameter"] / 2 - 0.2).cut(along(frame, screw.x, screw.y, top, depth, values["InsertHole"] / 2 + 0.2))
+        missing = ring.Volume - overlap(ring, bottom)
+        if missing > 0.01:
+            fail("%s boss isn't solid around its insert (%.2f mm3 missing)" % (screw.name, missing))
+
+
+def crossings(shape, frame, start, end):
+    """Plate frame points where the line from start to end (plate frame points) enters or leaves the shape."""
+    line = Part.makeLine(frame.multVec(Vector(*start)), frame.multVec(Vector(*end)))
+    return [frame.inverse().multVec(vertex.Point) for vertex in shape.common(line).Vertexes]
+
+
+def keycap_solids(values, derived):
+    """Each keycap's skirt footprint from its bottom edge up 8 mm, bottomed out."""
+    bottom = layout.KEYCAP_BOTTOM_OUT
+    frame = plate_placement(values, derived)
+    return [slab(cap, bottom + 8, bottom, frame) for cap in layout.keycaps()]
+
+
+def screw_solids(values, derived):
+    """Each screw with its head (head x head_height) seated on its tongue."""
+    frame = plate_placement(values, derived)
+    seat = values["TongueGap"] + values["TongueThickness"]
+    return [(screw, along(frame, screw.x, screw.y, seat, screw.head_height, screw.head / 2)) for screw in layout.screws()]
+
+
+def check_keycaps(top, frame, values, derived):
+    # Pressed keycaps clear the top case. Their skirt walls clear every screw head, and so do a multi-stem
+    # spacebar's spare stems (by 1 mm).
+    caps = keycap_solids(values, derived)
+    volume = overlap(Part.makeCompound(caps), top)
+    if volume > 0.01:
+        names = [key.name for key, cap in zip(layout.KEYS, caps) if overlap(cap, top) > 0.01]
+        fail("%d pressed keycaps touch Top (%.2f mm3): %s" % (len(names), volume, ", ".join(names)))
+    bottom = layout.KEYCAP_BOTTOM_OUT
+    walls = Part.makeCompound([slab(key.keycap().difference(key.inside_skirt()), bottom + 8, bottom, frame) for key in layout.KEYS])
+    space = layout.KEY["Space"]
+    stems = [slab(box(x - 2, space.y - 2, x + 2, space.y + 2), bottom + 8, bottom, frame) for units in (1, 2) for x in (space.x - layout.UNIT * units, space.x + layout.UNIT * units)]
+    for screw, head in screw_solids(values, derived):
+        volume = overlap(head, walls)
+        if volume > 0.01:
+            fail("%s head touches a pressed keycap's skirt wall (%.2f mm3)" % (screw.name, volume))
+        gap = min(head.distToShape(stem)[0] for stem in stems)
+        if gap < 1:
+            fail("%s head is %.2f mm from a pressed spare spacebar stem, needs 1" % (screw.name, gap))
+
+
+def check_housings(top, frame):
+    # Above the plate, the switch top housings and the stabilizer housings (in their cutouts) stay clear
+    # of the top case up to the pressed keycaps.
+    half = layout.SWITCH_HOUSING / 2
+    housings = [box(key.x - half, key.y - half, key.x + half, key.y + half) for key in layout.KEYS]
+    housings += [cutout for stabilizer in layout.STABILIZERS for cutout in stabilizer.cutouts()]
+    shape = unary_union(housings).buffer(layout.HOUSING_MARGIN, join_style="mitre")
+    volume = overlap(slab(shape, layout.KEYCAP_BOTTOM_OUT, 0, frame), top)
+    if volume > 0.01:
+        fail("switch or stabilizer housings touch Top (%.2f mm3)" % volume)
+
+
+def check_screws(bottom, top, frame, values, derived):
+    seat = values["TongueGap"] + values["TongueThickness"]
+    # Every probe stays within 5 mm of a screw's axis, from below the boss tops to the driver's end, so
+    # local pieces of the cases, plate, and PCB answer them exactly (and quicker).
+    near = unary_union([Point(screw.x, screw.y).buffer(5) for screw in layout.screws()])
+    region = slab(near, seat + 70, derived["BossTopW"] - 1, frame)
+    bottom, top = bottom.common(region), top.common(region)
+    screw_holes = unary_union([screw.hole() for screw in layout.screws()])
+    plate = near.intersection(layout.plate_outline()).difference(screw_holes)
+    pcb = near.intersection(layout.pcb_envelope()).difference(screw_holes)
+    holes = {"plate": slab(plate, 0, -values["PlateThickness"], frame), "PCB": slab(pcb, -values["PcbTop"], -values["PcbTop"] - values["PcbThickness"], frame)}
+    for screw, head in screw_solids(values, derived):
+        name = screw.name
+        # The tongue is TongueThickness thick, TongueGap above the plate, and the head sits on it.
+        ring = (screw.head / 2 + values["ScrewClearance"] / 2) / 2
+        low, high = normal_span(top, frame, screw.x + ring, screw.y)
+        if abs(low - values["TongueGap"]) > 0.01 or abs(high - seat) > 0.01:
+            fail("%s tongue spans plate heights %.2f to %.2f, expected %.2f to %.2f" % (name, low, high, values["TongueGap"], seat))
+        if seat + screw.head_height > layout.KEYCAP_INNER - 1:
+            fail("%s head top is at plate height %.2f, over KEYCAP_INNER - 1" % (name, seat + screw.head_height))
+        # Room for the head (it sits on the tongue) and the screw's clearance hole down through the tongue.
+        room = along(frame, screw.x, screw.y, seat, screw.head_height + 0.1, screw.head / 2 + 0.2)
+        room = room.fuse(along(frame, screw.x, screw.y, seat, -values["TongueThickness"] - 0.1, values["ScrewClearance"] / 2 - 0.02))
+        volume = overlap(room, top)
+        if volume > 0.01:
+            fail("%s head or screw hole isn't clear in Top (%.2f mm3)" % (name, volume))
+        # A 2 mm driver reaches the head from straight above.
+        driver = along(frame, screw.x, screw.y, seat + screw.head_height, 60, 1.0)
+        for label, shape in (("Top", top), ("Bottom", bottom)):
+            volume = overlap(driver, shape)
+            if volume > 0.01:
+                fail("%s driver path is blocked by %s (%.2f mm3)" % (name, label, volume))
+        # The spacer spans the boss top to the tongue's underside exactly, and passes the plate and PCB holes.
+        boss_top = normal_span(bottom, frame, screw.x + (values["InsertHole"] + values["BossDiameter"]) / 4, screw.y)[1]
+        if abs(low - boss_top - values["SpacerLength"]) > 0.01:
+            fail("%s boss top to tongue is %.2f, SpacerLength is %.2f" % (name, low - boss_top, values["SpacerLength"]))
+        spacer = along(frame, screw.x, screw.y, derived["BossTopW"], values["SpacerLength"], screw.spacer / 2)
+        for label, shape in (("Top", top), ("Bottom", bottom)):
+            volume = overlap(spacer, shape)
+            if volume > 0.01:
+                fail("%s spacer touches %s (%.2f mm3)" % (name, label, volume))
+        sweep = along(frame, screw.x, screw.y, derived["BossTopW"], values["SpacerLength"], screw.spacer / 2 + layout.SPACER_CLEARANCE - 0.05)
+        for label, shape in holes.items():
+            volume = overlap(sweep, shape)
+            if volume > 0.01:
+                fail("%s spacer doesn't clear the %s hole by %.2f (%.2f mm3)" % (name, label, layout.SPACER_CLEARANCE - 0.05, volume))
+
+
+def check_top_pads(top, frame, values, derived):
+    # Each top pad pocket is PadPocketDepth deep above the clamp face.
+    ceiling = derived["ClampHeight"] + values["PadPocketDepth"]
+    # The probes all sit in this slab, so a local piece of the case answers them exactly (and quicker).
+    top = top.common(slab(unary_union(layout.pads()).buffer(1), ceiling + 1, ceiling - 1, frame))
+    for pad in layout.pads():
+        where = "top pad pocket at plate (%.1f, %.1f)" % (pad.centroid.x, pad.centroid.y)
+        volume = overlap(slab(pad, ceiling - 0.05, ceiling - 0.15, frame), top)
+        if volume > 0.01:
+            fail("%s is shallower than PadPocketDepth (%.2f mm3)" % (where, volume))
+        roof = slab(pad, ceiling + 0.15, ceiling + 0.05, frame)
+        missing = roof.Volume - overlap(roof, top)
+        if missing > 0.01:
+            fail("%s has no ceiling at PadPocketDepth (%.2f mm3 missing)" % (where, missing))
+
+
+def hook_solids(values, derived):
+    """Each hook tooth: the hook_tooth cross-section, HookWidth long."""
+    y0, w0, y1, w1 = layout.hook_tooth(values)
+    half = values["HookWidth"] / 2
+    frame = plate_placement(values, derived)
+    return [(x, slab(box(x - half, y0, x + half, y1), w1, w0, frame)) for x in layout.hook_xs(values)]
+
+
+def check_hooks(bottom, top, frame, values, derived):
+    # Each tooth is part of the top case and reaches HookDepth past the bottom case's back wall face, into
+    # its groove, with clearance all around.
+    y0, w0, _, w1 = layout.hook_tooth(values)
+    middle = (w0 + w1) / 2
+    clearance = min(values["HookClearance"], values["ShellClearance"])
+    for x, tooth in hook_solids(values, derived):
+        where = "hook at plate x %.1f" % x
+        missing = tooth.Volume - overlap(tooth, top)
+        if missing > 0.01:
+            fail("%s tooth isn't all in Top (%.2f mm3 missing)" % (where, missing))
+        front = min(point.y for point in crossings(top, frame, (x, layout.BACK_BAND_Y, middle), (x, derived["BackFace"] + 1, middle)))
+        beside = x + values["HookWidth"] / 2 + values["HookClearance"] + 2
+        wall = max(point.y for point in crossings(bottom, frame, (beside, layout.BACK_BAND_Y, middle), (beside, derived["BackFace"] + 1, middle)))
+        if abs(wall - front - values["HookDepth"]) > 0.01:
+            fail("%s tooth reaches %.2f past the back wall face, expected HookDepth %.2f" % (where, wall - front, values["HookDepth"]))
+        region = slab(box(x - values["HookWidth"], y0 - 5, x + values["HookWidth"], derived["BackFace"] + 1), w1 + 5, w0 - 5, frame)
+        near = bottom.common(region)
+        gap = tooth.distToShape(near)[0] if not near.isNull() and near.Solids else 99
+        if gap < clearance - 0.02:
+            fail("%s tooth is %.3f mm from Bottom, needs %.2f" % (where, gap, clearance))
+
+
+def check_closing(doc, values, derived):
+    # Hooked in at the back with each tooth up against its groove's ceiling, the top case swings closed
+    # about the teeth's top inner edges without running into the bottom case.
+    bottom, top = doc.getObject("Bottom").Shape, doc.getObject("Top").Shape
+    frame = plate_placement(values, derived)
+    y0, _, _, w1 = layout.hook_tooth(values)
+    lift = frame.Rotation.multVec(Vector(0, 0, values["HookClearance"]))
+    pivot = frame.multVec(Vector(0, y0, w1)) + lift
+    for angle in (2, 4, 6, 8):
+        moved = top.copy()
+        moved.translate(lift)
+        # A negative turn about +X lifts the front.
+        moved.rotate(pivot, Vector(1, 0, 0), -angle)
+        volume = overlap(moved, bottom)
+        if volume > 0.01:
+            fail("Top swung open %d degrees about the hooks overlaps Bottom (%.2f mm3)" % (angle, volume))
+
+
+def ring(frame, x, y, w, length, inner, outer):
+    """A tube along the plate normal (see along) between radii inner and outer."""
+    return along(frame, x, y, w, length, outer).cut(along(frame, x, y, w, length, inner))
+
+
+def lap_holes(frame, values, derived):
+    """Each lap screw's counterbore and clearance hole down through the upper layer, and its insert hole under
+    the split, as (x, y, solid). The counterbore starts 1 mm over the floor top."""
+    floor, split = -derived["FloorDepth"], -values["LapSplitDepth"]
+    seat = floor - values["ScrewHeadHeight"] - 0.2
+    seam = derived["BottomSeamX"] - derived["PlateX0"]
+    result = []
+    for x in (seam - layout.LAP_SCREW_OFFSET, seam + layout.LAP_SCREW_OFFSET):
+        y = layout.LAP_SCREW_Y
+        counterbore = along(frame, x, y, floor + 1, seat - floor - 1, values["CounterboreDiameter"] / 2)
+        clearance = along(frame, x, y, seat, split - seat, values["M3Clearance"] / 2)
+        insert = along(frame, x, y, split, -values["M3InsertDepth"], values["M3InsertHole"] / 2)
+        result.append((x, y, counterbore.fuse([clearance, insert])))
+    return result
+
+
+def check_lap(left, right, frame, values, derived):
+    # Each M3 screw goes down from its counterbore under the floor top, through the upper layer (BottomRight),
+    # into an insert in the lower layer (BottomLeft) with solid around and under it.
+    floor, split = -derived["FloorDepth"], -values["LapSplitDepth"]
+    seat = floor - values["ScrewHeadHeight"] - 0.2
+    clearance, insert, depth = values["M3Clearance"] / 2, values["M3InsertHole"] / 2, values["M3InsertDepth"]
+    seam = derived["BottomSeamX"] - derived["PlateX0"]
+    # Every probe sits in this slab, so local pieces of the halves answer them exactly (and quicker).
+    region = slab(box(seam - 15, layout.LAP_Y[0] - 5, seam + 15, layout.LAP_Y[1] + 5), values["TopAbovePlate"], split - depth - 5, frame)
+    pieces = {"BottomLeft": left.common(region), "BottomRight": right.common(region)}
+    for x, y, _ in lap_holes(frame, values, derived):
+        where = "lap screw at case X %.1f" % (x + derived["PlateX0"])
+        clear = (
+            ("counterbore", "BottomRight", along(frame, x, y, floor + 1, seat - floor - 1, values["CounterboreDiameter"] / 2 - 0.02)),
+            ("clearance hole through the upper layer", "BottomRight", along(frame, x, y, seat, split - seat, clearance - 0.02)),
+            ("insert hole", "BottomLeft", along(frame, x, y, split, -depth, insert - 0.02)),
+        )
+        for name, label, probe in clear:
+            volume = overlap(probe, pieces[label])
+            if volume > 0.01:
+                fail("%s %s isn't clear in %s (%.2f mm3)" % (where, name, label, volume))
+        # The insert hole stays in the lower layer: the upper layer is solid around the clearance hole.
+        solid = (
+            ("upper layer around the clearance hole", "BottomRight", ring(frame, x, y, seat, split - seat, clearance + 0.05, insert + 0.5)),
+            ("lower layer around the insert", "BottomLeft", ring(frame, x, y, split, -depth, insert + 0.05, insert + 1.5)),
+            ("1.5 mm under the insert", "BottomLeft", along(frame, x, y, split - depth - 0.02, -1.5, insert)),
+        )
+        for name, label, probe in solid:
+            missing = probe.Volume - overlap(probe, pieces[label])
+            if missing > 0.01:
+                fail("%s %s isn't solid in %s (%.2f mm3 missing)" % (where, name, label, missing))
+        # The screw, head on the counterbore's floor, ends 0.3 mm short of the insert hole's bottom, and a
+        # driver reaches it from straight above.
+        screw = along(frame, x, y, seat, values["ScrewHeadHeight"], M3_HEAD / 2).fuse(along(frame, x, y, seat, -values["LapScrewLength"] - 0.3, 1.5))
+        driver = along(frame, x, y, seat + values["ScrewHeadHeight"], 40, M3_HEAD / 2)
+        for label, piece in pieces.items():
+            for name, probe in (("screw", screw), ("driver path", driver)):
+                volume = overlap(probe, piece)
+                if volume > 0.01:
+                    fail("%s %s touches %s (%.2f mm3)" % (where, name, label, volume))
+
+
+def check_halves(doc, values, derived, frame):
+    halves = {label: doc.getObject(label) for label in layout.PRINTED_BODIES}
+    if None in halves.values():
+        return
+    halves = {label: body.Shape for label, body in halves.items()}
+    # Each half fits the bed, with 2 mm to spare along its longest side, and ends at its seam.
+    seams = {
+        "BottomLeft": ("XMax", derived["BottomSeamX"] + layout.LAP_HALF_LENGTH),
+        "BottomRight": ("XMin", derived["BottomSeamX"] - layout.LAP_HALF_LENGTH),
+        "TopLeft": ("XMax", derived["TopSeamX"]),
+        "TopRight": ("XMin", derived["TopSeamX"]),
+    }
+    for label, shape in halves.items():
+        bounds = shape.optimalBoundingBox()
+        sides = sorted((bounds.XLength, bounds.YLength, bounds.ZLength))
+        if sides[1] > BED or sides[2] > BED - 2:
+            fail("%s is %.1f x %.1f x %.1f mm, over the bed" % (label, sides[2], sides[1], sides[0]))
+        side, expected = seams[label]
+        if abs(getattr(bounds, side) - expected) > 0.01:
+            fail("%s ends at case X %.2f, expected %.2f" % (label, getattr(bounds, side), expected))
+    # The halves of each case don't overlap, and together they're the whole case less the lap screws'
+    # holes and inserts (the lap's clearances are well within the 1%).
+    holes = Part.makeCompound([solid for _, _, solid in lap_holes(frame, values, derived)])
+    removed = overlap(holes, doc.getObject("Bottom").Shape)
+    for whole, first, second, less in (("Bottom", "BottomLeft", "BottomRight", removed), ("Top", "TopLeft", "TopRight", 0)):
+        volume = overlap(halves[first], halves[second])
+        if volume > 0.01:
+            fail("%s and %s overlap (%.2f mm3)" % (first, second, volume))
+        expected = doc.getObject(whole).Shape.Volume - less
+        total = halves[first].Volume + halves[second].Volume
+        if abs(total - expected) > 0.01 * expected:
+            fail("%s and %s add up to %.1f cm3, %s less the lap holes is %.1f cm3" % (first, second, total / 1000, whole, expected / 1000))
+    check_lap(halves["BottomLeft"], halves["BottomRight"], frame, values, derived)
+
+
+def footprint(solid):
+    """A tall case box over the solid's bounding box."""
+    bounds = solid.BoundBox
+    return case_box(bounds.XMin, bounds.YMin, -1, bounds.XMax, bounds.YMax, 80)
+
+
+def check_tests(doc, values, derived, frame):
+    # Each test slice holds its features whole: over each feature's footprint (a tall box in case X and
+    # Y), it has the same material as the body it's cut from.
+    bodies = {label: doc.getObject(label) for label in layout.TEST_BODIES}
+    if None in bodies.values():
+        return
+    bottom, top = doc.getObject("Bottom").Shape, doc.getObject("Top").Shape
+    # The front tab at FRONT_TABS[2], with its tab pocket and both pad pockets.
+    tab = [tab for side, tab in layout.tabs() if side == "front"][2]
+    pad_top, pad_bottom = derived["ClampHeight"] + values["PadPocketDepth"] + 0.5, -derived["LedgeDepth"] - values["PadPocketDepth"] - 0.5
+    pad = footprint(slab(tab.buffer(values["PlateClearance"] + 0.5), pad_top, pad_bottom, frame))
+    screw = next(screw for screw in layout.screws() if screw.name == "Right Shift")
+    boss = footprint(slab(Point(screw.x, screw.y).buffer(values["BossDiameter"] / 2 + 0.5), derived["BossTopW"], -derived["FloorDepth"], frame))
+    seat = values["TongueGap"] + values["TongueThickness"]
+    tongue = footprint(slab(layout.tongue(screw).buffer(layout.CNC_RADIUS + 0.5), seat, values["TongueGap"], frame))
+    # The groove holds the tooth.
+    x = layout.hook_xs(values)[1]
+    y0, w0, _, w1 = layout.hook_groove(values)
+    half = values["HookWidth"] / 2 + values["HookClearance"] + 0.5
+    hook = footprint(slab(box(x - half, y0 - 0.5, x + half, derived["BackFace"] + 0.5), w1 + 0.5, w0 - 0.5, frame))
+    # The S1 pocket and posts, the opening behind it, and the USB-C opening, out to the back face.
+    x0, y0, x1, _ = s1_board(values).buffer(layout.S1_CLEARANCE + 0.5).bounds
+    s1 = case_box(x0, y0, -1, x1, bottom.BoundBox.YMax + 1, 80)
+    for label, base, name, region in (
+        ("PadTestBottom", bottom, "front tab's pad pocket and ledge", pad),
+        ("PadTestTop", top, "front tab's tab and pad pockets", pad),
+        ("TongueTestBottom", bottom, "Right Shift boss", boss),
+        ("TongueTestTop", top, "Right Shift tongue", tongue),
+        ("HookTestBottom", bottom, "hook groove", hook),
+        ("HookTestTop", top, "hook tooth", hook),
+        ("S1Test", bottom, "S1 pocket, posts, and USB-C opening", s1),
+    ):
+        expected, actual = overlap(region, base), overlap(region, bodies[label].Shape)
+        if expected < 1 or abs(actual - expected) > 0.01 + 1e-6 * expected:
+            fail("%s doesn't hold the whole %s (%.2f of %.2f mm3)" % (label, name, actual, expected))
+
+
+def bar_pocket_region(values, derived, frame):
+    """The weight bar pocket, in case X, Y, and Z."""
+    y0, z0, y1, z1 = layout.bar_pocket_profile(values).bounds
+    center, half = derived["CaseWidth"] / 2, values["BarLength"] / 2 + layout.BAR_CLEARANCE
+    return [(Placement(), BoundBox(center - half, y0, z0, center + half, y1, z1))]
+
+
+def hook_groove_regions(values, derived, frame):
+    """Each hook groove, from its floor (the back step) to its ceiling, out to the back face, in the plate frame."""
+    y0, w0, _, w1 = layout.hook_groove(values)
+    half = values["HookWidth"] / 2 + values["HookClearance"]
+    return [(frame, BoundBox(x - half, y0, w0, x + half, derived["BackFace"], w1)) for x in layout.hook_xs(values)]
+
+
+def hook_tooth_regions(values, derived, frame):
+    """Each hook tooth, up to the back skirt's inside face, in the plate frame."""
+    y0, w0, y1, w1 = layout.hook_tooth(values)
+    half = values["HookWidth"] / 2
+    return [(frame, BoundBox(x - half, y0, w0, x + half, y1, w1)) for x in layout.hook_xs(values)]
+
+
+# Known CNC exceptions: (body, feature, checks, regions, reason). Each covers only its feature's own region, so a
+# sharp corner or thin wall anywhere else still fails.
+CNC_EXEMPTIONS = (
+    ("Bottom", "weight bar pocket", ("corner", "wall"), bar_pocket_region, "printed case only: the CNC case is solid aluminum, with no bar"),
+    (
+        "Bottom", "hook grooves", ("corner",), hook_groove_regions,
+        "cut from the back, with four inside corners in a groove only ShellClearance + HookHeight + HookClearance (2.1 mm) tall: "
+        "it takes a 2 mm cutter, whose R1 corners clear the tooth's corners (up to R1.02 fits the 0.3 mm clearance)",
+    ),
+    ("Top", "hook teeth", ("corner",), hook_tooth_regions, "the tooth's top face is an undercut and its ends meet the skirt sharp: hooks need a T-slot cutter or a separate tooth part"),
+)
+
+
+def cut_directions(frame):
+    """Where a cutter comes from: the top or the bottom (along the plate normal, or case Z for the level features),
+    or the back (case Y, or plate y for the plate frame features)."""
+    normal, back = frame.Rotation.multVec(Vector(0, 0, 1)), frame.Rotation.multVec(Vector(0, 1, 0))
+    return [normal, -normal, Vector(0, 0, 1), Vector(0, 0, -1), Vector(0, 1, 0), back]
+
+
+def exempt(regions, point):
+    """The name of the exemption whose region holds the point, or None."""
+    for name, boxes in regions:
+        for to_region, bounds in boxes:
+            if bounds.isInside(to_region.multVec(point)):
+                return name
+    return None
+
+
+def face_grid(face, step):
+    """Points on the face, with its outward normals there, about step apart: the centers of a parameter grid."""
+    u0, u1, v0, v1 = face.ParameterRange
+    middle_u, middle_v = (u0 + u1) / 2, (v0 + v1) / 2
+    # Each direction's step count, from its middle iso line's length (16 chords).
+    counts = []
+    for line in ([face.valueAt(u0 + (u1 - u0) * i / 16, middle_v) for i in range(17)], [face.valueAt(middle_u, v0 + (v1 - v0) * i / 16) for i in range(17)]):
+        counts.append(max(1, math.ceil(sum((end - start).Length for start, end in zip(line, line[1:])) / step)))
+    for i in range(counts[0]):
+        for j in range(counts[1]):
+            u, v = u0 + (u1 - u0) * (i + 0.5) / counts[0], v0 + (v1 - v0) * (j + 0.5) / counts[1]
+            point = face.valueAt(u, v)
+            if face.isInside(point, 1e-6, True):
+                yield point, face.normalAt(u, v)
+
+
+class Rays:
+    """Ray tests on a fine mesh of a shape: its planar faces are exact, its curved ones within 0.005 mm."""
+
+    def __init__(self, shape):
+        self.mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.005, AngularDeflection=0.1, Relative=False)
+        points, self.facets = self.mesh.Topology
+        self.points = [Vector(point) for point in points]
+
+    def hits(self, start, direction, exits_only=False):
+        """Distances from start along direction to the faces the ray crosses (with exits_only, only those it leaves through)."""
+        candidates = self.mesh.foraminate(tuple(start), tuple(direction), math.pi / 2 - 0.01 if exits_only else math.pi)
+        distances = []
+        # The mesh finds candidates in single precision, and its sliver facets give false hits, so each one is
+        # checked again here (Moller-Trumbore).
+        for index in candidates:
+            first, second, third = (self.points[i] for i in self.facets[index])
+            edge, other = second - first, third - first
+            cross = direction.cross(other)
+            determinant = edge.dot(cross)
+            if abs(determinant) < 1e-12:
+                continue
+            offset = start - first
+            u = offset.dot(cross) / determinant
+            turn = offset.cross(edge)
+            v = direction.dot(turn) / determinant
+            distance = other.dot(turn) / determinant
+            if u > -1e-6 and v > -1e-6 and u + v < 1 + 1e-6 and distance > 1e-6:
+                distances.append(distance)
+        return distances
+
+    def thickness(self, point, normal):
+        """How far the solid goes in from a point on its surface, along the inward normal."""
+        # Starting a little inside keeps clear of the mesh's chords on curved faces.
+        start = point - normal * 0.02
+        return min(self.hits(start, -normal, exits_only=True), default=math.inf) + 0.02
+
+
+def in_face(face, point, along, normal):
+    """The direction from an edge point into the face, square to the edge, or None if the face is too narrow to tell."""
+    across = normal.cross(along)
+    for distance in (0.05, 0.005):
+        for sign in (1, -1):
+            if face.isInside(point + across * (sign * distance), 1e-4, True):
+                return across * sign
+    return None
+
+
+def sharp_corners(shape, rays, directions):
+    """Midpoints of the inside corners a cutter can't leave: sharp concave line edges, except a floor's edge (a floor
+    facing a cutter direction that reaches it, against a wall along that direction), and concave rounds under
+    CNC_RADIUS along a cutter direction."""
+    faces = {}
+    for face in shape.Faces:
+        for edge in face.Edges:
+            faces.setdefault(edge.hashCode(), (edge, []))[1].append(face)
+    corners = []
+    for edge, pair in faces.values():
+        if not isinstance(edge.Curve, Part.Line) or len(pair) != 2 or pair[0].isSame(pair[1]):
+            continue
+        middle = edge.valueAt((edge.FirstParameter + edge.LastParameter) / 2)
+        along = Vector(edge.Curve.Direction).normalize()
+        normals = [face.normalAt(*face.Surface.parameter(middle)) for face in pair]
+        # Tangent faces meet smoothly.
+        if normals[0].dot(normals[1]) > math.cos(math.radians(1)):
+            continue
+        inward = [in_face(face, middle, along, normal) for face, normal in zip(pair, normals)]
+        if None in inward:
+            corners.append(middle)
+            continue
+        # Concave: the second face rises off the first one's outside.
+        if normals[0].dot(inward[1]) <= 0:
+            continue
+
+        def floor_edge(direction):
+            if abs(direction.dot(along)) > 0.02:
+                return False
+            for floor, wall in ((0, 1), (1, 0)):
+                start = middle + inward[floor] * 0.2 + direction * 0.02
+                if normals[floor].dot(direction) > 0.9998 and normals[wall].dot(direction) > -0.02 and not rays.hits(start, direction):
+                    return True
+            return False
+
+        if not any(floor_edge(direction) for direction in directions):
+            corners.append(middle)
+    for face in shape.Faces:
+        surface = face.Surface
+        if not isinstance(surface, Part.Cylinder) or surface.Radius > layout.CNC_RADIUS - 1e-6:
+            continue
+        u0, u1, v0, v1 = face.ParameterRange
+        # A whole round hole is drilled.
+        if u1 - u0 > 2 * math.pi - 1e-3 or not any(abs(surface.Axis.dot(direction)) > 0.9998 for direction in directions):
+            continue
+        u, v = (u0 + u1) / 2, (v0 + v1) / 2
+        point = face.valueAt(u, v)
+        axis_point = surface.Center + surface.Axis * (point - surface.Center).dot(surface.Axis)
+        if face.normalAt(u, v).dot(axis_point - point) > 0:
+            corners.append(point)
+    return corners
+
+
+def check_cnc(doc, values):
+    # The one-piece cases follow the CNC rules: no wall thinner than CNC_WALL, and no inside corner sharper than
+    # CNC_RADIUS where a cutter makes it. The printed halves' seam and lap faces are print-only.
+    derived = layout.derive(values)
+    frame = plate_placement(values, derived)
+    directions = cut_directions(frame)
+    for label in ("Bottom", "Top"):
+        shape = doc.getObject(label).Shape
+        rays = Rays(shape)
+        regions = {}
+        for check in ("corner", "wall"):
+            regions[check] = [(name, [(placement.inverse(), bounds) for placement, bounds in region(values, derived, frame)]) for body, name, checks, region, _ in CNC_EXEMPTIONS if body == label and check in checks]
+            for _, boxes in regions[check]:
+                for _, bounds in boxes:
+                    bounds.enlarge(0.05)
+        spots = [(rays.thickness(point, normal), point) for face in shape.Faces for point, normal in face_grid(face, CNC_GRID) if not exempt(regions["wall"], point)]
+        spots.sort(key=lambda spot: spot[0])
+        worst = ", ".join("%.2f at (%.1f, %.1f, %.1f)" % (wall, point.x, point.y, point.z) for wall, point in spots[:3])
+        print("CNC %s: %d wall samples, thinnest %s" % (label, len(spots), worst))
+        thin = [spot for spot in spots if spot[0] < layout.CNC_WALL - 0.01]
+        if thin:
+            fail("%s has %d spots thinner than %.1f mm, thinnest %s" % (label, len(thin), layout.CNC_WALL, worst))
+        for point in sharp_corners(shape, rays, directions):
+            if not exempt(regions["corner"], point):
+                fail("%s has a sharp inside corner at case (%.2f, %.2f, %.2f)" % (label, point.x, point.y, point.z))
+
+
+def check_fit(doc, values, changed=None):
+    """The clearance checks. changed is the REBUILD parameter that was changed, if any."""
+    derived = layout.derive(values)
+    frame = plate_placement(values, derived)
+    bottom, top = doc.getObject("Bottom").Shape, doc.getObject("Top").Shape
+    # The top case rests on the bottom case's rim. They touch but never overlap.
+    if overlap(bottom, top) > 0.01:
+        fail("Top and Bottom overlap by %.3f mm3" % overlap(bottom, top))
+    check_back_skirt(bottom, top, frame, values, derived)
+    check_junction(bottom, top, frame, values, derived)
+    check_float(bottom, top, values, derived)
+    check_reference(doc, "Plate", plate_solid(values, derived, 0))
+    check_foam(bottom, frame, values, derived)
+    check_pads(bottom, frame, values, derived)
+    check_weight_bar(doc, bottom, values, derived)
+    check_s1(doc, bottom, top, values, derived)
+    check_s1_back(bottom, frame, values, derived)
+    check_bosses(bottom, frame, values, derived)
+    check_keycaps(top, frame, values, derived)
+    check_housings(top, frame)
+    check_screws(bottom, top, frame, values, derived)
+    check_top_pads(top, frame, values, derived)
+    check_hooks(bottom, top, frame, values, derived)
+    if changed is None or changed in REBUILD_ONLY["check_closing"]:
+        check_closing(doc, values, derived)
+    if changed is None or changed in REBUILD_ONLY["check_halves"]:
+        check_halves(doc, values, derived, frame)
+    if changed is None:
+        check_tests(doc, values, derived, frame)
+    # The plain bounding box is padded around curved faces.
+    bounds = doc.getObject("Case").Shape.optimalBoundingBox()
+    # Case Y 1.5 is behind the top chamfer, where the 7 degree top surface sits up to 0.18 mm higher.
+    for name, actual, expected, tolerance in (("width", bounds.XLength, derived["CaseWidth"], 0.05), ("front height", top_front_height(doc), values["FrontHeight"], 0.25)):
+        if abs(actual - expected) > tolerance:
+            fail("Case %s is %.2f, expected %.2f" % (name, actual, expected))
+
+
+def check_rebuild(doc, params):
+    for name, value in REBUILD.items():
+        # Only what the checks under this change need is rebuilt: the halves just when the seams or the lap move.
+        parts = layout.PRINTED_BODIES if name in REBUILD_ONLY["check_halves"] else ()
+        rebuilt = [body for body in (doc.getObject(label) for label in BODIES + parts) if body is not None]
+        original = param_values(params)[name]
+        setattr(params, name, value)
+        doc.recompute(rebuilt)
+        prefix = "%s = %g: " % (name, value)
+        broken = broken_features(doc)
+        if broken:
+            fail(prefix + "broken features: %s" % broken)
+        check_bodies(doc, prefix, parts)
+        # The clearance checks under each change, with the failures listed under this line.
+        print("rebuild check: " + prefix)
+        check_fit(doc, param_values(params), name)
+        setattr(params, name, original)
+        doc.recompute(rebuilt)
+
+
+def main():
+    doc = FreeCAD.openDocument(os.path.join(HERE, "proto75-case.FCStd"))
+    doc.recompute()
+    params = doc.getObject("Params")
+    values = param_values(params)
+    check_derived(params, values)
+    check_features(doc)
+    check_fit(doc, values)
+    # Only the unchanged model is CNC checked. The REBUILD values probe the rebuild and the clearances, and some
+    # go under CNC_WALL on purpose (TongueThickness 1.4, and PadThickness 3.2 leaves 1.1 mm over the top pad
+    # pockets). test_layout checks the walls the parameters set.
+    check_cnc(doc, values)
+    check_rebuild(doc, params)
+    print("%d failures" % len(failures))
+    sys.stdout.flush()
+    os._exit(1 if failures else 0)
+
+
+# A crash must not look like a pass.
+try:
+    main()
+except Exception:
+    print("FAIL")
+    traceback.print_exc()
+    sys.stdout.flush()
+    os._exit(1)

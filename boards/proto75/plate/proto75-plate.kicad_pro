@@ -1,0 +1,13 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_copper_edge_clearance": 1.5
+      }
+    }
+  },
+  "meta": {
+    "filename": "proto75-plate.kicad_pro",
+    "version": 3
+  }
+}

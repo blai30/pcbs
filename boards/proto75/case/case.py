@@ -1,0 +1,643 @@
+"""Builds proto75-case.FCStd as a PartDesign feature tree.
+
+Run from the repo root with the FreeCAD GUI (it leaves the model open when done):
+
+    "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/case.py
+
+Close the model in FreeCAD first. Rerunning overwrites any changes made in FreeCAD.
+"""
+
+import math
+import os
+import sys
+import traceback
+
+import FreeCAD
+import FreeCADGui
+import Part
+from FreeCAD import Placement, Rotation, Vector
+from shapely import LineString, Point, box, unary_union
+from shapely.geometry.polygon import orient
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import layout  # noqa: E402
+from sketching import HUGE, SketchBuilder, add_counterbored_holes, add_pad, add_pocket, add_sketch, circle_sketch, origin_feature, shape_sketch  # noqa: E402
+
+OUTPUT = os.path.join(HERE, "proto75-case.FCStd")
+# XY sketch offsets that put the sketch origin at the S1 board's center (layout.s1_center).
+S1_CENTER = {
+    "x": "Params.CaseWidth / 2 - %g mm" % layout.S1_USB_OFFSET,
+    "y": "Params.S1PortY - %g mm" % (layout.S1_USB_OVERHANG + layout.S1_DEPTH / 2),
+}
+
+
+def check_planes(body):
+    """The sketch offsets below assume these plane axes: YZ maps (x, y) to (Y, Z), XZ maps them to (X, Z)."""
+    expected = {"YZ_Plane": (Vector(0, 1, 0), Vector(0, 0, 1)), "XZ_Plane": (Vector(1, 0, 0), Vector(0, 0, 1))}
+    for role, (x_axis, y_axis) in expected.items():
+        rotation = origin_feature(body, role).Placement.Rotation
+        if (rotation.multVec(Vector(1, 0, 0)) - x_axis).Length > 1e-6 or (rotation.multVec(Vector(0, 1, 0)) - y_axis).Length > 1e-6:
+            raise RuntimeError("%s axes aren't what case.py expects" % role)
+
+
+def add_frame(body):
+    """The plate frame: on the plate top face at the outline's front-left corner, tilted with the plate."""
+    frame = body.newObject("PartDesign::CoordinateSystem", "PlateFrame")
+    frame.AttachmentSupport = [(origin_feature(body, "XY_Plane"), "")]
+    frame.MapMode = "ObjectXY"
+    frame.AttachmentOffset = Placement(Vector(), Rotation(Vector(1, 0, 0), layout.DEFAULTS["TypingAngle"]))
+    for path, expression in (("Base.x", "Params.PlateX0"), ("Base.y", "Params.PlateY0"), ("Base.z", "Params.PlateZ0"), ("Rotation.Angle", "Params.TypingAngle")):
+        frame.setExpression("AttachmentOffset." + path, expression)
+    frame.Visibility = False
+    return frame
+
+
+def drape_sketch(body, label, frame, values, names, surround=False):
+    """On the parting plane: the outer outline inset all around by the sum of the named params. With
+    surround, the sketch is everything outside it."""
+    derived = layout.derive(values)
+    amount = sum(values[name] for name in names)
+    inset = "(%s)" % " + ".join("Params." + name for name in names)
+    sketch = add_sketch(body, label, frame, x="Params.CaseWidth / 2 - Params.PlateX0", y="(Params.FrontFace + Params.BackFace) / 2", z="-Params.LedgeDepth")
+    builder = SketchBuilder()
+    if surround:
+        builder.shape(HUGE)
+    builder.rounded_rectangle(
+        (0, 0), derived["CaseWidth"] - 2 * amount, derived["BackFace"] - derived["FrontFace"] - 2 * amount, values["CornerRadius"] - amount,
+        "Params.CaseWidth - 2 * %s" % inset, "Params.BackFace - Params.FrontFace - 2 * %s" % inset, "Params.CornerRadius - %s" % inset,
+    )
+    builder.build(sketch)
+    return sketch
+
+
+def drape_front_sketch(body, label, frame, values, names):
+    """On the parting plane: everything outside the outer outline inset by the sum of the named params, in
+    front of the bottom case's back block (ShellClearance behind BACK_BAND_Y), with JUNCTION_RADIUS corners
+    where it meets the inset sides."""
+    derived = layout.derive(values)
+    amount = sum(values[name] for name in names)
+    inset = "(%s)" % " + ".join("Params." + name for name in names)
+    # Centered on the case. Plate frame y moved back by ShellClearance, so the block's front is fixed in the sketch.
+    sketch = add_sketch(body, label, frame, x="Params.CaseWidth / 2 - Params.PlateX0", y="Params.ShellClearance", z="-Params.LedgeDepth")
+    builder = SketchBuilder()
+    builder.band_front(
+        layout.BACK_BAND_Y, derived["CaseWidth"] / 2 - amount, derived["FrontFace"] + amount - values["ShellClearance"], values["CornerRadius"] - amount,
+        layout.JUNCTION_RADIUS, "Params.CaseWidth / 2 - %s" % inset, "Params.ShellClearance - Params.FrontFace - %s" % inset, "Params.CornerRadius - %s" % inset,
+    )
+    builder.build(sketch)
+    return sketch
+
+
+def shell_end_sketch(body, label, frame, values):
+    """At the hook line: the side shells' inside corners where they end at BACK_BAND_Y, rounded by
+    JUNCTION_RADIUS less ShellClearance to follow the bottom case's junction round."""
+    derived = layout.derive(values)
+    sketch = add_sketch(body, label, frame, x="Params.CaseWidth / 2 - Params.PlateX0", z="Params.HookW")
+    builder = SketchBuilder()
+    builder.shell_end_rounds(
+        derived["CaseWidth"] / 2 - values["ShellThickness"], layout.BACK_BAND_Y, layout.JUNCTION_RADIUS - values["ShellClearance"],
+        "Params.CaseWidth / 2 - Params.ShellThickness", "%g mm - Params.ShellClearance" % layout.JUNCTION_RADIUS,
+    )
+    builder.build(sketch)
+    return sketch
+
+
+def plate_normal(values):
+    angle = math.radians(values["TypingAngle"])
+    return Vector(0, -math.sin(angle), math.cos(angle))
+
+
+def edge_names(feature, edges):
+    """Topological names of the feature's edges that match the given edges."""
+    names = []
+    for i, edge in enumerate(feature.Shape.Edges, 1):
+        if any(edge.isSame(other) for other in edges):
+            names.append("Edge%d" % i)
+    return names
+
+
+def top_face(feature, values):
+    """The feature's flat face that faces up along the plate normal and sits highest."""
+    normal = plate_normal(values)
+    faces = [face for face in feature.Shape.Faces if face.Surface.isPlanar() and face.normalAt(0, 0).isEqual(normal, 1e-6)]
+    return max(faces, key=lambda face: face.CenterOfMass.dot(normal))
+
+
+def add_chamfer(body, label, base, edges, size):
+    """A chamfer on the given edges of base, found by geometry now and kept by name."""
+    chamfer = body.newObject("PartDesign::Chamfer", label)
+    chamfer.Base = (base, edge_names(base, edges))
+    chamfer.setExpression("Size", size)
+    return chamfer
+
+
+def usb_rim(feature, values):
+    """The USB-C opening's edges on the outside of the back wall."""
+    derived = layout.derive(values)
+    width, height, radius = values["UsbOpeningWidth"], values["UsbOpeningHeight"], layout.CNC_RADIUS
+    outline = box(-width / 2 + radius, -height / 2 + radius, width / 2 - radius, height / 2 - radius).buffer(radius, 64)
+    edges = []
+    for edge in feature.Shape.Edges:
+        middle = edge.valueAt((edge.FirstParameter + edge.LastParameter) / 2)
+        if middle.y < derived["S1PortY"] + values["UsbWall"] / 2 or outline.exterior.distance(Point(middle.x - derived["CaseWidth"] / 2, middle.z - derived["UsbCenterZ"])) > 0.02:
+            continue
+        if isinstance(edge.Curve, Part.Line) and abs(edge.Curve.Direction.y) > 0.99:
+            continue
+        edges.append(edge)
+    # Four sides and four corners.
+    if len(edges) != 8:
+        raise RuntimeError("Expected 8 USB-C rim edges, found %d" % len(edges))
+    return edges
+
+
+def grown_sketch(body, label, frame, rectangles, amount, z):
+    """Rounded rectangles, given as (bounds, corner radius), grown by the Params value amount, on the plate frame at plate height z."""
+    sketch = add_sketch(body, label, frame, z=z)
+    builder = SketchBuilder()
+    for bounds, corner in rectangles:
+        builder.grown_rectangle(bounds, corner, layout.DEFAULTS[amount], "Params." + amount)
+    builder.build(sketch)
+    return sketch
+
+
+def pad_pocket_sketch(body, label, frame, z, inward=0):
+    """Every pad grown by PadClearance, on the plate frame at plate height z, and stretched inward (toward the plate's
+    middle) by that much more."""
+    stretches = {"front": (0, 0, 0, inward), "back": (0, -inward, 0, 0), "left": (0, 0, inward, 0), "right": (-inward, 0, 0, 0)}
+    rectangles = []
+    for (side, _), pad in zip(layout.tabs(), layout.pads()):
+        bounds = [bound + stretch for bound, stretch in zip(pad.bounds, stretches[side])]
+        rectangles.append((bounds, layout.PAD_CORNER))
+    return grown_sketch(body, label, frame, rectangles, "PadClearance", z)
+
+
+def arc(center, start, end, middle=None):
+    """An arc from start to end around center: the short way, or through middle."""
+    if middle is None:
+        middle = center + ((start + end) * 0.5 - center).normalize() * (start - center).Length
+    return Part.ArcOfCircle(start, middle, end)
+
+
+def filleted_rings(shape, radius):
+    """Lines and arcs around every ring of a shapely shape, with its convex corners rounded by radius."""
+    geometry = []
+    for polygon in getattr(shape, "geoms", [shape]):
+        # Counterclockwise outside, clockwise holes: the shape is always on the left.
+        polygon = orient(polygon.simplify(1e-6), 1.0)
+        for ring in [polygon.exterior, *polygon.interiors]:
+            points = [Vector(x, y, 0) for x, y in ring.coords[:-1]]
+            corners = []
+            for i, point in enumerate(points):
+                incoming = (point - points[i - 1]).normalize()
+                outgoing = (points[(i + 1) % len(points)] - point).normalize()
+                if incoming.cross(outgoing).z < 1e-9:
+                    corners.append((point, point, None))
+                    continue
+                # A left turn is a convex corner: a fillet tangent to both edges.
+                reach = radius * math.tan(incoming.getAngle(outgoing) / 2)
+                start, end = point - incoming * reach, point + outgoing * reach
+                corners.append((start, end, arc(start + Vector(-incoming.y, incoming.x, 0) * radius, start, end)))
+            for i, (_, end, curve) in enumerate(corners):
+                if curve:
+                    geometry.append(curve)
+                following = corners[(i + 1) % len(corners)][0]
+                if (following - end).Length > 1e-9:
+                    if (following - end).dot(points[(i + 1) % len(points)] - points[i]) < 0:
+                        raise RuntimeError("An edge near (%.2f, %.2f) is too short for %g mm fillets" % (end.x, end.y, radius))
+                    geometry.append(Part.LineSegment(end, following))
+    return geometry
+
+
+def tongue_outline(screw, openings):
+    """layout.tongue's outline as lines and arcs. Where the strip leaves the key opening, CNC_RADIUS fillets round
+    its inside corners, and under the frame it widens by them, so they join solid top case."""
+    (anchor_x, anchor_y), radius = layout.tongue_strip(screw)
+    center = Vector(screw.x, screw.y, 0)
+    along = Vector(anchor_x, anchor_y, 0) - center
+    reach = along.Length
+    along.normalize()
+    left = Vector(-along.y, along.x, 0)
+    wall = LineString([(screw.x, screw.y), (anchor_x, anchor_y)]).intersection(openings.boundary)
+    fillet = layout.CNC_RADIUS
+    edge = Point(screw.x, screw.y).distance(wall)
+    if wall.geom_type != "Point" or edge < fillet:
+        raise RuntimeError("%s tongue doesn't leave its key opening once, clear of its head" % screw.name)
+
+    def at(s, t):
+        return center + along * s + left * t
+
+    wide = radius + fillet
+    return [
+        Part.LineSegment(at(reach, wide), at(edge, wide)),
+        arc(at(edge - fillet, wide), at(edge, wide), at(edge - fillet, radius)),
+        Part.LineSegment(at(edge - fillet, radius), at(0, radius)),
+        arc(center, at(0, radius), at(0, -radius), at(-radius, 0)),
+        Part.LineSegment(at(0, -radius), at(edge - fillet, -radius)),
+        arc(at(edge - fillet, -wide), at(edge - fillet, -radius), at(edge, -wide)),
+        Part.LineSegment(at(edge, -wide), at(reach, -wide)),
+        Part.LineSegment(at(reach, -wide), at(reach, wide)),
+    ]
+
+
+def add_box(body, label, sizes, corner):
+    """An additive box with expressions for its sizes along X, Y, and Z and for its low corner (case X, Y, Z)."""
+    feature = body.newObject("PartDesign::AdditiveBox", label)
+    for name, expression in zip(("Length", "Width", "Height"), sizes):
+        feature.setExpression(name, expression)
+    for axis, expression in zip("xyz", corner):
+        feature.setExpression("Placement.Base." + axis, expression)
+    return feature
+
+
+def add_params(doc):
+    params = doc.addObject("App::VarSet", "Params")
+    for name, (_, kind, group, description) in layout.PARAMETERS.items():
+        params.addProperty("App::Property" + kind, name, group, description)
+        setattr(params, name, layout.DEFAULTS[name])
+    for name, (expression, description) in layout.DERIVED.items():
+        params.addProperty("App::PropertyDistance", name, "Derived", description)
+        params.setExpression(name, expression)
+    return dict(layout.DEFAULTS)
+
+
+def build_case(doc, values):
+    """Outer shell: a rounded rectangle on the top surface, padded down perpendicular to the plate,
+    chamfered all around the top, then cut off at the desk. The front and back faces lean with the plate."""
+    case = doc.addObject("PartDesign::Body", "Case")
+    check_planes(case)
+    frame = add_frame(case)
+    sketch = add_sketch(case, "OuterSketch", frame, x="Params.CaseWidth / 2 - Params.PlateX0", y="(Params.FrontFace + Params.BackFace) / 2", z="Params.TopAbovePlate")
+    derived = layout.derive(values)
+    builder = SketchBuilder()
+    builder.rounded_rectangle(
+        (0, 0), derived["CaseWidth"], derived["BackFace"] - derived["FrontFace"], values["CornerRadius"],
+        "Params.CaseWidth", "Params.BackFace - Params.FrontFace", "Params.CornerRadius",
+    )
+    builder.build(sketch)
+    pad = add_pad(case, "OuterPad", sketch, "Params.FrontHeight + (Params.BackFace - Params.FrontFace) * tan(Params.TypingAngle) + 10 mm", reversed=True)
+    doc.recompute()
+    add_chamfer(case, "TopChamfer", pad, top_face(pad, values).Edges, "Params.EdgeChamfer")
+    sketch = shape_sketch(case, "DeskCutSketch", origin_feature(case, "XY_Plane"), [HUGE])
+    add_pocket(case, "DeskCut", sketch)
+    return case
+
+
+def build_bottom(doc, case, values):
+    body = doc.addObject("PartDesign::Body", "Bottom")
+    body.BaseFeature = case
+    frame = add_frame(body)
+    # Everything above the parting plane belongs to the top case.
+    sketch = shape_sketch(body, "AbovePartingSketch", frame, [HUGE], z="-Params.LedgeDepth")
+    add_pocket(body, "AboveParting", sketch, reversed=True)
+    # The front and sides tuck in behind the top case's shell all the way to the desk.
+    sketch = drape_front_sketch(body, "DrapeCutSketch", frame, values, ("ShellThickness", "ShellClearance"))
+    add_pocket(body, "DrapeCut", sketch)
+    # In the back band the shell stops at the hook line, and below it the bottom case keeps its full outline.
+    # The front and sides are already cut, so this cuts the whole band from the parting plane down to
+    # ShellClearance below the hook line.
+    sketch = drape_sketch(body, "BackDrapeCutSketch", frame, values, ("ShellThickness", "ShellClearance"), surround=True)
+    add_pocket(body, "BackDrapeCut", sketch, "Params.ShellClearance - Params.HookW - Params.LedgeDepth")
+    add_cavity(body, frame)
+    add_bar_pocket(body, values)
+    add_s1_pocket(doc, body, frame, values)
+    add_bosses(body, frame)
+    add_hooks(body, frame, values, tooth=False)
+    return body
+
+
+def add_cavity(body, frame):
+    """Room for the plate, PCB, and foam, down to the floor. The tabs' ledges stay, with a pad pocket on each."""
+    sketch = grown_sketch(body, "CavitySketch", frame, [(layout.plate_main().bounds, layout.PLATE_CORNER)], "PlateClearance", "-Params.LedgeDepth")
+    add_pocket(body, "CavityPocket", sketch, "Params.FloorDepth - Params.LedgeDepth")
+    # Each pocket runs on in over the cavity, so its inner corners fall in the cavity and its sides meet the
+    # cavity wall square (a corner crossing the wall would leave a knife edge).
+    sketch = pad_pocket_sketch(body, "BottomPadPocketsSketch", frame, "-Params.LedgeDepth", inward=layout.CNC_RADIUS)
+    add_pocket(body, "BottomPadPockets", sketch, "Params.PadPocketDepth")
+
+
+def add_bar_pocket(body, values):
+    """The weight bar's pocket under the floor, cut along X. YZ sketches map (x, y) to case (Y, Z) and face +X.
+    Like layout.bar_pocket_profile, it runs back from BarFrontY and up from FloorMin to 1 mm over the floor
+    at its back edge, so it opens up through the floor."""
+    clearance = 2 * layout.BAR_CLEARANCE
+    width = values["BarWidth"] + clearance
+    floor_rise = width * math.tan(math.radians(values["TypingAngle"]))
+    sketch = add_sketch(body, "BarPocketSketch", origin_feature(body, "YZ_Plane"), x="Params.BarFrontY", z="Params.CaseWidth / 2")
+    builder = SketchBuilder()
+    builder.rectangle(
+        values["FloorMin"], width, values["BarThickness"] + layout.BAR_CLEARANCE + floor_rise + 1,
+        "Params.FloorMin", "Params.BarWidth + %g mm" % clearance,
+        "Params.BarThickness + %g mm + (Params.BarWidth + %g mm) * tan(Params.TypingAngle) + 1 mm" % (layout.BAR_CLEARANCE, clearance),
+    )
+    builder.build(sketch)
+    add_pocket(body, "BarPocket", sketch, "Params.BarLength + %g mm" % (2 * layout.BAR_CLEARANCE), symmetric=True)
+
+
+def add_s1_pocket(doc, body, frame, values):
+    """The S1 pocket, open from above, down to the board's underside. Below that, a floor pocket S1PostHeight deep
+    runs between the inserts, the full width of the pocket, so the board rests only on the pocket's raised ends (the
+    posts). The USB-C opening runs from inside the pocket out through the back wall."""
+    xy = origin_feature(body, "XY_Plane")
+    length, depth = layout.S1_LENGTH + 2 * layout.S1_CLEARANCE, layout.S1_DEPTH + 2 * layout.S1_CLEARANCE
+    board_bottom = "Params.S1FloorZ + Params.S1PostHeight"
+    sketch = add_sketch(body, "S1PocketSketch", xy, z=board_bottom, **S1_CENTER)
+    builder = SketchBuilder()
+    builder.rounded_rectangle((0, 0), length, depth, layout.CNC_RADIUS)
+    builder.build(sketch)
+    add_pocket(body, "S1Pocket", sketch, reversed=True)
+    sketch = add_sketch(body, "S1FloorPocketSketch", xy, z=board_bottom, **S1_CENTER)
+    builder = SketchBuilder()
+    builder.rounded_rectangle((0, 0), layout.S1_HOLE_SPACING - values["S1PostDiameter"], depth, layout.CNC_RADIUS, "%g mm - Params.S1PostDiameter" % layout.S1_HOLE_SPACING)
+    builder.build(sketch)
+    add_pocket(body, "S1FloorPocket", sketch, "Params.S1PostHeight")
+    sketch = circle_sketch(body, "S1InsertsSketch", xy, layout.s1_holes(), "M3InsertHole", z=board_bottom, **S1_CENTER)
+    add_pocket(body, "S1Inserts", sketch, "Params.M3InsertDepth")
+    # Above the back step (under the back skirt), the pocket opens back out through the wall, so no sliver
+    # is left behind it. The outline, swept back, is cut along the plate normal from the step's plane. The
+    # vertical pocket leans back against it going up, so it always stays inside.
+    sketch = add_sketch(
+        body, "S1BackOpeningSketch", frame,
+        x="Params.CaseWidth / 2 - %g mm - Params.PlateX0" % layout.S1_USB_OFFSET, y="Params.S1StepY", z="Params.HookW - Params.ShellClearance",
+    )
+    builder = SketchBuilder()
+    builder.rounded_rectangle((0, (60 - depth / 2) / 2), length, 60 + depth / 2, layout.CNC_RADIUS)
+    builder.build(sketch)
+    add_pocket(body, "S1BackOpening", sketch, reversed=True)
+    # Level, around the receptacle (which sticks out past the board's back edge to the port face) and out through
+    # the back wall. It dips below the board's underside, so it starts 2 mm inside the pocket: there it also cuts
+    # the floor pocket's back corner round, which would otherwise leave a knife edge against it. XZ sketches face
+    # -Y, so their offset along the normal is minus the case Y.
+    start = layout.S1_USB_OVERHANG - layout.S1_CLEARANCE + 2
+    sketch = add_sketch(body, "UsbOpeningSketch", origin_feature(body, "XZ_Plane"), x="Params.CaseWidth / 2", y="Params.UsbCenterZ", z="%g mm - Params.S1PortY" % start)
+    builder = SketchBuilder()
+    builder.rounded_rectangle((0, 0), values["UsbOpeningWidth"], values["UsbOpeningHeight"], layout.CNC_RADIUS, "Params.UsbOpeningWidth", "Params.UsbOpeningHeight")
+    builder.build(sketch)
+    opening = add_pocket(body, "UsbOpening", sketch)
+    doc.recompute()
+    add_chamfer(body, "UsbOpeningChamfer", opening, usb_rim(opening, values), "%g mm" % layout.SOFT_CHAMFER)
+
+
+def add_bosses(body, frame):
+    """A boss under each screw from the floor up to BossTopW, perpendicular to the plate, with its insert hole."""
+    centers = [(screw.x, screw.y) for screw in layout.screws()]
+    sketch = circle_sketch(body, "BossesSketch", frame, centers, "BossDiameter", z="-Params.FloorDepth")
+    add_pad(body, "Bosses", sketch, "Params.BossTopW + Params.FloorDepth")
+    sketch = circle_sketch(body, "InsertsSketch", frame, centers, "InsertHole", z="Params.BossTopW")
+    add_pocket(body, "Inserts", sketch, "Params.InsertDepth")
+
+
+def build_top(doc, case, values):
+    body = doc.addObject("PartDesign::Body", "Top")
+    body.BaseFeature = case
+    frame = add_frame(body)
+    # Below the parting plane, only the shell all around stays.
+    sketch = drape_sketch(body, "BelowPartingSketch", frame, values, ("ShellThickness",))
+    add_pocket(body, "BelowParting", sketch)
+    # The back skirt ends at the hook line.
+    min_x, _, max_x, max_y = HUGE.bounds
+    sketch = shape_sketch(body, "BackSkirtCutSketch", frame, [box(min_x, layout.BACK_BAND_Y, max_x, max_y)], z="Params.HookW")
+    add_pocket(body, "BackSkirtCut", sketch)
+    # Below the hook line, each side shell's end follows the bottom case's junction round.
+    sketch = shell_end_sketch(body, "ShellEndRoundSketch", frame, values)
+    add_pocket(body, "ShellEndRound", sketch)
+    add_plate_pocket(body, frame)
+    add_key_openings(doc, body, frame, values)
+    add_tongues(body, frame, values)
+    add_hooks(body, frame, values, tooth=True)
+    return body
+
+
+def add_plate_pocket(body, frame):
+    """Room for the plate from the parting plane up to the clamp face, with a pad pocket over each tab. The tabs
+    overlap the plate's rectangle, so they get their own pocket."""
+    main = [(layout.plate_main().bounds, layout.PLATE_CORNER)]
+    tabs = [(tab.bounds, layout.TAB_RADIUS) for _, tab in layout.tabs()]
+    for label, rectangles in (("PlatePocket", main), ("TabPockets", tabs)):
+        sketch = grown_sketch(body, label + "Sketch", frame, rectangles, "PlateClearance", "-Params.LedgeDepth")
+        add_pocket(body, label, sketch, "Params.LedgeDepth + Params.ClampHeight", reversed=True)
+    sketch = pad_pocket_sketch(body, "TopPadPocketsSketch", frame, "Params.ClampHeight")
+    add_pocket(body, "TopPadPockets", sketch, "Params.PadPocketDepth", reversed=True)
+
+
+def add_key_openings(doc, body, frame, values):
+    """The key openings through the deck from the clamp face up, with soft top edges. Their inside corners get the
+    radius a cutter leaves."""
+    sketch = add_sketch(body, "KeyOpeningsSketch", frame, z="Params.ClampHeight")
+    builder = SketchBuilder()
+    builder.fixed(filleted_rings(layout.key_openings(values), layout.CNC_RADIUS))
+    builder.build(sketch)
+    openings = add_pocket(body, "KeyOpenings", sketch, reversed=True)
+    doc.recompute()
+    face = top_face(openings, values)
+    rims = [edge for wire in face.Wires if not wire.isSame(face.OuterWire) for edge in wire.Edges]
+    add_chamfer(body, "KeyOpeningChamfer", openings, rims, "%g mm" % layout.SOFT_CHAMFER)
+
+
+def add_tongues(body, frame, values):
+    """Each screw's tongue, TongueThickness thick and TongueGap above the plate, with its clearance hole. The head
+    sits on the tongue, inside the key opening, so it needs no counterbore."""
+    openings = layout.key_openings(values)
+    sketch = add_sketch(body, "TonguesSketch", frame, z="Params.TongueGap")
+    builder = SketchBuilder()
+    for screw in layout.screws():
+        builder.fixed(tongue_outline(screw, openings))
+    builder.build(sketch)
+    add_pad(body, "Tongues", sketch, "Params.TongueThickness")
+    centers = [(screw.x, screw.y) for screw in layout.screws()]
+    sketch = circle_sketch(body, "ScrewHolesSketch", frame, centers, "ScrewClearance", z="Params.TongueGap + Params.TongueThickness")
+    add_pocket(body, "ScrewHoles", sketch)
+
+
+def add_hooks(body, frame, values, tooth):
+    """The hook teeth on the back skirt's inside (top case), or their grooves in the back wall (bottom case), drawn
+    in plan view on the plate frame. Each tooth runs half the skirt's thickness into it, so it joins it. Each
+    groove runs out behind the wall face."""
+    derived = layout.derive(values)
+    # A groove is the tooth grown by HookClearance, from ShellClearance under it. A tooth's back runs on past
+    # the wall face by ShellClearance (into the skirt), a groove's by HookClearance (into the air).
+    if tooth:
+        label, z, grow, grow_expr = "HookTeeth", "Params.HookW", 0, "0 mm"
+        back, back_expr = values["ShellClearance"], "Params.ShellClearance"
+    else:
+        label, z, grow, grow_expr = "HookGrooves", "Params.HookW - Params.ShellClearance", values["HookClearance"], "Params.HookClearance"
+        back, back_expr = values["HookClearance"], "Params.HookClearance"
+    front = derived["BackFace"] - values["ShellThickness"] - values["ShellClearance"] - values["HookDepth"] - grow
+    front_expr = "Params.BackFace - Params.ShellThickness - Params.ShellClearance - Params.HookDepth - %s" % grow_expr
+    depth = values["HookDepth"] + grow + back + values["ShellThickness"] / 2
+    depth_expr = "Params.HookDepth + %s + %s + Params.ShellThickness / 2" % (grow_expr, back_expr)
+    sketch = add_sketch(body, label + "Sketch", frame, z=z)
+    builder = SketchBuilder()
+    for fraction, x in zip(layout.HOOK_FRACTIONS, layout.hook_xs(values)):
+        center_exprs = ("%g * Params.CaseWidth - Params.PlateX0" % fraction, "%s + (%s) / 2" % (front_expr, depth_expr))
+        builder.box((x, front + depth / 2), values["HookWidth"] + 2 * grow, depth, center_exprs, "Params.HookWidth + 2 * %s" % grow_expr, depth_expr)
+    builder.build(sketch)
+    if tooth:
+        add_pad(body, label, sketch, "Params.HookHeight")
+    else:
+        add_pocket(body, label, sketch, "Params.ShellClearance + Params.HookHeight + Params.HookClearance", reversed=True)
+
+
+def finish(doc, bases, parts):
+    doc.recompute()
+    problems = [obj.Label for obj in doc.Objects if "Invalid" in obj.State or "Error" in obj.State]
+    if problems:
+        raise ValueError("Features failed: %s" % problems)
+    for obj in doc.Objects:
+        if obj.TypeId == "Sketcher::SketchObject" and (obj.ConflictingConstraints or obj.RedundantConstraints or obj.MalformedConstraints):
+            raise ValueError("%s has conflicting, redundant, or malformed constraints" % obj.Label)
+    for body in parts:
+        if len(body.Shape.Solids) != 1:
+            raise ValueError("%s has %d solids" % (body.Label, len(body.Shape.Solids)))
+    # Show the printed halves (or, before they exist, the other parts) and the references at their last
+    # feature. Everything else stays hidden.
+    references = [body for body in parts if body.Label in layout.REFERENCE_BODIES]
+    printed = [body for body in parts if body.Label in layout.PRINTED_BODIES]
+    shown = (printed or [body for body in parts if body not in references]) + references
+    for body in bases + parts:
+        body.Visibility = body in shown
+        for feature in body.Group:
+            feature.Visibility = body in shown and feature is body.Tip
+    view = FreeCADGui.getDocument(doc.Name).ActiveView
+    view.viewIsometric()
+    view.fitAll()
+    doc.saveAs(OUTPUT)
+    for body in bases + parts:
+        bounds = body.Shape.BoundBox
+        print("%s: %.1f x %.1f x %.1f mm, %.1f cm3" % (body.Label, bounds.XLength, bounds.YLength, bounds.ZLength, body.Shape.Volume / 1000))
+
+
+def trim(doc, label, base, cuts):
+    """A body that starts from base and pockets away cuts given as (label, shape, on_frame, offsets,
+    length, reversed). Frame cuts are in plate coordinates, the rest on the XY plane. A length of None
+    cuts through everything."""
+    body = doc.addObject("PartDesign::Body", label)
+    body.BaseFeature = base
+    xy = origin_feature(body, "XY_Plane")
+    frame = add_frame(body)
+    for cut_label, shape, on_frame, offsets, length, reversed in cuts:
+        sketch = shape_sketch(body, cut_label + "Sketch", frame if on_frame else xy, [shape], **offsets)
+        add_pocket(body, cut_label, sketch, length, reversed)
+    return body, frame
+
+
+def build_halves(doc, bottom, top):
+    """The printed halves. The bottom halves join with a lap joint across the seam, held by two M3 screws down
+    from the floor top into inserts. The top halves are cut straight at the center and glued."""
+    half = layout.LAP_HALF_LENGTH
+    front, back = layout.LAP_Y
+    side, tip = layout.LAP_SIDE_CLEARANCE, layout.LAP_TIP_CLEARANCE
+    left_tongue = box(0, front + side, half, back - side)
+    right_tongue = box(-half, front + side, 0, back - side)
+    # Seam cuts start below the whole case and cut up through it, perpendicular to the plate.
+    below = {"x": "Params.BottomSeamX - Params.PlateX0", "z": "-60 mm"}
+    split = {"x": "Params.BottomSeamX - Params.PlateX0", "z": "-Params.LapSplitDepth"}
+    # Bottom left keeps the lap's lower layer on both sides of the seam, bottom right the upper layer.
+    bottom_left, left_frame = trim(doc, "BottomLeft", bottom, [
+        ("RightSideCut", box(0, -50, 600, 300).difference(left_tongue), True, below, None, True),
+        ("LapUpperCut", box(-half - tip, front, half, back), True, split, None, True),
+    ])
+    screws = [(-layout.LAP_SCREW_OFFSET, layout.LAP_SCREW_Y), (layout.LAP_SCREW_OFFSET, layout.LAP_SCREW_Y)]
+    sketch = circle_sketch(bottom_left, "LapInsertsSketch", left_frame, screws, "M3InsertHole", **split)
+    add_pocket(bottom_left, "LapInserts", sketch, "Params.M3InsertDepth")
+    bottom_right, right_frame = trim(doc, "BottomRight", bottom, [
+        ("LeftSideCut", box(-600, -50, 0, 300).difference(right_tongue), True, below, None, True),
+        ("LapLowerCut", box(-half, front, half + tip, back), True, split, None, False),
+    ])
+    # Lap screws go down from the floor top, heads in counterbores.
+    add_counterbored_holes(bottom_right, "Lap", screws, right_frame, x="Params.BottomSeamX - Params.PlateX0", z="1 mm - Params.FloorDepth")
+    seam = {"x": "Params.TopSeamX - Params.PlateX0", "z": "-60 mm"}
+    top_left, _ = trim(doc, "TopLeft", top, [("RightSideCut", box(0, -50, 600, 300), True, seam, None, True)])
+    top_right, _ = trim(doc, "TopRight", top, [("LeftSideCut", box(-600, -50, 0, 300), True, seam, None, True)])
+    return [bottom_left, bottom_right, top_left, top_right]
+
+
+def build_tests(doc, bottom, top, values):
+    """Small slices to print before the full case. Each keeps one box (case X and Y) of a full body."""
+    derived = layout.derive(values)
+    back = HUGE.bounds[3]
+
+    def keep(label, base, x0, y0, x1, y1):
+        return trim(doc, label, base, [("OutsideCut", HUGE.difference(box(x0, y0, x1, y1)), False, {"z": "-1 mm"}, None, True)])[0]
+
+    # One front tab with its tab and pad pockets.
+    tab_x = derived["PlateX0"] + layout.FRONT_TABS[2]
+    # The Right Shift screw's boss and tongue.
+    screw = next(screw for screw in layout.screws() if screw.name == "Right Shift")
+    screw_x, screw_y, _ = layout.to_case(values, screw.x, screw.y, 0)
+    # One hook's tooth and groove, from 16 mm in front of the back face (at the hook line) to the back.
+    hook_x = derived["PlateX0"] + layout.hook_xs(values)[1]
+    hook_half = values["HookWidth"] / 2 + 6
+    hook_y = layout.to_case(values, 0, derived["BackFace"], derived["HookW"])[1] - 16
+    # The S1 pocket, posts, and USB-C opening, out to the back face.
+    s1_x, s1_y = layout.s1_center(values)
+    x0, y0, x1, _ = layout.s1_outline().buffer(6).bounds
+    return [
+        keep("PadTestBottom", bottom, tab_x - 15, 0, tab_x + 15, 20),
+        keep("PadTestTop", top, tab_x - 15, 0, tab_x + 15, 20),
+        keep("TongueTestBottom", bottom, screw_x - 14, screw_y - 14, screw_x + 14, screw_y + 14),
+        keep("TongueTestTop", top, screw_x - 14, screw_y - 14, screw_x + 14, screw_y + 14),
+        keep("HookTestBottom", bottom, hook_x - hook_half, hook_y, hook_x + hook_half, back),
+        keep("HookTestTop", top, hook_x - hook_half, hook_y, hook_x + hook_half, back),
+        keep("S1Test", bottom, s1_x + x0, s1_y + y0, s1_x + x1, back),
+    ]
+
+
+def build_references(doc):
+    """The plate, PCB, weight bar, and S1 in place, for renders and checks. They aren't printed or exported."""
+    plate = doc.addObject("PartDesign::Body", "Plate")
+    outline = layout.plate_outline().difference(unary_union(layout.plate_holes()))
+    sketch = shape_sketch(plate, "PlateSketch", add_frame(plate), [outline])
+    add_pad(plate, "PlatePad", sketch, "Params.PlateThickness", reversed=True)
+    pcb = doc.addObject("PartDesign::Body", "Pcb")
+    sketch = shape_sketch(pcb, "PcbSketch", add_frame(pcb), [layout.pcb_envelope()], z="-Params.PcbTop")
+    add_pad(pcb, "PcbPad", sketch, "Params.PcbThickness", reversed=True)
+    bar = doc.addObject("PartDesign::Body", "WeightBar")
+    add_box(
+        bar, "WeightBarBox", ("Params.BarLength", "Params.BarWidth", "Params.BarThickness"),
+        ("(Params.CaseWidth - Params.BarLength) / 2", "Params.BarFrontY + %g mm" % layout.BAR_CLEARANCE, "Params.FloorMin"),
+    )
+    s1 = doc.addObject("PartDesign::Body", "S1")
+    sketch = shape_sketch(s1, "S1BoardSketch", origin_feature(s1, "XY_Plane"), [layout.s1_outline()], z="Params.S1BoardTopZ - %g mm" % layout.S1_THICKNESS, **S1_CENTER)
+    add_pad(s1, "S1Board", sketch, "%g mm" % layout.S1_THICKNESS)
+    # The receptacle is centered on the case, with its face at S1PortY.
+    width, depth, height = layout.S1_USB_SIZE
+    add_box(s1, "S1Receptacle", ("%g mm" % width, "%g mm" % depth, "%g mm" % height), ("Params.CaseWidth / 2 - %g mm" % (width / 2), "Params.S1PortY - %g mm" % depth, "Params.S1BoardTopZ"))
+    # The header sits on the board's front edge.
+    width, depth, height = layout.S1_HEADER_SIZE
+    add_box(
+        s1, "S1Header", ("%g mm" % width, "%g mm" % depth, "%g mm" % height),
+        ("Params.CaseWidth / 2 - %g mm" % (layout.S1_USB_OFFSET - layout.S1_HEADER_OFFSET + width / 2), "Params.S1PortY - %g mm" % (layout.S1_USB_OVERHANG + layout.S1_DEPTH), "Params.S1BoardTopZ"),
+    )
+    return [plate, pcb, bar, s1]
+
+
+def main():
+    # Only the GUI saves view settings (GuiDocument.xml). Without them FreeCAD opens the file with
+    # every object hidden.
+    if not FreeCAD.GuiUp:
+        raise RuntimeError("Run this with freecad.exe, not freecadcmd.exe")
+    doc = FreeCAD.newDocument("proto75_case")
+    try:
+        values = add_params(doc)
+        case = build_case(doc, values)
+        bottom = build_bottom(doc, case, values)
+        top = build_top(doc, case, values)
+        finish(doc, [case, bottom, top], build_halves(doc, bottom, top) + build_tests(doc, bottom, top, values) + build_references(doc))
+    except Exception:
+        # The window closes below, so a scripted build would otherwise fail silently.
+        if os.environ.get("PROTO75_QUIT"):
+            traceback.print_exc()
+            sys.stderr.flush()
+            sys.stdout.flush()
+        raise
+    finally:
+        # Lets scripts run the build without leaving the window open, even when it fails.
+        if os.environ.get("PROTO75_QUIT"):
+            # Closing the document first skips the save prompt (the GUI marks it modified after saveAs).
+            FreeCAD.closeDocument(doc.Name)
+            FreeCADGui.getMainWindow().close()
+
+
+main()
