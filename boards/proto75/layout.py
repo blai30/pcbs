@@ -12,7 +12,7 @@ import math
 import os
 from dataclasses import dataclass
 
-from shapely import LineString, Point, box, unary_union
+from shapely import LineString, MultiPoint, Point, box, unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT_JSON = os.path.join(HERE, "layout.json")
@@ -137,13 +137,16 @@ class Stabilizer:
         """PCB holes as (x, y, diameter)."""
         return [(x, self.key.y + self.sign() * offset, diameter) for x in self.housings() for offset, diameter in (STAB_SMALL_HOLE, STAB_BIG_HOLE)]
 
+    def housing_boxes(self):
+        """Each housing's footprint on the PCB."""
+        low, high = sorted(self.sign() * value for value in STAB_HOUSING_Y)
+        return [box(x - STAB_HOUSING_HALF, self.key.y + low, x + STAB_HOUSING_HALF, self.key.y + high) for x in self.housings()]
+
     def keepout(self):
         """Housings plus the wire's sweep."""
-        low, high = sorted(self.sign() * value for value in STAB_HOUSING_Y)
         wire_y = self.key.y + self.sign() * STAB_BIG_HOLE[0]
-        shapes = [box(x - STAB_HOUSING_HALF, self.key.y + low, x + STAB_HOUSING_HALF, self.key.y + high) for x in self.housings()]
-        shapes.append(box(self.key.x - self.span, wire_y - STAB_WIRE_HALF, self.key.x + self.span, wire_y + STAB_WIRE_HALF))
-        return unary_union(shapes)
+        wire = box(self.key.x - self.span, wire_y - STAB_WIRE_HALF, self.key.x + self.span, wire_y + STAB_WIRE_HALF)
+        return unary_union(self.housing_boxes() + [wire])
 
     def cutouts(self):
         width, front, back = STAB_CUTOUT
@@ -205,14 +208,19 @@ M2 = {"size": 2.0, "head": 3.8, "head_height": 1.55, "spacer": 4.0}
 M16 = {"size": 1.6, "head": 3.0, "head_height": 1.25, "spacer": 0.0}
 
 
+# A screw tongue is a pad of the head radius plus this, around the screw.
+TONGUE_MARGIN = 1.5
+# Each spacebar screw's tongue keeps this much room to the stabilizer housing next to it.
+TONGUE_HOUSING_CLEARANCE = 2.3
+
+
 def _spacebar_screw_x(side):
-    """As far toward the stabilizer as the plate allows: MIN_HOLE_WEB from its cutout."""
+    """TONGUE_HOUSING_CLEARANCE from the stabilizer housing on that side, toward the switch."""
     space = KEY["Space"]
     stabilizer = next(stab for stab in STABILIZERS if stab.key is space)
-    cutout = stabilizer.cutouts()[0 if side < 0 else 1]
-    radius = (M2["spacer"] + 2 * SPACER_CLEARANCE) / 2
-    edge = cutout.bounds[2] if side < 0 else cutout.bounds[0]
-    return edge - side * (MIN_HOLE_WEB + radius)
+    housing = stabilizer.housings()[0 if side < 0 else 1]
+    reach = STAB_HOUSING_HALF + TONGUE_HOUSING_CLEARANCE + M2["head"] / 2 + TONGUE_MARGIN
+    return housing - side * reach
 
 
 # Screws 4.5 mm in from the spacebar's front edge: inside its skirt, clear of the wire behind.
@@ -240,7 +248,7 @@ TAB_WIDTH = 12.0
 TAB_DEPTH = 5.0
 TAB_RADIUS = 1.5
 FRONT_TABS = (25.0, 70.0, 131.0, 220.0, 285.0)
-# Roughly symmetric about the S1, with a gap over the S1 pocket.
+# Roughly symmetric about the daughterboard, with a gap over its pocket.
 BACK_TABS = (25.0, 72.0, 120.0, 194.0, 241.0, 290.0)
 LEFT_TABS = (40.0,)
 RIGHT_TABS = (70.0,)
@@ -253,6 +261,9 @@ SOFT_CHAMFER = 0.5
 # The smallest inside corner radius a cutter leaves, and the thinnest wall (the CNC minimums).
 CNC_RADIUS = 1.5
 CNC_WALL = 1.5
+# The thinnest wall around a daughterboard post's screw hole: a tapped or self-tapped screw boss, not a wall the
+# cutter has to leave standing on its own.
+MIN_POST_WALL = 1.0
 
 
 def plate_main():
@@ -301,9 +312,25 @@ def plate_holes():
     return key_cutouts() + [screw.hole() for screw in screws()]
 
 
-def pcb_envelope():
-    """Placeholder for step 2: the plate's main rectangle pulled in 0.5 mm."""
-    return plate_main().buffer(-0.5, join_style="mitre")
+# Parts keep this much board to the PCB's front and back edges (JLCPCB assembles without rails).
+PART_EDGE_CLEARANCE = 5.0
+# How far bottom-side parts reach from a switch center: the LED window south, the socket pads north.
+PART_REACH_SOUTH = 6.6
+PART_REACH_NORTH = 6.33
+# The PCB's left and right edges, outside the key area.
+PCB_SIDE_MARGIN = 1.0
+
+
+def pcb_outline():
+    """The PCB: every bottom-side part keeps PART_EDGE_CLEARANCE to the front and back edges."""
+    front = min(key.y for key in KEYS) - PART_REACH_SOUTH - PART_EDGE_CLEARANCE
+    back = max(key.y for key in KEYS) + PART_REACH_NORTH + PART_EDGE_CLEARANCE
+    return rounded_box(-PCB_SIDE_MARGIN, front, AREA_WIDTH + PCB_SIDE_MARGIN, back, PLATE_CORNER)
+
+
+def cavity_bounds():
+    """The bottom case cavity's rectangle before PlateClearance: room for the plate and the PCB."""
+    return unary_union([plate_main(), pcb_outline()]).bounds
 
 
 # Flex cuts. Routed slots keep JLC's 3 mm to every cutout and edge.
@@ -357,27 +384,148 @@ def row_cuts():
     return cuts
 
 
+# Reverse-mount LED windows in the PCB (routed cutouts), south of each switch: width, height, center offset.
+# The size is the drawn Edge.Cuts window of lib/proto75.pretty/LED_MX_6028R.kicad_mod, centered on the footprint
+# origin, which sits LED_OFFSET from the switch center (test_layout checks both).
+LED_WINDOW = (3.5, 3.14)
+LED_OFFSET = -5.08
+# PCB row cuts: shifted off each row line so they keep MIN_SLOT_WEB to the LED windows above it, plus the
+# half stroke KiCad adds to the footprint window.
+PCB_CUT_OFFSET = 0.75
+# Where the row cuts start, from the key area's left edge.
+PCB_CUT_START = 5.0
+HOUSING_CUT_CLEARANCE = 2.0
+MIN_CUT_LENGTH = 20.0
+
+
+def led_windows():
+    half_width, half_height = LED_WINDOW[0] / 2, LED_WINDOW[1] / 2
+    return [box(key.x - half_width, key.y + LED_OFFSET - half_height, key.x + half_width, key.y + LED_OFFSET + half_height) for key in KEYS]
+
+
+def pcb_row_cuts():
+    """One straight cut per row gap, held only at its ends. A cut stops at the first stabilizer housing,
+    screw hole, or LED window in its way. Pieces shorter than MIN_CUT_LENGTH are dropped."""
+    radius = CUT_WIDTH / 2
+    # The 0.01 covers the buffer's polygon approximation of the round corners.
+    keep_out = unary_union(
+        [shape.buffer(HOUSING_CUT_CLEARANCE + radius + 0.01) for stabilizer in STABILIZERS for shape in stabilizer.housing_boxes()]
+        + [screw.hole().buffer(MIN_HOLE_WEB + radius) for screw in screws()]
+        + [window.buffer(MIN_SLOT_WEB + radius) for window in led_windows()]
+    )
+    # Stop MIN_SLOT_WEB short of the nav column cut.
+    end = NAV_CUT[0] - CUT_WIDTH - MIN_SLOT_WEB
+    cuts = []
+    for row_y in ROW_CUT_YS:
+        y = row_y - PCB_CUT_OFFSET
+        line = LineString([(PCB_CUT_START + radius, y), (end - radius, y)]).difference(keep_out)
+        cuts += [piece.buffer(radius, quad_segs=8) for piece in getattr(line, "geoms", [line]) if piece.length + CUT_WIDTH >= MIN_CUT_LENGTH]
+    return cuts
+
+
+def pcb_cuts():
+    """Every PCB flex cut: the plate's default cuts plus the row cuts."""
+    return default_cuts() + pcb_row_cuts()
+
+
 # Keycaps, for clearance checks: a pressed keycap's skirt walls come down to this height above the
 # plate. Inside the walls nothing comes lower than this (spare spacebar stems included).
 KEYCAP_BOTTOM_OUT = 2.5
 KEYCAP_INNER = 6.0
-# S1 daughterboard (unified-daughterboard.github.io S1 drawings), relative to the board's center:
-# 40 x 9 mm with R4.5 ends, two 3.2 mm holes 33 mm apart on the long centerline.
-S1_LENGTH = 40.0
-S1_DEPTH = 9.0
-S1_THICKNESS = 1.6
-S1_HOLE_SPACING = 33.0
-# The USB-C receptacle (width, depth, height) sits this far toward +x from the board's center and
-# sticks out past the back edge.
-S1_USB_OFFSET = 7.6
-S1_USB_SIZE = (8.94, 7.3, 3.26)
-S1_USB_OVERHANG = 1.3
-# Pico-EZmate header: center offset from the board's center (toward -x) and size. S1_TALL is the room
-# its plug and cable bend need above the board.
-S1_HEADER_OFFSET = -9.5
-S1_HEADER_SIZE = (6.6, 4.5, 1.49)
-S1_TALL = 3.5
-S1_CLEARANCE = 0.3
+@dataclass(frozen=True)
+class Daughterboard:
+    """A UDB USB-C daughterboard, measured from its board center (case X right, case Y back)."""
+    name: str
+    width: float
+    depth: float
+    corner: float
+    thickness: float
+    holes: tuple
+    post_diameter: float
+    # The hole in each post: a heat-set insert hole or a screw's pilot hole.
+    screw_hole: float
+    screw_depth: float
+    usb_offset: float
+    usb_size: tuple
+    usb_overhang: float
+    # How far the board's back edge sits in front of where usb_overhang alone puts it. The receptacle's face
+    # then sits this far in front of the port face (UsbPortY), and the plug reaches in through the opening.
+    port_setback: float
+    usb_center_above_board: float
+    # The receptacle's through-hole shell legs on the board's bottom, as (x, y, width, depth) oval pads (long along
+    # y). The legs and their solder stick out under the board, so the posts and ledge keep clear of them.
+    usb_legs: tuple
+    connector: tuple
+    connector_size: tuple
+    plug_bay: tuple
+    tall: float
+
+    def outline(self):
+        # The hull of the four corner circles, so full-round ends (corner = depth / 2, the S1) work too.
+        x, y = self.width / 2 - self.corner, self.depth / 2 - self.corner
+        return MultiPoint([(-x, -y), (x, -y), (x, y), (-x, y)]).buffer(self.corner, quad_segs=16).convex_hull
+
+    def leg_pads(self):
+        """The shell legs' oval pads, grown by LEG_CLEARANCE."""
+        return [
+            LineString([(x, y - (depth - width) / 2), (x, y + (depth - width) / 2)]).buffer(width / 2 + LEG_CLEARANCE)
+            for x, y, width, depth in self.usb_legs
+        ]
+
+    def back_ledge(self):
+        """Depth of the ledge along the pocket's back wall, from the wall forward. It keeps CNC_WALL (plus 0.1 mm)
+        between the floor pocket and the full USB-C opening, which dips below the board."""
+        return CNC_WALL + 0.1 - (USB_OPENING_START + self.usb_overhang + self.port_setback - BOARD_CLEARANCE)
+
+    def port_to_center(self):
+        """Case Y distance from the port face (UsbPortY) forward to the board's center."""
+        return self.usb_overhang + self.port_setback + self.depth / 2
+
+
+# UDB S1 (unified-daughterboard.github.io S1 drawings): 40 x 9 mm with R4.5 ends, two M3 holes 33 mm apart. The
+# Pico-EZmate header is on top. The plug and cable bend need S1 tall above the board. The receptacle's shell
+# legs come from the UDB-S KiCad board (HRO TYPE-C-31-M-12 footprint). M3 heat-set inserts in the posts.
+S1 = Daughterboard(
+    name="S1", width=40.0, depth=9.0, corner=4.5, thickness=1.6, holes=((-16.5, 0.0), (16.5, 0.0)),
+    post_diameter=7.0, screw_hole=4.0, screw_depth=4.5,
+    usb_offset=7.6, usb_size=(8.94, 7.3, 3.26), usb_overhang=1.3, port_setback=0.0, usb_center_above_board=1.63,
+    usb_legs=((3.28, 3.2, 1.3, 1.7), (11.92, 3.2, 1.3, 1.7), (3.28, -0.98, 1.1, 2.2), (11.92, -0.98, 1.1, 2.2)),
+    connector=(-9.5, 0.0), connector_size=(6.6, 4.5, 1.49), plug_bay=(0.0, 0.0), tall=3.5,
+)
+# UDB C5.0 (UDB-C repo STEP models, uDB-C3 JST and uDB-C4 Molex): 18 x 16.5 mm, R2, four M2 holes 14 x 12.5 mm
+# apart. The receptacle's back face is flush with the back edge. The cable header sits at the front edge
+# facing forward (the size covers both the JST-SH and the Pico-EZmate version), and its plug needs a bay in
+# front of the board. The shell legs come from the UDB-C KiCad board. Flush, its pocket would leave too thin a
+# back wall above the USB-C opening, so it sits 1 mm forward of the port face. The posts are as big as they can be
+# and keep LEG_CLEARANCE to the front shell legs' pads. M2 self-tapping screws go into 1.6 mm pilot holes (a CNC
+# case taps M2 there), no inserts.
+C5 = Daughterboard(
+    name="C5", width=18.0, depth=16.5, corner=2.0, thickness=1.6, holes=((-7.0, -6.25), (-7.0, 6.25), (7.0, -6.25), (7.0, 6.25)),
+    post_diameter=3.6, screw_hole=1.6, screw_depth=4.0,
+    usb_offset=0.0, usb_size=(8.94, 7.9, 4.21), usb_overhang=0.0, port_setback=1.0, usb_center_above_board=1.155,
+    usb_legs=((-4.3, 5.65, 1.3, 1.9), (4.3, 5.65, 1.3, 1.9), (-4.3, 1.45, 1.1, 2.2), (4.3, 1.45, 1.1, 2.2)),
+    connector=(0.0, -5.4), connector_size=(6.6, 5.0, 2.9), plug_bay=(10.0, 12.0), tall=3.5,
+)
+DAUGHTERBOARDS = {"C5": C5, "S1": S1}
+# PROTO75_DAUGHTERBOARD=S1 builds and checks the case for the S1.
+DAUGHTERBOARD = os.environ.get("PROTO75_DAUGHTERBOARD", "C5")
+BOARD_CLEARANCE = 0.3
+# Posts and ledge to the receptacle's shell-leg pads. The solder fillet stays on the pad.
+LEG_CLEARANCE = 0.25
+# The full-size USB-C opening starts this far behind the port face. A max-size plug's overmold stops 0.3 mm behind it.
+# In front of that, the opening doesn't dip below the board, which keeps it clear of the inserts.
+USB_OPENING_START = 0.2
+
+
+def daughterboard():
+    return DAUGHTERBOARDS[DAUGHTERBOARD]
+
+
+# J1, the cable header on the PCB bottom (right angle, opening toward the back), plate frame center and size.
+J1 = (146.0, 16.0)
+J1_SIZE = (6.6, 4.5, 1.4)
+# The controller's parts sit in this box under the spacebar (x0, y0, x1, y1, plate frame).
+CONTROLLER_ZONE = (96.0, 3.0, 166.0, 18.0)
 # The USB-C opening's top stays this far below the hook line. The bottom case's back step sits
 # ShellClearance under the hook line, so this leaves 1.5 mm of wall over the chamfered opening.
 USB_BELOW_HOOK = 2.5
@@ -398,7 +546,7 @@ BAR_CLEARANCE = 0.3
 # VarSet parameters: name -> (start value, kind, group, description). Each one drives the model.
 PARAMETERS = {
     "TypingAngle": (7.0, "Angle", "Case", "Plate and top surface angle"),
-    "FrontHeight": (16.5, "Length", "Case", "Height of the top front edge"),
+    "FrontHeight": (16.6, "Length", "Case", "Height of the top front edge"),
     "TopAbovePlate": (3.5, "Length", "Case", "Top surface above the plate top"),
     "CornerRadius": (3.5, "Length", "Case", "Outside corner radius, perpendicular to the plate"),
     "EdgeChamfer": (1.0, "Length", "Case", "Chamfer on the top edges"),
@@ -431,15 +579,14 @@ PARAMETERS = {
     "HookDepth": (1.0, "Length", "Hooks", "How far a tooth reaches into its groove"),
     "HookHeight": (1.5, "Length", "Hooks", "Tooth height"),
     "HookClearance": (0.3, "Length", "Hooks", "Groove around the tooth, per side"),
-    "S1PostHeight": (1.0, "Length", "S1", "Posts under the S1 (the floor pocket's depth)"),
-    "S1PostDiameter": (7.0, "Length", "S1", "Posts (the pocket's raised ends) across each insert"),
-    "UsbWall": (2.0, "Length", "S1", "Back wall at the USB-C port"),
-    "UsbOpeningWidth": (13.0, "Length", "S1", "USB-C opening (plug overmold max 12.35)"),
-    "UsbOpeningHeight": (7.2, "Length", "S1", "USB-C opening (plug overmold max 6.5)"),
+    "BoardPostHeight": (1.0, "Length", "Board", "Posts under the daughterboard (the floor pocket's depth)"),
+    "UsbWall": (2.0, "Length", "Board", "Back wall at the USB-C port"),
+    "UsbOpeningWidth": (13.0, "Length", "Board", "USB-C opening (plug overmold max 12.35)"),
+    "UsbOpeningHeight": (7.2, "Length", "Board", "USB-C opening (plug overmold max 6.5)"),
     "BarLength": (300.0, "Length", "Weight", "Steel flat bar length"),
     "BarWidth": (30.0, "Length", "Weight", "Steel flat bar width"),
     "BarThickness": (8.0, "Length", "Weight", "Steel flat bar thickness"),
-    "M3InsertHole": (4.0, "Length", "Screws", "M3 x 5 x 4 heat-set insert hole (S1 posts, lap joint)"),
+    "M3InsertHole": (4.0, "Length", "Screws", "M3 x 5 x 4 heat-set insert hole (lap joint)"),
     "M3InsertDepth": (4.5, "Length", "Screws", "M3 insert hole depth"),
     "M3Clearance": (3.4, "Length", "Screws", "M3 clearance hole"),
     "CounterboreDiameter": (6.2, "Length", "Screws", "Counterbore for the 5.5 mm ISO 14580 M3 head"),
@@ -471,16 +618,17 @@ DERIVED = {
     "HookZ": ("Params.FrontHeight + %g mm" % HOOK_MARGIN, "Hook line height"),
     "HookW": ("(Params.HookZ - Params.PlateZ0 - Params.BackFace * %s) / %s" % (_SIN, _COS), "Hook line, plate height at the back face"),
     "UsbCenterZ": ("Params.HookZ - %g mm - Params.UsbOpeningHeight / 2" % USB_BELOW_HOOK, "USB-C port center height"),
-    "S1BoardTopZ": ("Params.UsbCenterZ - %g mm" % (S1_USB_SIZE[2] / 2), "S1 board top"),
-    "S1FloorZ": ("Params.S1BoardTopZ - %g mm - Params.S1PostHeight" % S1_THICKNESS, "S1 pocket floor"),
+    "BoardTopZ": ("Params.UsbCenterZ - %g mm" % daughterboard().usb_center_above_board, "Daughterboard top"),
+    "BoardFloorZ": ("Params.BoardTopZ - %g mm - Params.BoardPostHeight" % daughterboard().thickness, "Daughterboard pocket floor"),
     "UsbW": ("(Params.UsbCenterZ - Params.PlateZ0 - Params.BackFace * %s) / %s" % (_SIN, _COS), "Plate height of the back face at the port"),
-    "S1PortY": (
+    "UsbPortY": (
         "Params.PlateY0 + Params.BackFace * %s - Params.UsbW * %s - Params.UsbWall" % (_COS, _SIN),
         "USB-C receptacle face, case Y",
     ),
-    "S1StepY": (
-        "(Params.S1PortY - %g mm - Params.PlateY0) / %s + (Params.HookW - Params.ShellClearance) * %s" % (S1_USB_OVERHANG + S1_DEPTH / 2, _COS, _TAN),
-        "S1 center line at the back step's plane, plate y",
+    "BoardStepY": (
+        "(Params.UsbPortY - %g mm - Params.PlateY0) / %s + (Params.HookW - Params.ShellClearance) * %s"
+        % (daughterboard().port_to_center(), _COS, _TAN),
+        "Daughterboard center line at the back step's plane, plate y",
     ),
     "BarTopZ": ("Params.FloorMin + Params.BarThickness + %g mm" % BAR_CLEARANCE, "Weight bar pocket top"),
     "BarFrontY": (
@@ -513,14 +661,15 @@ def derive(values):
     derived["HookZ"] = values["FrontHeight"] + HOOK_MARGIN
     derived["HookW"] = (derived["HookZ"] - derived["PlateZ0"] - derived["BackFace"] * sin) / cos
     derived["UsbCenterZ"] = derived["HookZ"] - USB_BELOW_HOOK - values["UsbOpeningHeight"] / 2
-    derived["S1BoardTopZ"] = derived["UsbCenterZ"] - S1_USB_SIZE[2] / 2
-    derived["S1FloorZ"] = derived["S1BoardTopZ"] - S1_THICKNESS - values["S1PostHeight"]
+    board = daughterboard()
+    derived["BoardTopZ"] = derived["UsbCenterZ"] - board.usb_center_above_board
+    derived["BoardFloorZ"] = derived["BoardTopZ"] - board.thickness - values["BoardPostHeight"]
     derived["UsbW"] = (derived["UsbCenterZ"] - derived["PlateZ0"] - derived["BackFace"] * sin) / cos
     # The back skirt stops above the port, so the bottom case's back face is the outside there.
-    derived["S1PortY"] = derived["PlateY0"] + derived["BackFace"] * cos - derived["UsbW"] * sin - values["UsbWall"]
-    # The S1 pocket is vertical, so its center line meets the step's plane (plate height HookW - ShellClearance) here.
-    s1_y = derived["S1PortY"] - S1_USB_OVERHANG - S1_DEPTH / 2
-    derived["S1StepY"] = (s1_y - derived["PlateY0"]) / cos + (derived["HookW"] - values["ShellClearance"]) * tan
+    derived["UsbPortY"] = derived["PlateY0"] + derived["BackFace"] * cos - derived["UsbW"] * sin - values["UsbWall"]
+    # The board's pocket is vertical, so its center line meets the step's plane (plate height HookW - ShellClearance) here.
+    board_y = derived["UsbPortY"] - board.port_to_center()
+    derived["BoardStepY"] = (board_y - derived["PlateY0"]) / cos + (derived["HookW"] - values["ShellClearance"]) * tan
     derived["BarTopZ"] = values["FloorMin"] + values["BarThickness"] + BAR_CLEARANCE
     floor = derived["FloorDepth"]
     derived["BarFrontY"] = derived["PlateY0"] + (derived["BarTopZ"] - derived["PlateZ0"] + floor * cos) / tan + floor * sin
@@ -545,21 +694,11 @@ def floor_z(values, case_y):
     return z0 + (case_y - y0) * math.tan(math.radians(values["TypingAngle"]))
 
 
-def s1_center(values):
-    """Case (X, Y) of the S1 board's center. The board sits off center so the port lands on the case's center."""
+def board_center(values):
+    """Case (X, Y) of the daughterboard's center. It sits off center so the port lands on the case's center."""
     derived = derive(values)
-    back_edge = derived["S1PortY"] - S1_USB_OVERHANG
-    return (derived["CaseWidth"] / 2 - S1_USB_OFFSET, back_edge - S1_DEPTH / 2)
-
-
-def s1_outline():
-    """The S1 board, relative to its center (case X and Y)."""
-    straight = S1_LENGTH / 2 - S1_DEPTH / 2
-    return LineString([(-straight, 0), (straight, 0)]).buffer(S1_DEPTH / 2, quad_segs=16)
-
-
-def s1_holes():
-    return [(-S1_HOLE_SPACING / 2, 0.0), (S1_HOLE_SPACING / 2, 0.0)]
+    board = daughterboard()
+    return (derived["CaseWidth"] / 2 - board.usb_offset, derived["UsbPortY"] - board.port_to_center())
 
 
 def hook_xs(values):
@@ -571,7 +710,7 @@ def hook_xs(values):
 def tongue_strip(screw):
     """A screw's tongue: the pad radius around the head, and the point in solid top case its strip runs out to."""
     key = screw_key(screw)
-    radius = screw.head / 2 + 1.5
+    radius = screw.head / 2 + TONGUE_MARGIN
     if screw.name.startswith("Space"):
         # The front bezel, in front of the spacebar.
         anchor = (screw.x, key.bottom - 1.0)
@@ -628,10 +767,10 @@ def bar_pocket_profile(values):
 
 
 # Printed bottom halves join with a lap joint across the seam, in this plate frame y band (behind the
-# weight bar, ahead of the S1 pocket). Two M3 screws go down from the floor top into inserts.
+# weight bar, ahead of the daughterboard pocket). Two M3 screws go down from the floor top into inserts.
 LAP_HALF_LENGTH = 8.0
-LAP_Y = (104.0, 114.0)
-LAP_SCREW_Y = 109.0
+LAP_Y = (102.0, 112.0)
+LAP_SCREW_Y = 107.0
 LAP_SCREW_OFFSET = 4.0
 LAP_SIDE_CLEARANCE = 0.1
 LAP_TIP_CLEARANCE = 0.2
@@ -649,5 +788,5 @@ def lap_band_case_y(values):
 
 
 PRINTED_BODIES = ("BottomLeft", "BottomRight", "TopLeft", "TopRight")
-TEST_BODIES = ("PadTestBottom", "PadTestTop", "TongueTestBottom", "TongueTestTop", "HookTestBottom", "HookTestTop", "S1Test")
-REFERENCE_BODIES = ("Plate", "Pcb", "WeightBar", "S1")
+TEST_BODIES = ("PadTestBottom", "PadTestTop", "TongueTestBottom", "TongueTestTop", "HookTestBottom", "HookTestTop", "BoardTest")
+REFERENCE_BODIES = ("Plate", "Pcb", "WeightBar", "Daughterboard")

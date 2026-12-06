@@ -212,27 +212,38 @@ def plate_solid(values, derived, push):
 
 def pcb_solid(values, derived, push):
     """The PCB envelope from its top down to the socket bottoms, moved along the plate normal by push."""
-    return slab(layout.pcb_envelope(), push - values["PcbTop"], push - derived["SocketDepth"], plate_placement(values, derived))
+    return slab(layout.pcb_outline(), push - values["PcbTop"], push - derived["SocketDepth"], plate_placement(values, derived))
 
 
-def s1_board(values):
-    """The S1 outline in place, case X and Y."""
-    return translate(layout.s1_outline(), *layout.s1_center(values))
+def board_outline(values):
+    """The daughterboard outline in place, case X and Y."""
+    return translate(layout.daughterboard().outline(), *layout.board_center(values))
 
 
-def s1_solid(values, derived):
-    """The S1 board on its posts, with the USB-C receptacle and the Pico-EZmate header."""
-    x, y = layout.s1_center(values)
-    top = derived["S1BoardTopZ"]
-    board = prism(s1_board(values), top - layout.S1_THICKNESS, top)
-    width, depth, height = layout.S1_USB_SIZE
-    usb_x, port_y = x + layout.S1_USB_OFFSET, derived["S1PortY"]
-    receptacle = case_box(usb_x - width / 2, port_y - depth, top, usb_x + width / 2, port_y, top + height)
-    # The header sits on the board's front edge, where the cable leaves toward the PCB.
-    width, depth, height = layout.S1_HEADER_SIZE
-    header_x, front = x + layout.S1_HEADER_OFFSET, y - layout.S1_DEPTH / 2
-    header = case_box(header_x - width / 2, front, top, header_x + width / 2, front + depth, top + height)
-    return board.fuse([receptacle, header])
+def board_room(values):
+    """The daughterboard pocket and its plug bay (from the pocket's front wall forward), case X and Y."""
+    board = layout.daughterboard()
+    room = board.outline().buffer(layout.BOARD_CLEARANCE)
+    if board.plug_bay != (0, 0):
+        width, length = board.plug_bay
+        x, front = board.connector[0], -board.depth / 2 - layout.BOARD_CLEARANCE
+        room = room.union(box(x - width / 2, front - length, x + width / 2, front))
+    return translate(room, *layout.board_center(values))
+
+
+def board_solid(values, derived):
+    """The daughterboard on its posts, with the USB-C receptacle and the cable connector."""
+    board = layout.daughterboard()
+    x, y = layout.board_center(values)
+    top = derived["BoardTopZ"]
+    solid = prism(board_outline(values), top - board.thickness, top)
+    width, depth, height = board.usb_size
+    usb_x, port_y, usb_z = x + board.usb_offset, derived["UsbPortY"] - board.port_setback, top + board.usb_center_above_board
+    receptacle = case_box(usb_x - width / 2, port_y - depth, usb_z - height / 2, usb_x + width / 2, port_y, usb_z + height / 2)
+    (connector_x, connector_y), (width, depth, height) = board.connector, board.connector_size
+    connector_x, connector_y = x + connector_x, y + connector_y
+    connector = case_box(connector_x - width / 2, connector_y - depth / 2, top, connector_x + width / 2, connector_y + depth / 2, top + height)
+    return solid.fuse([receptacle, connector])
 
 
 def usb_plug(values, derived):
@@ -240,7 +251,7 @@ def usb_plug(values, derived):
     radius = 1.0
     center, z = derived["CaseWidth"] / 2, derived["UsbCenterZ"]
     outline = box(center - 12.35 / 2 + radius, z - 6.5 / 2 + radius, center + 12.35 / 2 - radius, z + 6.5 / 2 - radius).buffer(radius, 32)
-    wire = Part.makePolygon([Vector(x, derived["S1PortY"] + 0.3, height) for x, height in outline.exterior.coords])
+    wire = Part.makePolygon([Vector(x, derived["UsbPortY"] + 0.3, height) for x, height in outline.exterior.coords])
     return Part.Face(wire).extrude(Vector(0, 20, 0))
 
 
@@ -283,10 +294,10 @@ def check_float(bottom, top, values, derived):
 
 
 def check_foam(bottom, frame, values, derived):
-    # The case foam lies on the floor, with holes around the bosses and the S1 pocket cut out.
+    # The case foam lies on the floor, with holes around the bosses and the daughterboard pocket and plug bay cut out.
     bosses = unary_union([Point(screw.x, screw.y).buffer(values["BossDiameter"] / 2 + 0.5) for screw in layout.screws()])
     foam = slab(layout.plate_main().buffer(-0.5).difference(bosses), values["FoamThickness"] - derived["FloorDepth"], -derived["FloorDepth"], frame)
-    foam = foam.cut(prism(s1_board(values).buffer(layout.S1_CLEARANCE), -1, 60))
+    foam = foam.cut(prism(board_room(values), -1, 60))
     volume = overlap(foam, bottom)
     if volume > 0.01:
         fail("case foam doesn't fit Bottom (%.2f mm3)" % volume)
@@ -296,7 +307,7 @@ def check_pads(bottom, frame, values, derived):
     # Each bottom pad pocket is PadPocketDepth deep under the ledge. A pad's inner edge may hang past
     # the ledge into the cavity, so only the part over the ledge needs a floor.
     floor = -derived["LedgeDepth"] - values["PadPocketDepth"]
-    cavity = layout.plate_main().buffer(values["PlateClearance"])
+    cavity = box(*layout.cavity_bounds()).buffer(values["PlateClearance"], join_style="mitre")
     # The probes all sit in this slab, so a local piece of the case answers them exactly (and quicker).
     bottom = bottom.common(slab(unary_union(layout.pads()).buffer(1), floor + 1, floor - 1, frame))
     for pad in layout.pads():
@@ -340,51 +351,74 @@ def check_reference(doc, label, solid):
         fail("%s reference body doesn't match the checked one (%.2f vs %.2f mm3)" % (label, shape.Volume, solid.Volume))
 
 
-def check_s1(doc, bottom, top, values, derived):
-    s1 = s1_solid(values, derived)
-    check_reference(doc, "S1", s1)
-    volume = overlap(s1, bottom)
+def check_board(doc, bottom, top, values, derived):
+    board = layout.daughterboard()
+    solid = board_solid(values, derived)
+    check_reference(doc, "Daughterboard", solid)
+    volume = overlap(solid, bottom)
     if volume > 0.01:
-        fail("S1 touches Bottom (%.2f mm3)" % volume)
-    gap = s1.distToShape(pcb_solid(values, derived, -values["AirGap"]))[0]
+        fail("daughterboard touches Bottom (%.2f mm3)" % volume)
+    gap = solid.distToShape(pcb_solid(values, derived, -values["AirGap"]))[0]
     if gap < 0.5:
-        fail("S1 is %.2f mm from the PCB pressed down by AirGap, needs 0.5" % gap)
+        fail("daughterboard is %.2f mm from the PCB pressed down by AirGap, needs 0.5" % gap)
     volume = overlap(usb_plug(values, derived), bottom)
     if volume > 0.01:
         fail("USB-C plug touches Bottom (%.2f mm3)" % volume)
-    # The board rests only on the pocket's raised ends. Between them it has S1PostHeight of room under it, out to
-    # its back edge and under the whole receptacle. Only the floor pocket's corner rounds (CNC_RADIUS in from the
-    # ends) may reach under the board's corners there.
-    reach = (layout.S1_HOLE_SPACING - values["S1PostDiameter"]) / 2 - layout.CNC_RADIUS
-    half = layout.S1_USB_SIZE[0] / 2
-    under = unary_union([box(-reach, -10, reach, 10), box(layout.S1_USB_OFFSET - half, -10, layout.S1_USB_OFFSET + half, 10)])
-    board_bottom = derived["S1BoardTopZ"] - layout.S1_THICKNESS
-    room = prism(translate(layout.s1_outline().intersection(under), *layout.s1_center(values)), board_bottom - values["S1PostHeight"] + 0.01, board_bottom - 0.01)
+    # The board rests only on its posts and the ledge along the pocket's back wall (layout's back_ledge). Everywhere
+    # else under it, it has BoardPostHeight of room: the pocket less the post disks and the ledge, with its inside
+    # corners rounded by CNC_RADIUS (pulled in 0.01 mm for the model's exact rounds).
+    radius, clearance = layout.CNC_RADIUS, layout.BOARD_CLEARANCE
+    half, back = board.width / 2 + clearance, board.depth / 2 + clearance
+    ledge = box(-half, back - board.back_ledge(), half, back)
+    supports = unary_union([Point(hole).buffer(board.post_diameter / 2) for hole in board.holes] + [ledge])
+    floor = board.outline().buffer(clearance).difference(supports).buffer(-radius).buffer(radius)
+    under = floor.intersection(board.outline()).buffer(-0.01)
+    board_bottom = derived["BoardTopZ"] - board.thickness
+    center_x, center_y = layout.board_center(values)
+    room = prism(translate(under, center_x, center_y), board_bottom - values["BoardPostHeight"] + 0.01, board_bottom - 0.01)
     volume = overlap(room, bottom)
     if volume > 0.01:
-        fail("Bottom is in the S1PostHeight of room under the S1 between its supports (%.2f mm3)" % volume)
-    # Nothing on the top case reaches into the S1 pocket, the room for its cable plug, or the USB-C plug.
-    room = prism(s1_board(values).buffer(layout.S1_CLEARANCE), derived["S1FloorZ"], derived["S1BoardTopZ"] + layout.S1_TALL)
-    for label, shape in (("S1 pocket", room), ("USB-C plug", usb_plug(values, derived))):
+        fail("Bottom is in the BoardPostHeight of room under the daughterboard between its posts (%.2f mm3)" % volume)
+    # The receptacle's shell legs and their solder stick out under the board. Each pad, grown by LEG_CLEARANCE, has
+    # BoardPostHeight of room under it.
+    for (leg_x, leg_y, _, _), pad in zip(board.usb_legs, board.leg_pads()):
+        volume = overlap(prism(translate(pad, center_x, center_y), board_bottom - values["BoardPostHeight"] + 0.01, board_bottom - 0.01), bottom)
+        if volume > 0.01:
+            fail("Bottom is under the daughterboard's USB-C shell leg at board (%g, %g) (%.2f mm3)" % (leg_x, leg_y, volume))
+    # Each screw hole is open, with MIN_POST_WALL of solid all around it down its whole depth.
+    for hole_x, hole_y in board.holes:
+        base = Vector(center_x + hole_x, center_y + hole_y, board_bottom - board.screw_depth)
+        hole = Part.makeCylinder(board.screw_hole / 2, board.screw_depth, base)
+        volume = overlap(hole, bottom)
+        if volume > 0.01:
+            fail("daughterboard screw hole at board (%g, %g) isn't open (%.2f mm3)" % (hole_x, hole_y, volume))
+        ring = Part.makeCylinder(board.screw_hole / 2 + layout.MIN_POST_WALL - 0.02, board.screw_depth, base).cut(Part.makeCylinder(board.screw_hole / 2 + 0.02, board.screw_depth, base))
+        missing = ring.cut(bottom)
+        if not missing.isNull() and missing.Volume > 0.01:
+            wall = hole.distToShape(missing)[0]
+            fail("daughterboard screw hole at board (%g, %g) has a %.2f mm wall, needs %.1f" % (hole_x, hole_y, wall, layout.MIN_POST_WALL))
+    # Nothing on the top case reaches into the daughterboard pocket and plug bay, the room for its cable plug, or the USB-C plug.
+    room = prism(board_room(values), derived["BoardFloorZ"], derived["BoardTopZ"] + board.tall)
+    for label, shape in (("daughterboard pocket", room), ("USB-C plug", usb_plug(values, derived))):
         volume = overlap(shape, top)
         if volume > 0.01:
             fail("%s touches Top (%.2f mm3)" % (label, volume))
 
 
-def check_s1_back(bottom, frame, values, derived):
-    # Above the back step, the S1 pocket opens back through the wall (under the back skirt), with no
-    # sliver left behind it. Below the step, the back wall stays whole above the USB-C opening.
-    x = layout.s1_center(values)[0] - derived["PlateX0"]
-    half = layout.S1_LENGTH / 2 + layout.S1_CLEARANCE - 0.01
+def check_board_back(bottom, frame, values, derived):
+    # Above the back step, the daughterboard pocket opens back through the wall (under the back skirt), with
+    # no sliver left behind it. Below the step, the back wall stays whole above the USB-C opening.
+    x = layout.board_center(values)[0] - derived["PlateX0"]
+    half = layout.daughterboard().width / 2 + layout.BOARD_CLEARANCE - 0.01
     step = derived["HookW"] - values["ShellClearance"]
-    behind = slab(box(x - half, derived["S1StepY"], x + half, derived["BackFace"] + 5), 0, step + 0.01, frame)
+    behind = slab(box(x - half, derived["BoardStepY"], x + half, derived["BackFace"] + 5), 0, step + 0.01, frame)
     volume = overlap(behind, bottom)
     if volume > 0.01:
-        fail("Bottom has %.2f mm3 left behind the S1 pocket above the back step" % volume)
+        fail("Bottom has %.2f mm3 left behind the daughterboard pocket above the back step" % volume)
     wall = slab(box(x - half, derived["BackFace"] - values["ShellThickness"] - values["ShellClearance"] + 0.01, x + half, derived["BackFace"] - 0.01), step - 0.01, step - 1.5, frame)
     missing = wall.Volume - overlap(wall, bottom)
     if missing > 0.01:
-        fail("Bottom's back wall under the step behind the S1 is cut (%.2f mm3 missing)" % missing)
+        fail("Bottom's back wall under the step behind the daughterboard is cut (%.2f mm3 missing)" % missing)
 
 
 def check_bosses(bottom, frame, values, derived):
@@ -462,7 +496,7 @@ def check_screws(bottom, top, frame, values, derived):
     bottom, top = bottom.common(region), top.common(region)
     screw_holes = unary_union([screw.hole() for screw in layout.screws()])
     plate = near.intersection(layout.plate_outline()).difference(screw_holes)
-    pcb = near.intersection(layout.pcb_envelope()).difference(screw_holes)
+    pcb = near.intersection(layout.pcb_outline()).difference(screw_holes)
     holes = {"plate": slab(plate, 0, -values["PlateThickness"], frame), "PCB": slab(pcb, -values["PcbTop"], -values["PcbTop"] - values["PcbThickness"], frame)}
     for screw, head in screw_solids(values, derived):
         name = screw.name
@@ -690,9 +724,9 @@ def check_tests(doc, values, derived, frame):
     y0, w0, _, w1 = layout.hook_groove(values)
     half = values["HookWidth"] / 2 + values["HookClearance"] + 0.5
     hook = footprint(slab(box(x - half, y0 - 0.5, x + half, derived["BackFace"] + 0.5), w1 + 0.5, w0 - 0.5, frame))
-    # The S1 pocket and posts, the opening behind it, and the USB-C opening, out to the back face.
-    x0, y0, x1, _ = s1_board(values).buffer(layout.S1_CLEARANCE + 0.5).bounds
-    s1 = case_box(x0, y0, -1, x1, bottom.BoundBox.YMax + 1, 80)
+    # The daughterboard pocket, posts, and plug bay, the opening behind it, and the USB-C opening, out to the back face.
+    x0, y0, x1, _ = board_room(values).buffer(0.5).bounds
+    board = case_box(x0, y0, -1, x1, bottom.BoundBox.YMax + 1, 80)
     for label, base, name, region in (
         ("PadTestBottom", bottom, "front tab's pad pocket and ledge", pad),
         ("PadTestTop", top, "front tab's tab and pad pockets", pad),
@@ -700,7 +734,7 @@ def check_tests(doc, values, derived, frame):
         ("TongueTestTop", top, "Right Shift tongue", tongue),
         ("HookTestBottom", bottom, "hook groove", hook),
         ("HookTestTop", top, "hook tooth", hook),
-        ("S1Test", bottom, "S1 pocket, posts, and USB-C opening", s1),
+        ("BoardTest", bottom, "daughterboard pocket, posts, plug bay, and USB-C opening", board),
     ):
         expected, actual = overlap(region, base), overlap(region, bodies[label].Shape)
         if expected < 1 or abs(actual - expected) > 0.01 + 1e-6 * expected:
@@ -728,6 +762,18 @@ def hook_tooth_regions(values, derived, frame):
     return [(frame, BoundBox(x - half, y0, w0, x + half, y1, w1)) for x in layout.hook_xs(values)]
 
 
+def board_post_regions(values, derived, frame):
+    """Each daughterboard post with its screw hole, in case X, Y, and Z."""
+    board = layout.daughterboard()
+    center_x, center_y = layout.board_center(values)
+    board_bottom = derived["BoardTopZ"] - board.thickness
+    radius = board.post_diameter / 2
+    return [
+        (Placement(), BoundBox(center_x + x - radius, center_y + y - radius, board_bottom - board.screw_depth, center_x + x + radius, center_y + y + radius, board_bottom))
+        for x, y in board.holes
+    ]
+
+
 # Known CNC exceptions: (body, feature, checks, regions, reason). Each covers only its feature's own region, so a
 # sharp corner or thin wall anywhere else still fails.
 CNC_EXEMPTIONS = (
@@ -736,6 +782,10 @@ CNC_EXEMPTIONS = (
         "Bottom", "hook grooves", ("corner",), hook_groove_regions,
         "cut from the back, with four inside corners in a groove only ShellClearance + HookHeight + HookClearance (2.1 mm) tall: "
         "it takes a 2 mm cutter, whose R1 corners clear the tooth's corners (up to R1.02 fits the 0.3 mm clearance)",
+    ),
+    (
+        "Bottom", "daughterboard posts", ("wall",), board_post_regions,
+        "tapped or self-tapped screw bosses: check_board holds their walls to MIN_POST_WALL instead",
     ),
     ("Top", "hook teeth", ("corner",), hook_tooth_regions, "the tooth's top face is an undercut and its ends meet the skirt sharp: hooks need a T-slot cutter or a separate tooth part"),
 )
@@ -915,8 +965,8 @@ def check_fit(doc, values, changed=None):
     check_foam(bottom, frame, values, derived)
     check_pads(bottom, frame, values, derived)
     check_weight_bar(doc, bottom, values, derived)
-    check_s1(doc, bottom, top, values, derived)
-    check_s1_back(bottom, frame, values, derived)
+    check_board(doc, bottom, top, values, derived)
+    check_board_back(bottom, frame, values, derived)
     check_bosses(bottom, frame, values, derived)
     check_keycaps(top, frame, values, derived)
     check_housings(top, frame)

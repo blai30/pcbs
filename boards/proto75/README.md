@@ -27,7 +27,7 @@ The key area is 314.3 x 123.8 mm. The spot above Insert has no key and stays fla
 ## Files
 
 - `layout.json`: key layout (KLE)
-- `layout.py`: every shared number (keys, plate outline, tabs, pads, screw spots, hooks, S1 pocket, stack-up, and the case's `PARAMETERS` and `DERIVED` values). Plain Python and shapely. KiCad's Python and FreeCAD's Python both import it
+- `layout.py`: every shared number (keys, plate outline, tabs, pads, screw spots, hooks, daughterboards, stack-up, and the case's `PARAMETERS` and `DERIVED` values). Plain Python and shapely. KiCad's Python and FreeCAD's Python both import it
 - `test_layout.py`: checks `layout.py` without any CAD
 - `scripts/plate.py`: builds the plate
 - `plate/proto75-plate.kicad_pcb`: FR4 plate, ordered as a PCB
@@ -64,9 +64,9 @@ Case model. It needs the FreeCAD 1.1 GUI and leaves the model open when done. Cl
 "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/case.py
 ```
 
-For a scripted build, set `PROTO75_QUIT=1` (`PROTO75_QUIT=1 "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/case.py` in bash). FreeCAD closes on its own when the build finishes or fails. The tuning values live in the model's `Params` VarSet, and their start values come from `PARAMETERS` in `layout.py`.
+For a scripted build, set `PROTO75_QUIT=1` (`PROTO75_QUIT=1 "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/case.py` in bash). FreeCAD closes on its own when the build finishes or fails. The model is built for the C5 daughterboard. For the S1, set `PROTO75_DAUGHTERBOARD=S1` on both `case.py` and `check.py`. The tuning values live in the model's `Params` VarSet, and their start values come from `PARAMETERS` in `layout.py`.
 
-Case checks (about 12 minutes). It prints each failure and exits with 1 if there are any:
+Case checks (about 16 minutes). It prints each failure and exits with 1 if there are any:
 
 ```sh
 "C:/Program Files/FreeCAD 1.1/bin/freecadcmd.exe" boards/proto75/case/check.py
@@ -80,16 +80,17 @@ It checks:
 - The hooks engage, and the top case swings shut without hitting the bottom case
 - The screws can get in
 - Each half fits a 256 mm bed
-- A max-size USB-C plug fits the S1 opening
+- A max-size USB-C plug fits the USB-C opening
 - The CNC rules
 
 Then it changes 12 tuning values one at a time and reruns the fit checks. The CNC check and the test slices run on the base model only. The halves are checked only under the seam and lap values.
 
-Three features are exempt from the CNC check:
+Four features are exempt from the CNC check:
 
 - Weight bar pocket: printed case only. The CNC case is solid aluminum, with no bar
 - Hook grooves: cut from the back with a 2 mm cutter (the groove is only 2.1 mm tall)
 - Hook teeth: the tooth's top face is an undercut. They need a T-slot cutter or a separate tooth part
+- Daughterboard posts: tapped or self-tapped screw bosses. The check holds their walls to 1.0 mm instead
 
 Exports and renders:
 
@@ -126,12 +127,12 @@ Measured perpendicular to the plate, at rest:
 
 The floor's 2.5 mm is the minimum floor thickness, measured vertically at the cavity's front edge. It isn't perpendicular to the plate like the other rows.
 
-The top case sits 3.5 mm above the plate top. The case is 335.8 mm wide, 16.5 mm tall at the front edge, and about 34 mm tall at the back, with a 7° typing angle. The PCB in the model is a placeholder (the plate's rectangle pulled in 0.5 mm) until step 2.
+The top case sits 3.5 mm above the plate top. The case is 335.8 mm wide, 16.6 mm tall at the front edge, and about 34 mm tall at the back, with a 7° typing angle. The PCB in the model is `pcb_outline()`.
 
 ## Plate
 
 - 14 mm switch cutouts and 7 x 16 mm stabilizer cutouts
-- 13 tabs (5 front, 6 back, 1 on each side), plain rounded rectangles 12 mm wide and 5 mm out from the plate edge. No back tab sits over the S1 pocket
+- 13 tabs (5 front, 6 back, 1 on each side), plain rounded rectangles 12 mm wide and 5 mm out from the plate edge. No back tab sits over the daughterboard pocket
 - A round drilled hole for each screw spacer, 0.75 mm bigger than the spacer all around. The plate floats on the spacers
 - Every drilled hole keeps 1.5 mm of plate to any cutout or edge
 - No boot button window. The boot button goes on the PCB's bottom as a backup
@@ -146,7 +147,7 @@ The default flex cuts meet JLCPCB's rule of 3 mm between a routed slot and any o
 
 ## Case
 
-The top case is a frame around the keys with dividers between the key groups, and a shell that drapes over the bottom case's outside walls. The top case rests on the bottom case's rim all the way around except about 40 mm behind the S1 pocket, where the back skirt covers the gap. That hard stop sets the gasket squeeze, not screw torque.
+The top case is a frame around the keys with dividers between the key groups, and a shell that drapes over the bottom case's outside walls. The top case rests on the bottom case's rim all the way around except behind the daughterboard pocket, where the back skirt covers the gap. That hard stop sets the gasket squeeze, not screw torque.
 
 Gasket mount: each plate tab sits between a bottom pad on a ledge in the bottom case and a top pad in the top case. The plate touches nothing else, except at the three screws. There the tongues stop it 0.3 mm (`TongueGap`) above rest. The pads are 10 x 4.2 mm, cut from 2.4 mm self-adhesive PORON, and each one sits in a 0.6 mm pocket. They're squeezed about 25% at rest. The 0.1 mm between a PC and an FR4 plate changes that by a few percent, and one case fits both.
 
@@ -154,7 +155,7 @@ Back: 4 hooks, none at the center. Each is a tooth on the inside of the top case
 
 Front and right: 3 hidden M2 screws, two under the spacebar and one under the right end of Right Shift. Each goes down through a thin tongue of the top case just above the plate, then through a spacer tube in the plate and PCB holes, into a heat-set insert in a boss in the bottom case. The spacer is the hard stop. The screw heads sit on the tongues under the keycaps, inside the skirt walls. The front-left corner has no screw. An optional M1.6 screw under Tab has a starting point in `layout.py` (`enabled` on the `Tab` screw) if that corner turns out loose. It still needs its own insert, a stop, and a plate hole sized for it.
 
-S1 pocket: the UDB S1 sits sunk into the floor at the back center, off center so the USB-C port lands on the case's center. It rests only on its two screw ends, on raised pads with M3 inserts. The cable runs from it to the PCB (the channel comes in step 2).
+Daughterboard pocket: a UDB USB-C daughterboard sits sunk into the floor at the back center, with its USB-C port on the case's center line. The default is the C5 (18 x 16.5 mm). It rests on four 3.6 mm corner posts and a ledge along the pocket's back wall. The posts clear the USB-C receptacle's shell legs under the board. M2 self-tapping screws go into 1.6 mm pilot holes (a CNC case would tap M2 there). A plug bay in front of it holds the cable plug. `PROTO75_DAUGHTERBOARD=S1` builds the case for the S1 instead (two posts with M3 inserts, off center). `check.py` checks whichever board the model was built for. The cable runs from the daughterboard to the PCB (the channel comes in step 2).
 
 The back wedge has a pocket for a steel flat bar (printed case only). The halves print on a 256 mm bed in PETG (5 walls, 40% gyroid). The bottom halves join with a lap joint and two M3 screws from the floor top into inserts. The top halves are cut straight at the center and glued. The seams are staggered.
 
@@ -164,11 +165,11 @@ The back wedge has a pocket for a steel flat bar (printed case only). The halves
 - 3 M2 x 14 ISO 14580 low-head screws
 - 3 spacer tubes, 4 mm OD x 10 mm, for M2
 - 3 M2 x 3 heat-set inserts (screw bosses)
-- 4 M3 x 5 x 4 heat-set inserts (2 for the S1, 2 for the lap joint)
+- 2 M3 x 5 x 4 heat-set inserts (lap joint)
 - 2 M3 x 10 screws for the lap joint (ISO 14580 heads, in counterbores)
-- 2 M3 screws for the S1 (length not set yet)
 - 30 x 8 x 300 mm steel flat bar
-- UDB S1 daughterboard with its 4-pin Pico-EZmate cable
+- UDB C5 daughterboard with its cable and 4 M2 x 5 self-tapping screws
+- Or a UDB S1 daughterboard with its 4-pin Pico-EZmate cable, 2 M3 x 5 x 4 heat-set inserts, and 2 M3 screws (length not set yet)
 - Plate foam and 2 mm case foam
 - Stick-on rubber feet
 
@@ -179,16 +180,16 @@ Print these slices before the full case, in this order:
 1. `PadTestBottom` and `PadTestTop`: one front tab's pad pockets (pad squeeze)
 2. `HookTestBottom` and `HookTestTop`: one hook (fit and rattle)
 3. `TongueTestBottom` and `TongueTestTop`: the Right Shift screw's boss and tongue (insert, screw head below the keycap)
-4. `S1Test`: the S1 pocket (fit, USB-C opening)
+4. `BoardTest`: the daughterboard pocket (fit, USB-C opening)
 
 ## Assembly
 
-Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar, screw in the S1, lay in the case foam, stick the pads into their pockets, and stick on the feet.
+Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar, screw in the daughterboard, lay in the case foam, stick the pads into their pockets, and stick on the feet.
 
 1. Install the switches through the plate into the PCB.
 2. Set the plate on the bottom pads.
 3. Drop a spacer through each screw hole onto its boss.
-4. Plug in the S1 cable.
+4. Plug in the daughterboard cable.
 5. Hook the top case in at the back and lower the front.
 6. Drive the 3 screws.
 7. Put on the keycaps.

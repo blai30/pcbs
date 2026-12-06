@@ -1,0 +1,11 @@
+(version 1)
+
+# Reverse-mount LED pads sit closer to their own cutout than the board default allows.
+(rule "LED cutout edge clearance"
+  (constraint edge_clearance (min 0.25mm))
+  (condition "A.Type == 'Pad' && A.memberOfFootprint('LED*')"))
+
+# Copper keeps 0.5 mm from the case screw holes (H1-H3).
+(rule "NPTH copper clearance"
+  (condition "A.Pad_Type == 'NPTH, mechanical' && A.memberOfFootprint('H*')")
+  (constraint hole_clearance (min 0.5mm)))

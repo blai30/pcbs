@@ -259,12 +259,15 @@ def shape_sketch(body, label, support, shapes, **offsets):
     return sketch
 
 
-def circle_sketch(body, label, support, centers, diameter_param, **offsets):
-    """Circles sized by a Params diameter."""
+def circle_sketch(body, label, support, centers, diameter, **offsets):
+    """Circles sized by a Params diameter (given by name) or a fixed one (in mm)."""
     sketch = add_sketch(body, label, support, **offsets)
     builder = SketchBuilder()
     for center in centers:
-        builder.circle(center, layout.DEFAULTS[diameter_param], "Params." + diameter_param)
+        if isinstance(diameter, str):
+            builder.circle(center, layout.DEFAULTS[diameter], "Params." + diameter)
+        else:
+            builder.circle(center, diameter)
     builder.build(sketch)
     return sketch
 

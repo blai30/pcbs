@@ -26,10 +26,11 @@ import layout  # noqa: E402
 from sketching import HUGE, SketchBuilder, add_counterbored_holes, add_pad, add_pocket, add_sketch, circle_sketch, origin_feature, shape_sketch  # noqa: E402
 
 OUTPUT = os.path.join(HERE, "proto75-case.FCStd")
-# XY sketch offsets that put the sketch origin at the S1 board's center (layout.s1_center).
-S1_CENTER = {
-    "x": "Params.CaseWidth / 2 - %g mm" % layout.S1_USB_OFFSET,
-    "y": "Params.S1PortY - %g mm" % (layout.S1_USB_OVERHANG + layout.S1_DEPTH / 2),
+# XY sketch offsets that put the sketch origin at the daughterboard's center (layout.board_center).
+BOARD = layout.daughterboard()
+BOARD_CENTER = {
+    "x": "Params.CaseWidth / 2 - %g mm" % BOARD.usb_offset,
+    "y": "Params.UsbPortY - %g mm" % BOARD.port_to_center(),
 }
 
 
@@ -141,7 +142,7 @@ def usb_rim(feature, values):
     edges = []
     for edge in feature.Shape.Edges:
         middle = edge.valueAt((edge.FirstParameter + edge.LastParameter) / 2)
-        if middle.y < derived["S1PortY"] + values["UsbWall"] / 2 or outline.exterior.distance(Point(middle.x - derived["CaseWidth"] / 2, middle.z - derived["UsbCenterZ"])) > 0.02:
+        if middle.y < derived["UsbPortY"] + values["UsbWall"] / 2 or outline.exterior.distance(Point(middle.x - derived["CaseWidth"] / 2, middle.z - derived["UsbCenterZ"])) > 0.02:
             continue
         if isinstance(edge.Curve, Part.Line) and abs(edge.Curve.Direction.y) > 0.99:
             continue
@@ -301,7 +302,7 @@ def build_bottom(doc, case, values):
     add_pocket(body, "BackDrapeCut", sketch, "Params.ShellClearance - Params.HookW - Params.LedgeDepth")
     add_cavity(body, frame)
     add_bar_pocket(body, values)
-    add_s1_pocket(doc, body, frame, values)
+    add_board_pocket(doc, body, frame, values)
     add_bosses(body, frame)
     add_hooks(body, frame, values, tooth=False)
     return body
@@ -309,7 +310,7 @@ def build_bottom(doc, case, values):
 
 def add_cavity(body, frame):
     """Room for the plate, PCB, and foam, down to the floor. The tabs' ledges stay, with a pad pocket on each."""
-    sketch = grown_sketch(body, "CavitySketch", frame, [(layout.plate_main().bounds, layout.PLATE_CORNER)], "PlateClearance", "-Params.LedgeDepth")
+    sketch = grown_sketch(body, "CavitySketch", frame, [(layout.cavity_bounds(), layout.PLATE_CORNER)], "PlateClearance", "-Params.LedgeDepth")
     add_pocket(body, "CavityPocket", sketch, "Params.FloorDepth - Params.LedgeDepth")
     # Each pocket runs on in over the cavity, so its inner corners fall in the cavity and its sides meet the
     # cavity wall square (a corner crossing the wall would leave a knife edge).
@@ -335,42 +336,110 @@ def add_bar_pocket(body, values):
     add_pocket(body, "BarPocket", sketch, "Params.BarLength + %g mm" % (2 * layout.BAR_CLEARANCE), symmetric=True)
 
 
-def add_s1_pocket(doc, body, frame, values):
-    """The S1 pocket, open from above, down to the board's underside. Below that, a floor pocket S1PostHeight deep
-    runs between the inserts, the full width of the pocket, so the board rests only on the pocket's raised ends (the
-    posts). The USB-C opening runs from inside the pocket out through the back wall."""
+def rounded_face(center, width, depth, radius):
+    """An exact rounded rectangle face, for XY sketches. Its sides drop out where the radius takes the whole width
+    or depth, so full-round ends work too."""
+    x, y = width / 2 - radius, depth / 2 - radius
+    corners = [(x, -y, -90), (x, y, 0), (-x, y, 90), (-x, -y, 180)]
+
+    def at(corner, angle):
+        corner_x, corner_y, start = corner
+        angle = math.radians(start + angle)
+        return Vector(center[0] + corner_x + radius * math.cos(angle), center[1] + corner_y + radius * math.sin(angle), 0)
+
+    edges = []
+    for i, corner in enumerate(corners):
+        edges.append(Part.Arc(at(corner, 0), at(corner, 45), at(corner, 90)).toShape())
+        following = at(corners[(i + 1) % 4], 0)
+        if (following - at(corner, 90)).Length > 1e-9:
+            edges.append(Part.makeLine(at(corner, 90), following))
+    return Part.Face(Part.Wire(edges))
+
+
+def disk(center, diameter):
+    return Part.Face(Part.Wire(Part.makeCircle(diameter / 2, Vector(*center, 0))))
+
+
+def edge_sketch(body, label, support, shape, **offsets):
+    """A sketch of a Part shape's edges (lines and arcs), each fixed in place."""
+    sketch = add_sketch(body, label, support, **offsets)
+    geometry = []
+    for edge in shape.Edges:
+        start, end = edge.Vertexes[0].Point, edge.Vertexes[-1].Point
+        if isinstance(edge.Curve, Part.Line):
+            geometry.append(Part.LineSegment(start, end))
+        else:
+            geometry.append(Part.ArcOfCircle(start, edge.valueAt((edge.FirstParameter + edge.LastParameter) / 2), end))
+    builder = SketchBuilder()
+    builder.fixed(geometry)
+    builder.build(sketch)
+    return sketch
+
+
+def plug_bay():
+    """The cable plug's bay in front of the board, around the board's center, or None. It reaches CNC_RADIUS into
+    the pocket, so its back corners fall inside it."""
+    if BOARD.plug_bay == (0, 0):
+        return None
+    width, length = BOARD.plug_bay
+    front, radius = -BOARD.depth / 2 - layout.BOARD_CLEARANCE, layout.CNC_RADIUS
+    return rounded_face((BOARD.connector[0], front + (radius - length) / 2), width, length + radius, radius)
+
+
+def add_board_pocket(doc, body, frame, values):
+    """The daughterboard pocket, open from above, down to the board's underside. Below that, a floor pocket
+    BoardPostHeight deep leaves a post under each hole, so the board rests only on the posts. The plug bay runs
+    forward from the pocket, and the USB-C opening runs from the pocket out through the back wall."""
     xy = origin_feature(body, "XY_Plane")
-    length, depth = layout.S1_LENGTH + 2 * layout.S1_CLEARANCE, layout.S1_DEPTH + 2 * layout.S1_CLEARANCE
-    board_bottom = "Params.S1FloorZ + Params.S1PostHeight"
-    sketch = add_sketch(body, "S1PocketSketch", xy, z=board_bottom, **S1_CENTER)
-    builder = SketchBuilder()
-    builder.rounded_rectangle((0, 0), length, depth, layout.CNC_RADIUS)
-    builder.build(sketch)
-    add_pocket(body, "S1Pocket", sketch, reversed=True)
-    sketch = add_sketch(body, "S1FloorPocketSketch", xy, z=board_bottom, **S1_CENTER)
-    builder = SketchBuilder()
-    builder.rounded_rectangle((0, 0), layout.S1_HOLE_SPACING - values["S1PostDiameter"], depth, layout.CNC_RADIUS, "%g mm - Params.S1PostDiameter" % layout.S1_HOLE_SPACING)
-    builder.build(sketch)
-    add_pocket(body, "S1FloorPocket", sketch, "Params.S1PostHeight")
-    sketch = circle_sketch(body, "S1InsertsSketch", xy, layout.s1_holes(), "M3InsertHole", z=board_bottom, **S1_CENTER)
-    add_pocket(body, "S1Inserts", sketch, "Params.M3InsertDepth")
+    board_bottom = "Params.BoardFloorZ + Params.BoardPostHeight"
+    clearance, radius = layout.BOARD_CLEARANCE, layout.CNC_RADIUS
+    length, depth, corner = BOARD.width + 2 * clearance, BOARD.depth + 2 * clearance, BOARD.corner + clearance
+    sketch = edge_sketch(body, "BoardPocketSketch", xy, rounded_face((0, 0), length, depth, corner), z=board_bottom, **BOARD_CENTER)
+    add_pocket(body, "BoardPocket", sketch, reversed=True)
+    # The pocket less the posts and a ledge along its back wall (layout's back_ledge), with the inside corners
+    # rounded for a cutter: the pocket shrunk by CNC_RADIUS, less the posts and ledge grown by it, then grown back.
+    # The ledge keeps the floor pocket CNC_WALL away from the full USB-C opening, which dips below the board.
+    shrunk = rounded_face((0, 0), length - 2 * radius, depth - 2 * radius, corner - radius)
+    ledge = Part.makePlane(length, BOARD.back_ledge() + 2 * radius, Vector(-length / 2, depth / 2 - BOARD.back_ledge() - radius, 0))
+    floor = shrunk.cut(Part.makeCompound([disk(hole, BOARD.post_diameter + 2 * radius) for hole in BOARD.holes] + [ledge]))
+    floor = Part.makeCompound([face.makeOffset2D(radius) for face in floor.Faces])
+    sketch = edge_sketch(body, "BoardFloorPocketSketch", xy, floor, z=board_bottom, **BOARD_CENTER)
+    add_pocket(body, "BoardFloorPocket", sketch, "Params.BoardPostHeight")
+    sketch = circle_sketch(body, "BoardScrewHolesSketch", xy, BOARD.holes, BOARD.screw_hole, z=board_bottom, **BOARD_CENTER)
+    add_pocket(body, "BoardScrewHoles", sketch, "%g mm" % BOARD.screw_depth)
+    bay = plug_bay()
+    if bay is not None:
+        sketch = edge_sketch(body, "BoardPlugBaySketch", xy, bay, z=board_bottom, **BOARD_CENTER)
+        add_pocket(body, "BoardPlugBay", sketch, reversed=True)
     # Above the back step (under the back skirt), the pocket opens back out through the wall, so no sliver
     # is left behind it. The outline, swept back, is cut along the plate normal from the step's plane. The
     # vertical pocket leans back against it going up, so it always stays inside.
     sketch = add_sketch(
-        body, "S1BackOpeningSketch", frame,
-        x="Params.CaseWidth / 2 - %g mm - Params.PlateX0" % layout.S1_USB_OFFSET, y="Params.S1StepY", z="Params.HookW - Params.ShellClearance",
+        body, "BoardBackOpeningSketch", frame,
+        x="Params.CaseWidth / 2 - %g mm - Params.PlateX0" % BOARD.usb_offset, y="Params.BoardStepY", z="Params.HookW - Params.ShellClearance",
     )
     builder = SketchBuilder()
-    builder.rounded_rectangle((0, (60 - depth / 2) / 2), length, 60 + depth / 2, layout.CNC_RADIUS)
+    builder.rounded_rectangle((0, (60 - depth / 2) / 2), length, 60 + depth / 2, corner)
     builder.build(sketch)
-    add_pocket(body, "S1BackOpening", sketch, reversed=True)
-    # Level, around the receptacle (which sticks out past the board's back edge to the port face) and out through
-    # the back wall. It dips below the board's underside, so it starts 2 mm inside the pocket: there it also cuts
-    # the floor pocket's back corner round, which would otherwise leave a knife edge against it. XZ sketches face
-    # -Y, so their offset along the normal is minus the case Y.
-    start = layout.S1_USB_OVERHANG - layout.S1_CLEARANCE + 2
-    sketch = add_sketch(body, "UsbOpeningSketch", origin_feature(body, "XZ_Plane"), x="Params.CaseWidth / 2", y="Params.UsbCenterZ", z="%g mm - Params.S1PortY" % start)
+    add_pocket(body, "BoardBackOpening", sketch, reversed=True)
+    # Level, out through the back wall from the pocket's back wall: the full opening's width and top, down to the
+    # board's underside but not below it (so it stays clear of the inserts). XZ sketches face -Y, so their offset
+    # along the normal is minus the case Y.
+    xz = origin_feature(body, "XZ_Plane")
+    start = BOARD.usb_overhang + BOARD.port_setback - layout.BOARD_CLEARANCE
+    # The board's underside, below the port center.
+    below = BOARD.usb_center_above_board + BOARD.thickness
+    height, height_expr = values["UsbOpeningHeight"] / 2 + below, "Params.UsbOpeningHeight / 2 + %g mm" % below
+    sketch = add_sketch(body, "UsbReceptacleOpeningSketch", xz, x="Params.CaseWidth / 2", y="Params.UsbCenterZ", z="%g mm - Params.UsbPortY" % start)
+    builder = SketchBuilder()
+    builder.rounded_rectangle(
+        (0, (values["UsbOpeningHeight"] / 2 - below) / 2), values["UsbOpeningWidth"], height, layout.CNC_RADIUS, "Params.UsbOpeningWidth", height_expr,
+        center_exprs=(None, "(Params.UsbOpeningHeight / 2 - %g mm) / 2" % below),
+    )
+    builder.build(sketch)
+    add_pocket(body, "UsbReceptacleOpening", sketch)
+    # The full opening, around the plug's overmold, from USB_OPENING_START behind the port face out through the wall.
+    sketch = add_sketch(body, "UsbOpeningSketch", xz, x="Params.CaseWidth / 2", y="Params.UsbCenterZ", z="-%g mm - Params.UsbPortY" % layout.USB_OPENING_START)
     builder = SketchBuilder()
     builder.rounded_rectangle((0, 0), values["UsbOpeningWidth"], values["UsbOpeningHeight"], layout.CNC_RADIUS, "Params.UsbOpeningWidth", "Params.UsbOpeningHeight")
     builder.build(sketch)
@@ -570,9 +639,13 @@ def build_tests(doc, bottom, top, values):
     hook_x = derived["PlateX0"] + layout.hook_xs(values)[1]
     hook_half = values["HookWidth"] / 2 + 6
     hook_y = layout.to_case(values, 0, derived["BackFace"], derived["HookW"])[1] - 16
-    # The S1 pocket, posts, and USB-C opening, out to the back face.
-    s1_x, s1_y = layout.s1_center(values)
-    x0, y0, x1, _ = layout.s1_outline().buffer(6).bounds
+    # The daughterboard pocket, posts, plug bay, and USB-C opening, out to the back face.
+    board_x, board_y = layout.board_center(values)
+    x0, y0, x1, _ = BOARD.outline().bounds
+    bay = plug_bay()
+    if bay is not None:
+        x0, y0, x1 = min(x0, bay.BoundBox.XMin), min(y0, bay.BoundBox.YMin), max(x1, bay.BoundBox.XMax)
+    x0, y0, x1 = x0 - 6, y0 - 6, x1 + 6
     return [
         keep("PadTestBottom", bottom, tab_x - 15, 0, tab_x + 15, 20),
         keep("PadTestTop", top, tab_x - 15, 0, tab_x + 15, 20),
@@ -580,37 +653,44 @@ def build_tests(doc, bottom, top, values):
         keep("TongueTestTop", top, screw_x - 14, screw_y - 14, screw_x + 14, screw_y + 14),
         keep("HookTestBottom", bottom, hook_x - hook_half, hook_y, hook_x + hook_half, back),
         keep("HookTestTop", top, hook_x - hook_half, hook_y, hook_x + hook_half, back),
-        keep("S1Test", bottom, s1_x + x0, s1_y + y0, s1_x + x1, back),
+        keep("BoardTest", bottom, board_x + x0, board_y + y0, board_x + x1, back),
     ]
 
 
 def build_references(doc):
-    """The plate, PCB, weight bar, and S1 in place, for renders and checks. They aren't printed or exported."""
+    """The plate, PCB, weight bar, and daughterboard in place, for renders and checks. They aren't printed or exported."""
     plate = doc.addObject("PartDesign::Body", "Plate")
     outline = layout.plate_outline().difference(unary_union(layout.plate_holes()))
     sketch = shape_sketch(plate, "PlateSketch", add_frame(plate), [outline])
     add_pad(plate, "PlatePad", sketch, "Params.PlateThickness", reversed=True)
     pcb = doc.addObject("PartDesign::Body", "Pcb")
-    sketch = shape_sketch(pcb, "PcbSketch", add_frame(pcb), [layout.pcb_envelope()], z="-Params.PcbTop")
+    sketch = shape_sketch(pcb, "PcbSketch", add_frame(pcb), [layout.pcb_outline()], z="-Params.PcbTop")
     add_pad(pcb, "PcbPad", sketch, "Params.PcbThickness", reversed=True)
     bar = doc.addObject("PartDesign::Body", "WeightBar")
     add_box(
         bar, "WeightBarBox", ("Params.BarLength", "Params.BarWidth", "Params.BarThickness"),
         ("(Params.CaseWidth - Params.BarLength) / 2", "Params.BarFrontY + %g mm" % layout.BAR_CLEARANCE, "Params.FloorMin"),
     )
-    s1 = doc.addObject("PartDesign::Body", "S1")
-    sketch = shape_sketch(s1, "S1BoardSketch", origin_feature(s1, "XY_Plane"), [layout.s1_outline()], z="Params.S1BoardTopZ - %g mm" % layout.S1_THICKNESS, **S1_CENTER)
-    add_pad(s1, "S1Board", sketch, "%g mm" % layout.S1_THICKNESS)
-    # The receptacle is centered on the case, with its face at S1PortY.
-    width, depth, height = layout.S1_USB_SIZE
-    add_box(s1, "S1Receptacle", ("%g mm" % width, "%g mm" % depth, "%g mm" % height), ("Params.CaseWidth / 2 - %g mm" % (width / 2), "Params.S1PortY - %g mm" % depth, "Params.S1BoardTopZ"))
-    # The header sits on the board's front edge.
-    width, depth, height = layout.S1_HEADER_SIZE
+    board = doc.addObject("PartDesign::Body", "Daughterboard")
+    sketch = shape_sketch(board, "BoardSketch", origin_feature(board, "XY_Plane"), [BOARD.outline()], z="Params.BoardTopZ - %g mm" % BOARD.thickness, **BOARD_CENTER)
+    add_pad(board, "Board", sketch, "%g mm" % BOARD.thickness)
+    # The receptacle is centered on the case, with its face port_setback in front of UsbPortY and its center
+    # usb_center_above_board up.
+    width, depth, height = BOARD.usb_size
     add_box(
-        s1, "S1Header", ("%g mm" % width, "%g mm" % depth, "%g mm" % height),
-        ("Params.CaseWidth / 2 - %g mm" % (layout.S1_USB_OFFSET - layout.S1_HEADER_OFFSET + width / 2), "Params.S1PortY - %g mm" % (layout.S1_USB_OVERHANG + layout.S1_DEPTH), "Params.S1BoardTopZ"),
+        board, "BoardReceptacle", ("%g mm" % width, "%g mm" % depth, "%g mm" % height),
+        ("Params.CaseWidth / 2 - %g mm" % (width / 2), "Params.UsbPortY - %g mm" % (BOARD.port_setback + depth), "Params.BoardTopZ - %g mm" % (height / 2 - BOARD.usb_center_above_board)),
     )
-    return [plate, pcb, bar, s1]
+    # The cable connector sits on the board's top.
+    (x, y), (width, depth, height) = BOARD.connector, BOARD.connector_size
+    add_box(
+        board, "BoardConnector", ("%g mm" % width, "%g mm" % depth, "%g mm" % height),
+        (
+            "Params.CaseWidth / 2 - %g mm" % (BOARD.usb_offset - x + width / 2),
+            "Params.UsbPortY - %g mm" % (BOARD.port_to_center() - y + depth / 2), "Params.BoardTopZ",
+        ),
+    )
+    return [plate, pcb, bar, board]
 
 
 def main():
