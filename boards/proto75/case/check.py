@@ -1,6 +1,6 @@
 """Checks proto75-case.FCStd against the spec. Run from the repo root with freecadcmd:
 
-    "C:/Program Files/FreeCAD 1.1/bin/freecadcmd.exe" boards/proto75/case/check.py
+    "C:/Program Files/FreeCAD 26.3/bin/freecadcmd.exe" boards/proto75/case/check.py
 
 Prints each failure and exits with 1 if there are any.
 """
@@ -14,12 +14,14 @@ import FreeCAD
 import MeshPart
 import Part
 from FreeCAD import BoundBox, Placement, Rotation, Vector
-from shapely import Point, box, unary_union
+from shapely import Point, Polygon, box, unary_union
 from shapely.affinity import translate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
 import layout  # noqa: E402
+import tucking  # noqa: E402
 
 BED = 256.0
 # Changed one at a time to check that the model rebuilds.
@@ -202,6 +204,57 @@ def check_junction(bottom, top, frame, values, derived):
                 rounds.append(face)
         if not rounds:
             fail("%s junction has no %.1f mm round in the bottom case" % (side, radius))
+
+
+def check_seam(bottom, top, values):
+    # Tucked, the side shells don't end at a junction. All around but the back, the shell ends flat TUCK_SEAM_RISE over
+    # the band edge (layout.tuck_seam), ShellClearance over the bottom case's ledge. It never comes nearer the desk than
+    # SEAM_FLOOR, and it lifts straight off the ledge along the plate normal, the way the shell's faces run (the back
+    # skirt's hooks aside).
+    angle = math.radians(values["TypingAngle"])
+    normal = Vector(0, -math.sin(angle), math.cos(angle))
+    lowest = top.optimalBoundingBox(False, False).ZMin
+    if lowest < layout.SEAM_FLOOR - 0.01:
+        fail("Top comes down to %.2f mm over the desk, needs %.2f" % (lowest, layout.SEAM_FLOOR))
+    probes = {}
+    for piece in layout.seam_pieces(values):
+        start, end = piece.along
+        ends = (piece.point(start), piece.point(end))
+        # The back piece between the corners faces straight back all along. There the back skirt ends at the hook line.
+        if piece.kind != "arc" and all(point.normal[1] > 1 - 1e-9 for point in ends):
+            continue
+        # Both ends and the middle: the ends are the floor's hand-off to the rising parabola and the corners' meeting
+        # with the hook line. Pieces share their ends, so each spot is probed once.
+        for point in (ends[0], piece.point((start + end) / 2), ends[1]):
+            probes[tuple(round(value, 3) for value in point.band)] = point
+    for point in probes.values():
+        (x, y, z), inward = layout.tuck_seam(values, point)
+        where = "seam at case (%.1f, %.1f, %.1f)" % (x, y, z)
+        region = case_box(x - 3, y - 3, z - 3, x + 3, y + 3, z + 3)
+        near_bottom, near_top = bottom.common(region), top.common(region)
+        if near_bottom.isNull() or near_top.isNull() or not near_bottom.Solids or not near_top.Solids:
+            fail("%s doesn't have both cases around it" % where)
+            continue
+        # The shell's end tilts with the plate: across the shell, its lowest spot over each step in follows the inward
+        # direction from the seam.
+        for step in range(1, int(values["ShellThickness"] / 0.25)):
+            distance = step * 0.25
+            column = Vector(x + inward[0] * distance, y + inward[1] * distance, 0)
+            expected = z + inward[2] * distance
+            hits = near_top.common(Part.makeLine(column + Vector(0, 0, z - 3), column + Vector(0, 0, z + 3)))
+            lowest_hit = min((vertex.Z for vertex in hits.Vertexes), default=None)
+            if lowest_hit is None or abs(lowest_hit - expected) > 0.05:
+                fail("%s: Top's end %.2f mm in is at %s, expected %.2f" % (where, distance, "%.2f" % lowest_hit if lowest_hit is not None else "nothing", expected))
+                break
+        gap = near_bottom.distToShape(near_top)[0]
+        if gap < values["ShellClearance"] - 0.02:
+            fail("%s has the cases %.3f mm apart, needs %.2f" % (where, gap, values["ShellClearance"]))
+        for lift in (0.5, 2.0, 5.0):
+            moved = near_top.copy()
+            moved.translate(normal * lift)
+            volume = overlap(moved, bottom.common(case_box(x - 3, y - 4 - lift, z - 3, x + 3, y + 3, z + 3 + lift)))
+            if volume > 0.01:
+                fail("%s: Top lifted %.1f mm overlaps Bottom (%.2f mm3)" % (where, lift, volume))
 
 
 def plate_solid(values, derived, push):
@@ -582,6 +635,44 @@ def check_hooks(bottom, top, frame, values, derived):
             fail("%s tooth is %.3f mm from Bottom, needs %.2f" % (where, gap, clearance))
 
 
+TUCK_MAX_OVERHANG = 52.0
+# The footprint keeps the center of mass at least this far inside it.
+TUCK_STABILITY_MARGIN = 20.0
+
+
+def check_tuck(doc, bottom, top):
+    """The tucked base: no outside face overhangs more than TUCK_MAX_OVERHANG from vertical, and the assembled
+    board's center of mass sits well inside the footprint."""
+    if layout.CASE_FORM != "tucked":
+        return
+    limit = math.sin(math.radians(TUCK_MAX_OVERHANG))
+    # Outside the assembled case: the top case's underside rests on the bottom case and isn't an overhang.
+    rays = Rays(Part.makeCompound([bottom, top]))
+    for label, shape in (("Bottom", bottom), ("Top", top)):
+        worst = 0.0
+        for face in shape.Faces:
+            for point, normal in face_grid(face, CNC_GRID):
+                # Downward-facing outside points above the desk: nothing in the way along the normal.
+                if point.z < 0.1 or normal.z > -0.05 or rays.hits(point + normal * 0.02, normal):
+                    continue
+                worst = max(worst, -normal.z)
+                if -normal.z > limit + 1e-6:
+                    fail("%s overhangs %.1f degrees at case (%.1f, %.1f, %.1f)" % (label, math.degrees(math.asin(-normal.z)), point.x, point.y, point.z))
+                    break
+        print("tuck %s: steepest overhang %.1f degrees" % (label, math.degrees(math.asin(worst))))
+    footprint = Polygon([foot[:2] for _, foot, _ in layout.tuck_sections(param_values(doc.getObject("Params")))])
+    # Printed PLA and the steel bar (densities in g/cm3); the plate and PCB count as FR4.
+    materials = ((bottom, 1.24), (top, 1.24), (doc.getObject("Plate").Shape, 1.85), (doc.getObject("Pcb").Shape, 1.85), (doc.getObject("WeightBar").Shape, 7.85))
+    # Compounds have no center of mass, so each solid counts on its own.
+    solids = [(solid, density) for shape, density in materials for solid in shape.Solids]
+    mass = sum(solid.Volume * density for solid, density in solids)
+    center = sum((solid.CenterOfMass * (solid.Volume * density) for solid, density in solids), Vector()) * (1 / mass)
+    margin = footprint.exterior.distance(Point(center.x, center.y))
+    print("tuck: center of mass (%.1f, %.1f), %.1f mm inside the footprint" % (center.x, center.y, margin))
+    if not footprint.contains(Point(center.x, center.y)) or margin < TUCK_STABILITY_MARGIN:
+        fail("The center of mass is only %.1f mm inside the footprint" % margin)
+
+
 def check_closing(doc, values, derived):
     # Hooked in at the back with each tooth up against its groove's ceiling, the top case swings closed
     # about the teeth's top inner edges without running into the bottom case.
@@ -726,7 +817,8 @@ def check_tests(doc, values, derived, frame):
     hook = footprint(slab(box(x - half, y0 - 0.5, x + half, derived["BackFace"] + 0.5), w1 + 0.5, w0 - 0.5, frame))
     # The daughterboard pocket, posts, and plug bay, the opening behind it, and the USB-C opening, out to the back face.
     x0, y0, x1, _ = board_room(values).buffer(0.5).bounds
-    board = case_box(x0, y0, -1, x1, bottom.BoundBox.YMax + 1, 80)
+    # The tucked body's plain bounding box is loose (its keeper's surface poles are untrimmed).
+    board = case_box(x0, y0, -1, x1, bottom.optimalBoundingBox(False, False).YMax + 1, 80)
     for label, base, name, region in (
         ("PadTestBottom", bottom, "front tab's pad pocket and ledge", pad),
         ("PadTestTop", top, "front tab's tab and pad pockets", pad),
@@ -959,7 +1051,10 @@ def check_fit(doc, values, changed=None):
     if overlap(bottom, top) > 0.01:
         fail("Top and Bottom overlap by %.3f mm3" % overlap(bottom, top))
     check_back_skirt(bottom, top, frame, values, derived)
-    check_junction(bottom, top, frame, values, derived)
+    if layout.CASE_FORM == "tucked":
+        check_seam(bottom, top, values)
+    else:
+        check_junction(bottom, top, frame, values, derived)
     check_float(bottom, top, values, derived)
     check_reference(doc, "Plate", plate_solid(values, derived, 0))
     check_foam(bottom, frame, values, derived)
@@ -979,6 +1074,7 @@ def check_fit(doc, values, changed=None):
         check_halves(doc, values, derived, frame)
     if changed is None:
         check_tests(doc, values, derived, frame)
+        check_tuck(doc, bottom, top)
     # The plain bounding box is padded around curved faces.
     bounds = doc.getObject("Case").Shape.optimalBoundingBox()
     # Case Y 1.5 is behind the top chamfer, where the 7 degree top surface sits up to 0.18 mm higher.
@@ -994,6 +1090,8 @@ def check_rebuild(doc, params):
         rebuilt = [body for body in (doc.getObject(label) for label in BODIES + parts) if body is not None]
         original = param_values(params)[name]
         setattr(params, name, value)
+        # The tucked form's tool shapes are plain shapes, so they don't follow Params on their own.
+        tucking.update_shapes(doc, param_values(params))
         doc.recompute(rebuilt)
         prefix = "%s = %g: " % (name, value)
         broken = broken_features(doc)
@@ -1004,6 +1102,7 @@ def check_rebuild(doc, params):
         print("rebuild check: " + prefix)
         check_fit(doc, param_values(params), name)
         setattr(params, name, original)
+        tucking.update_shapes(doc, param_values(params))
         doc.recompute(rebuilt)
 
 

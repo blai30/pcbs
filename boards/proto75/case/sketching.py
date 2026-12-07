@@ -194,6 +194,58 @@ class SketchBuilder:
         self.constrain(Sketcher.Constraint("DistanceX", left_side, 1, -1, 1, half_width), half_width_expr)
         self.constrain(Sketcher.Constraint("DistanceY", edge_line, 1, -1, 1, -edge), edge_expr)
 
+    def open_back_surround(self, half_width, half_height, radius, half_width_expr, half_height_expr, radius_expr):
+        """The part of HUGE outside a centered rounded rectangle, less the strip behind the rectangle's straight back
+        edge (between its back corners). The rectangle follows the expressions, and HUGE stays fixed."""
+        min_x, min_y, max_x, max_y = HUGE.bounds
+        inner_x, inner_y = half_width - radius, half_height - radius
+
+        def line(start, end):
+            return Part.LineSegment(Vector(*start, 0), Vector(*end, 0))
+
+        def arc(center, start):
+            return Part.ArcOfCircle(Part.Circle(Vector(*center, 0), Vector(0, 0, 1), radius), math.radians(start), math.radians(start + 90))
+
+        ids = self.add([
+            line((min_x, max_y), (min_x, min_y)),
+            line((min_x, min_y), (max_x, min_y)),
+            line((max_x, min_y), (max_x, max_y)),
+            line((max_x, max_y), (inner_x, max_y)),
+            line((inner_x, max_y), (inner_x, half_height)),
+            arc((inner_x, inner_y), 0),
+            line((half_width, inner_y), (half_width, -inner_y)),
+            arc((inner_x, -inner_y), -90),
+            line((inner_x, -half_height), (-inner_x, -half_height)),
+            arc((-inner_x, -inner_y), 180),
+            line((-half_width, -inner_y), (-half_width, inner_y)),
+            arc((-inner_x, inner_y), 90),
+            line((-inner_x, half_height), (-inner_x, max_y)),
+            line((-inner_x, max_y), (min_x, max_y)),
+        ])
+        outer_left, outer_front, outer_right, right_top, right_strip, right_back, right_side, right_front, front, left_front, left_side, left_back, left_strip, left_top = ids
+        arcs = (right_back, right_front, left_front, left_back)
+        strips = (right_strip, left_strip)
+        for geometry in (outer_left, outer_front, outer_right):
+            self.constrain(Sketcher.Constraint("Block", geometry))
+        for first, second in zip(ids, ids[1:] + ids[:1]):
+            # The strip's sides meet the back corners square, at the corners' tops.
+            tangent = (first in arcs or second in arcs) and first not in strips and second not in strips
+            self.join(first, second, "Tangent" if tangent else "Coincident")
+        for geometry in (right_top, front, left_top):
+            self.constrain(Sketcher.Constraint("Horizontal", geometry))
+        for geometry in (right_strip, right_side, left_side, left_strip):
+            self.constrain(Sketcher.Constraint("Vertical", geometry))
+        for strip, corner in ((right_strip, right_back), (left_strip, left_back)):
+            self.constrain(Sketcher.Constraint("PointOnObject", corner, 3, strip))
+        for corner in (right_front, left_front, left_back):
+            self.constrain(Sketcher.Constraint("Equal", right_back, corner))
+        self.constrain(Sketcher.Constraint("Radius", right_back, radius), radius_expr)
+        self.constrain(Sketcher.Constraint("DistanceX", -1, 1, right_side, 1, half_width), half_width_expr)
+        self.constrain(Sketcher.Constraint("DistanceX", left_side, 1, -1, 1, half_width), half_width_expr)
+        self.constrain(Sketcher.Constraint("DistanceY", front, 1, -1, 1, half_height), half_height_expr)
+        self.constrain(Sketcher.Constraint("DistanceY", -1, 1, right_back, 2, half_height), half_height_expr)
+        self.constrain(Sketcher.Constraint("DistanceY", -1, 1, left_back, 1, half_height), half_height_expr)
+
     def shell_end_rounds(self, half_width, cut, radius, half_width_expr, radius_expr):
         """Rounds off the inside corners of shells that lie outside x = +-half_width and end at y = cut. Each
         profile runs on into the air inside the shell and behind its end, so no face lands on an existing one."""
@@ -243,6 +295,9 @@ def origin_feature(body, role):
 def add_sketch(body, label, support, **offsets):
     """A sketch on a plane or frame. Offsets are expressions for AttachmentOffset.Base x, y, z."""
     sketch = body.newObject("Sketcher::SketchObject", label)
+    # FreeCAD 26.3 can turn on internal faces for new sketches (the Sketcher MakeInternals preference). Keep them off
+    # so the build doesn't depend on the preference.
+    sketch.MakeInternals = False
     sketch.AttachmentSupport = [(support, "")]
     sketch.MapMode = "ObjectXY"
     for axis, expression in offsets.items():

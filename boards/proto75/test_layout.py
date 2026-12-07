@@ -419,11 +419,302 @@ def test_pcb_one_piece():
     assert board.geom_type == "Polygon", board.geom_type
 
 
+def test_corner_positions():
+    close(layout.KNOB[0], 304.8)
+    close(layout.KNOB[1], 114.3)
+    close(layout.INDICATOR_X, 290.3)
+    assert len(layout.INDICATOR_YS) == 3
+    for actual, expected in zip(layout.INDICATOR_YS, (119.2, 112.85, 106.5)):
+        close(actual, expected)
+    # The EC11 body (12 x 11.6 around the shaft) plus 0.5 mm per side.
+    close(layout.ENCODER_BODY[0], 13.0)
+    close(layout.ENCODER_BODY[1], 12.6)
+
+
+def test_indicator_windows():
+    windows = layout.indicator_windows()
+    assert len(windows) == 3
+    for window, y in zip(windows, layout.INDICATOR_YS):
+        x0, y0, x1, y1 = window.bounds
+        close(x1 - x0, layout.LED_WINDOW[0])
+        close(y1 - y0, layout.LED_WINDOW[1])
+        close(window.centroid.x, layout.INDICATOR_X)
+        close(window.centroid.y, y)
+        assert any(window.equals(other) for other in layout.led_windows())
+        # The LED footprint draws the window, so the board doesn't draw it again.
+        assert not any(window.equals(other) for other in layout.pcb_cuts())
+    flex = unary_union(layout.pcb_cuts())
+    edge = layout.pcb_outline().exterior
+    for window in windows:
+        assert window.distance(flex) >= layout.MIN_SLOT_WEB, window.centroid
+        assert window.distance(edge) >= layout.MIN_SLOT_WEB, window.centroid
+    for window, following in zip(windows, windows[1:]):
+        close(window.centroid.y - following.centroid.y, 6.35)
+        assert window.distance(following) >= layout.MIN_SLOT_WEB
+
+
+def test_f_row_cut_end():
+    """The F-row cut stops MIN_SLOT_WEB left of F13's switch cutout, so F13, the indicators, and the knob sit on
+    solid board."""
+    y, _, end, bridges = layout.F_ROW_CUT
+    close(end, layout.KEY["F13"].x - layout.SWITCH_CUTOUT / 2 - layout.MIN_SLOT_WEB)
+    assert all(bridge + layout.BRIDGE_WIDTH / 2 < end for bridge in bridges)
+    f_row = [cut for cut in layout.default_cuts() if abs(cut.centroid.y - y) < 1e-6]
+    close(max(cut.bounds[2] for cut in f_row), end)
+    corner = unary_union(layout.indicator_windows() + [layout.encoder_cutout(), Point(layout.KNOB)])
+    assert corner.bounds[0] > end
+
+
+def test_plate_corner_holes():
+    """An encoder body cutout around the knob and a light hole over each indicator, with 1.5 mm webs."""
+    encoder = layout.encoder_cutout()
+    x0, y0, x1, y1 = encoder.bounds
+    close(x1 - x0, layout.ENCODER_BODY[0])
+    close(y1 - y0, layout.ENCODER_BODY[1])
+    close((x0 + x1) / 2, layout.KNOB[0])
+    close((y0 + y1) / 2, layout.KNOB[1])
+    corner = [encoder] + layout.indicator_windows()
+    holes = layout.plate_holes()
+    assert all(any(hole.equals(other) for other in holes) for hole in corner)
+    others = unary_union(layout.key_cutouts() + [screw.hole() for screw in layout.screws()])
+    cuts = unary_union(layout.default_cuts())
+    edge = layout.plate_outline().exterior
+    for i, hole in enumerate(corner):
+        assert hole.distance(edge) >= layout.MIN_HOLE_WEB, hole.centroid
+        assert hole.distance(others) >= layout.MIN_HOLE_WEB, hole.centroid
+        assert hole.distance(cuts) >= layout.MIN_SLOT_WEB, hole.centroid
+        for other in corner[i + 1:]:
+            assert hole.distance(other) >= layout.MIN_HOLE_WEB, (hole.centroid, other.centroid)
+
+
+def tuck_footprint():
+    from shapely import Polygon
+    return Polygon([foot[:2] for _, foot, _ in layout.tuck_sections(VALUES)])
+
+
+def test_tuck_band_heights():
+    front = layout.face_y(VALUES, DERIVED["FrontFace"], 0)
+    close(layout.side_band_height(VALUES, front + layout.TUCK_START), 0)
+    close(layout.side_band_height(VALUES, layout.band_corner(VALUES)), layout.TUCK_CORNER_HEIGHT)
+    close(layout.back_band_height(VALUES, DERIVED["CaseWidth"] / 2), layout.TUCK_BACK_HEIGHT)
+    close(layout.back_band_height(VALUES, VALUES["CornerRadius"]), layout.TUCK_CORNER_HEIGHT)
+    # Both rises are parabolas, so halfway along each is a quarter of the rise.
+    start = front + layout.TUCK_START
+    halfway = (start + layout.band_corner(VALUES)) / 2
+    close(layout.side_band_height(VALUES, halfway), layout.TUCK_CORNER_HEIGHT / 4)
+    half = DERIVED["CaseWidth"] / 2
+    back_halfway = half + (half - VALUES["CornerRadius"]) / 2
+    close(layout.back_band_height(VALUES, back_halfway), layout.TUCK_BACK_HEIGHT + (layout.TUCK_CORNER_HEIGHT - layout.TUCK_BACK_HEIGHT) / 4)
+
+
+def test_tuck_band_clearances():
+    # Where the sides rise off the desk, the band edge stays 2 mm under the floor plane. Flat on the desk, the floor
+    # plane is only 1.6 mm up at the very front, so there is nothing to clear.
+    front = layout.face_y(VALUES, DERIVED["FrontFace"], 0)
+    for i in range(101):
+        case_y = front + (layout.band_corner(VALUES) - front) * i / 100
+        height = layout.side_band_height(VALUES, case_y)
+        assert height == 0 or height <= layout.floor_z(VALUES, case_y) - 2, case_y
+    # The back corners stay under the hook line, and the back center keeps UsbWall under the USB opening.
+    assert layout.TUCK_CORNER_HEIGHT <= DERIVED["HookZ"] - 1
+    opening_bottom = DERIVED["UsbCenterZ"] - VALUES["UsbOpeningHeight"] / 2
+    for x in (DERIVED["CaseWidth"] / 2 + offset for offset in (-VALUES["UsbOpeningWidth"] / 2, 0, VALUES["UsbOpeningWidth"] / 2)):
+        assert layout.back_band_height(VALUES, x) <= opening_bottom - VALUES["UsbWall"], x
+
+
+def test_tuck_sections():
+    sections = layout.tuck_sections(VALUES)
+    tan = math.tan(math.radians(layout.TUCK_ANGLE))
+    for i, (band, foot, normal) in enumerate(sections):
+        following = sections[(i + 1) % len(sections)]
+        # Neighbors are close in plan all the way around, so the loop is closed and has no jumps.
+        assert math.dist(band[:2], following[0][:2]) <= layout.TUCK_STEP + 0.01, (i, band, following[0])
+        assert math.dist(foot, following[1]) <= layout.TUCK_STEP + 0.01, (i, foot, following[1])
+        assert math.dist(band[:2], following[0][:2]) >= 0.01, (i, band)
+        height = band[2]
+        assert foot[2] == 0
+        # On the side runs the foot also moves forward by its inset.
+        if height > 0 and normal[1] == 0 and band[1] < layout.band_corner(VALUES):
+            close(foot[1], band[1] - height * tan, 1e-9)
+        if height == 0:
+            assert foot[:2] == band[:2], i
+            continue
+        # The foot is TUCK_ANGLE in from the band point along the normal, or more at the corners (up to the diagonal).
+        inward = (band[0] - foot[0]) * normal[0] + (band[1] - foot[1]) * normal[1]
+        assert height * tan - 1e-9 <= inward <= math.sqrt(2) * height * tan + 1e-9, (i, inward, height)
+
+
+def exact_curve(kind, points):
+    """The line, arc, or quadratic Bezier through a piece's sample points (start, [middle,] end), at a fraction from 0 to 1."""
+    start, end = points[0], points[-1]
+    if kind == "line":
+        return lambda fraction: tuple(first + (last - first) * fraction for first, last in zip(start, end))
+    middle = points[1]
+    if kind == "quadratic":
+        control = tuple(2 * mid - (first + last) / 2 for first, last, mid in zip(start, end, middle))
+        return lambda fraction: tuple((1 - fraction) ** 2 * first + 2 * fraction * (1 - fraction) * handle + fraction * fraction * last for first, last, handle in zip(start, end, control))
+    # A level arc: its center from the perpendicular bisectors, then a constant sweep counterclockwise.
+    (ax, ay, height), (bx, by, _), (cx, cy, _) = start, middle, end
+    determinant = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    center_x = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / determinant
+    center_y = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / determinant
+    radius = math.dist((ax, ay), (center_x, center_y))
+    first_angle = math.atan2(ay - center_y, ax - center_x)
+    sweep = (math.atan2(cy - center_y, cx - center_x) - first_angle) % (2 * math.pi)
+    return lambda fraction: (center_x + radius * math.cos(first_angle + sweep * fraction), center_y + radius * math.sin(first_angle + sweep * fraction), height)
+
+
+def piece_curves(piece):
+    """The piece's band, foot, and ruling-end curves through its samples."""
+    samples = piece.samples()
+    low = [tuple(band + ruling for band, ruling in zip(sample.band, sample.ruling)) for sample in samples]
+    return [exact_curve(piece.kind, points) for points in ([sample.band for sample in samples], [sample.foot for sample in samples], low)]
+
+
+def test_tuck_pieces_are_exact():
+    # Between its samples, each piece's band edge, feet, and ruling ends follow the piece's kind of curve exactly.
+    for i, piece in enumerate(layout.tuck_pieces(VALUES)):
+        curves = piece_curves(piece)
+        start, end = piece.along
+        for step in range(9):
+            fraction = step / 8
+            point = piece.point(start + (end - start) * fraction)
+            low = tuple(band + ruling for band, ruling in zip(point.band, point.ruling))
+            for actual, curve in zip((point.band, point.foot, low), curves):
+                assert math.dist(actual, curve(fraction)) < 1e-9, (i, piece.kind, fraction, actual, curve(fraction))
+            # The ruling runs from the band point through its foot.
+            if point.band != point.foot:
+                share = (point.band[2] - point.foot[2]) / -point.ruling[2]
+                assert math.dist(point.foot, tuple(band + ruling * share for band, ruling in zip(point.band, point.ruling))) < 1e-9, (i, fraction)
+            assert point.band[2] + point.ruling[2] < 0, (i, fraction)
+
+
+def test_tuck_pieces_meet():
+    # Each piece ends where the next starts, with the same foot, normal, and ruling (direction and length). The band
+    # edge itself can kink where it leaves the level corners, by design.
+    pieces = layout.tuck_pieces(VALUES)
+    for i, piece in enumerate(pieces):
+        following = pieces[(i + 1) % len(pieces)]
+        end, start = piece.samples()[-1], following.samples()[0]
+        for field in ("band", "foot", "normal", "ruling"):
+            assert math.dist(getattr(end, field), getattr(start, field)) < 1e-9, (i, field, getattr(end, field), getattr(start, field))
+
+
+def test_tuck_sections_on_pieces():
+    # Every section lies on its piece's exact band and foot curves.
+    pieces = layout.tuck_pieces(VALUES)
+    for band, foot, normal in layout.tuck_sections(VALUES):
+        found = False
+        for piece in pieces:
+            if piece.kind == "arc":
+                along = math.degrees(math.atan2(normal[1], normal[0])) % 360
+                # The front right corner's run ends at 360, its start at 270.
+                along = along if along >= piece.along[0] - 1e-9 else along + 360
+            else:
+                along = band[1] if normal[1] == 0 else band[0]
+            if not min(piece.along) - 1e-9 <= along <= max(piece.along) + 1e-9:
+                continue
+            curves = piece_curves(piece)
+            fraction = (along - piece.along[0]) / (piece.along[1] - piece.along[0])
+            if math.dist(band, curves[0](fraction)) < 1e-9 and math.dist(foot, curves[1](fraction)) < 1e-9:
+                found = True
+                break
+        assert found, (band, foot, normal)
+
+
+def seam_samples():
+    """(piece, point) pairs at nine run coordinates on every seam piece."""
+    for piece in layout.seam_pieces(VALUES):
+        start, end = piece.along
+        for step in range(9):
+            yield piece, piece.point(start + (end - start) * step / 8)
+
+
+def dot(first, second):
+    return sum(left * right for left, right in zip(first, second))
+
+
+def test_tuck_seam():
+    tan = math.tan(math.radians(VALUES["TypingAngle"]))
+    plate = (0.0, -math.sin(math.radians(VALUES["TypingAngle"])), math.cos(math.radians(VALUES["TypingAngle"])))
+    hook_y = layout.face_y(VALUES, DERIVED["BackFace"], DERIVED["HookZ"])
+    # The ledge under the floored seam keeps CNC_WALL over the desk.
+    assert layout.SEAM_FLOOR - VALUES["ShellClearance"] >= layout.CNC_WALL
+    for _, point in seam_samples():
+        seam, inward = layout.tuck_seam(VALUES, point)
+        # The flat end runs in parallel to the plate, in the normal's vertical plane.
+        close(dot(inward, inward), 1, 1e-12)
+        close(dot(inward, plate), 0, 1e-12)
+        close(inward[0] * point.normal[1] - inward[1] * point.normal[0], 0, 1e-12)
+        assert dot(inward[:2], point.normal) < 0
+        # On the outline, which leans with the plate, at the seam's height.
+        assert seam[0] == point.band[0]
+        close(seam[1], point.band[1] - (seam[2] - point.band[2]) * tan, 1e-9)
+        if point.normal[1] <= 0:
+            close(seam[2], max(point.band[2] + layout.TUCK_SEAM_RISE, layout.SEAM_FLOOR), 1e-9)
+        if point.normal[1] == 1:
+            # Where the back corners meet the back, the seam is the back skirt's end, on the hook line.
+            close(seam[1], hook_y, 1e-9)
+            close(seam[2], DERIVED["HookZ"], 1e-9)
+        assert seam[2] >= layout.SEAM_FLOOR - 1e-9
+        close(math.dist(layout.tuck_seam_point(VALUES, point, 2.0), seam), 2.0, 1e-12)
+    # Near the front the band edge is on the desk, so the seam is on the floor.
+    front = next(piece for piece in layout.tuck_pieces(VALUES) if piece.kind == "line" and piece.point(piece.along[0]).normal[1] == -1)
+    close(layout.tuck_seam(VALUES, front.point(DERIVED["CaseWidth"] / 2))[0][2], layout.SEAM_FLOOR, 1e-12)
+
+
+def test_seam_pieces():
+    # The floor splits each side's tuck into a floored line and the rising parabola. The split pieces meet end to end,
+    # and the seam over each is exactly its kind of curve.
+    pieces = layout.seam_pieces(VALUES)
+    assert len(pieces) == len(layout.tuck_pieces(VALUES)) + 2
+    for i, piece in enumerate(pieces):
+        following = pieces[(i + 1) % len(pieces)]
+        assert math.dist(piece.samples()[-1].band, following.samples()[0].band) < 1e-9, i
+        if piece.kind == "arc":
+            continue
+        seams = [layout.tuck_seam(VALUES, sample)[0] for sample in piece.samples()]
+        curve = exact_curve(piece.kind, seams)
+        first, last = piece.along
+        for step in range(9):
+            fraction = step / 8
+            seam = layout.tuck_seam(VALUES, piece.point(first + (last - first) * fraction))[0]
+            if piece.kind == "line":
+                # A floored run slides along its straight side as the band edge under it rises, so check the line only.
+                along = [end - start for start, end in zip(seams[0], seams[-1])]
+                share = dot([value - start for value, start in zip(seam, seams[0])], along) / dot(along, along)
+                assert -1e-9 <= share <= 1 + 1e-9 and math.dist(seam, curve(share)) < 1e-9, (i, fraction)
+            else:
+                assert math.dist(seam, curve(fraction)) < 1e-9, (i, piece.kind, fraction)
+
+
+def test_tuck_footprint():
+    footprint = tuck_footprint()
+    assert footprint.is_valid
+    # Counterclockwise from above.
+    assert footprint.exterior.is_ccw
+    inset = layout.TUCK_CORNER_HEIGHT * math.tan(math.radians(layout.TUCK_ANGLE))
+    min_x, min_y, max_x, max_y = footprint.bounds
+    close(min_x, 0)
+    close(max_x, DERIVED["CaseWidth"])
+    close(min_y, layout.face_y(VALUES, DERIVED["FrontFace"], 0))
+    # The back of the footprint is the back center's inset in from the back face there.
+    back = layout.face_y(VALUES, DERIVED["BackFace"], layout.TUCK_BACK_HEIGHT)
+    close(max_y, back - layout.TUCK_BACK_HEIGHT * math.tan(math.radians(layout.TUCK_ANGLE)))
+    # The back corners pull in by the corner inset.
+    corner = Point(DERIVED["CaseWidth"] - inset + 0.1, layout.band_corner(VALUES) - inset + 0.1)
+    assert not footprint.contains(corner)
+
+
+def test_case_form():
+    assert layout.CASE_FORM in layout.CASE_FORMS
+
+
 def test_both_daughterboards():
     try:
         for name in layout.DAUGHTERBOARDS:
             layout.DAUGHTERBOARD = name
-            for test in (test_daughterboard, test_weight_bar, test_seams, test_lap_joint):
+            for test in (test_daughterboard, test_weight_bar, test_seams, test_lap_joint, test_tuck_band_clearances, test_tuck_footprint):
                 test()
     finally:
         layout.DAUGHTERBOARD = os.environ.get("PROTO75_DAUGHTERBOARD", "C5")

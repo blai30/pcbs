@@ -10,6 +10,7 @@ Two frames, in mm:
 import json
 import math
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from shapely import LineString, MultiPoint, Point, box, unary_union
@@ -307,9 +308,30 @@ def plate_outline():
     return unary_union([plate_main()] + [tab for _, tab in tabs()]).simplify(0.002)
 
 
+# The EC11 encoder's shaft, on the nav column in the F-row (no key there).
+KNOB = (KEY["Insert"].x, KEY["Esc"].y)
+# Its plate cutout, x by y: the body (12 x 11.6, centered on the shaft, from KiCad's
+# RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm) plus 0.5 mm per side.
+ENCODER_BODY = (13.0, 12.6)
+# Caps, Num, and Scroll Lock indicators from the back, 1/3 u apart (5 mm breaks the 3 mm web between windows).
+# Caps sits as far back as PART_EDGE_CLEARANCE lets its pads go.
+INDICATOR_X = 290.3
+INDICATOR_YS = (119.2, 112.85, 106.5)
+
+
+def encoder_cutout():
+    half_width, half_depth = ENCODER_BODY[0] / 2, ENCODER_BODY[1] / 2
+    return rounded_box(KNOB[0] - half_width, KNOB[1] - half_depth, KNOB[0] + half_width, KNOB[1] + half_depth)
+
+
+def plate_cutouts():
+    """Every routed plate cutout: switches, stabilizers, the encoder body, and a light hole over each indicator."""
+    return key_cutouts() + [encoder_cutout()] + indicator_windows()
+
+
 def plate_holes():
-    """Switch and stabilizer cutouts plus the screw holes."""
-    return key_cutouts() + [screw.hole() for screw in screws()]
+    """The routed cutouts plus the screw holes."""
+    return plate_cutouts() + [screw.hole() for screw in screws()]
 
 
 # Parts keep this much board to the PCB's front and back edges (JLCPCB assembles without rails).
@@ -339,10 +361,11 @@ MIN_SLOT_WEB = 3.0
 # --row-cuts (other fabs): cuts stop this far from any cutout.
 ROW_CUT_CLEARANCE = 1.5
 BRIDGE_WIDTH = 3.0
-# Default cuts: along the F-row gap, and down the gap left of the nav column (above the up arrow).
+# Default cuts: along the F-row gap, and down the gap left of the nav column (above the up arrow). The F-row cut
+# stops MIN_SLOT_WEB left of F13's cutout, so F13, the indicators, and the knob sit on solid board.
 F_ROW_GAP_Y = KEY["Esc"].bottom - (KEY["Esc"].bottom - (KEY["1"].bottom + UNIT)) / 2
 NAV_GAP_X = (KEY["Backspace"].left + KEY["Backspace"].units * UNIT + KEY["Insert"].left) / 2
-F_ROW_CUT = (F_ROW_GAP_Y, 5.0, AREA_WIDTH - 5.0, (78.0, 157.0, 236.0))
+F_ROW_CUT = (F_ROW_GAP_Y, 5.0, KEY["F13"].x - SWITCH_CUTOUT / 2 - MIN_SLOT_WEB, (78.0, 157.0, 236.0))
 NAV_CUT = (NAV_GAP_X, KEY["\u2191"].y + SWITCH_CUTOUT / 2 + MIN_SLOT_WEB + CUT_WIDTH / 2 + 1.0, F_ROW_GAP_Y - CUT_WIDTH - MIN_SLOT_WEB)
 # --row-cuts: between key rows, bridges staggered row to row.
 ROW_CUT_YS = [KEY[name].bottom for name in ("1", "Tab", "Caps Lock", "Shift")]
@@ -373,7 +396,7 @@ def default_cuts():
 
 def row_cuts():
     radius = CUT_WIDTH / 2
-    keep_out = unary_union(key_cutouts() + [screw.hole() for screw in screws()]).buffer(ROW_CUT_CLEARANCE + radius + 0.02, quad_segs=16)
+    keep_out = unary_union(plate_holes()).buffer(ROW_CUT_CLEARANCE + radius + 0.02, quad_segs=16)
     cuts = []
     for index, y in enumerate(ROW_CUT_YS):
         bridges = ROW_CUT_BRIDGES[index % 2]
@@ -398,9 +421,19 @@ HOUSING_CUT_CLEARANCE = 2.0
 MIN_CUT_LENGTH = 20.0
 
 
-def led_windows():
+def _window(x, y):
     half_width, half_height = LED_WINDOW[0] / 2, LED_WINDOW[1] / 2
-    return [box(key.x - half_width, key.y + LED_OFFSET - half_height, key.x + half_width, key.y + LED_OFFSET + half_height) for key in KEYS]
+    return box(x - half_width, y - half_height, x + half_width, y + half_height)
+
+
+def indicator_windows():
+    """The indicators' PCB windows, Caps to Scroll. The plate's light holes are the same."""
+    return [_window(INDICATOR_X, y) for y in INDICATOR_YS]
+
+
+def led_windows():
+    """Every key's LED window, then the indicators'."""
+    return [_window(key.x, key.y + LED_OFFSET) for key in KEYS] + indicator_windows()
 
 
 def pcb_row_cuts():
@@ -424,7 +457,8 @@ def pcb_row_cuts():
 
 
 def pcb_cuts():
-    """Every PCB flex cut: the plate's default cuts plus the row cuts."""
+    """Every board-drawn PCB cutout: the plate's default cuts plus the row cuts. The LED footprints draw the
+    LED windows, the indicators' included."""
     return default_cuts() + pcb_row_cuts()
 
 
@@ -534,6 +568,30 @@ HOOK_FRACTIONS = (0.125, 0.375, 0.625, 0.875)
 # The hook line sits this far above the front height. Everything on the top case's front skirt is
 # below it, so the top case can swing closed around the hooks.
 HOOK_MARGIN = 1.0
+# PROTO75_CASE_FORM=straight builds the case with straight walls to the desk. The default tucks the base in below
+# the band edge, along a straight chamfer TUCK_ANGLE from vertical, to a smaller footprint on the desk.
+CASE_FORMS = ("tucked", "straight")
+CASE_FORM = os.environ.get("PROTO75_CASE_FORM", "tucked")
+if CASE_FORM not in CASE_FORMS:
+    raise ValueError("PROTO75_CASE_FORM must be one of %s, not %r" % (CASE_FORMS, CASE_FORM))
+TUCK_ANGLE = 40.0
+# The side band edge leaves the desk this far behind the front face, then rises to TUCK_CORNER_HEIGHT at the back corners.
+TUCK_START = 25.0
+TUCK_CORNER_HEIGHT = 16.0
+# The back band edge at the center. It keeps UsbWall under the USB opening.
+TUCK_BACK_HEIGHT = 5.5
+# Sample spacing on the straight runs, and the steps per corner.
+TUCK_STEP = 2.0
+TUCK_CORNER_STEPS = 18
+# Each ruling runs on past its foot to this far below the desk (less on the back, see tuck_pieces), so solids built
+# from the rulings reach through the desk plane.
+TUCK_BELOW = 2.0
+# The tucked case splits this far over the band edge: the top case's shell ends there, flat and parallel to the plate,
+# over a ledge on the bottom case ShellClearance below it. Off the crease, both keep CNC_WALL there. The bottom case's
+# wall inside the shell is the lip.
+TUCK_SEAM_RISE = 1.0
+# The seam's lowest height: the ledge under it keeps CNC_WALL over the desk, with ShellClearance (0.3) above it.
+SEAM_FLOOR = 1.8
 # The back band is the drape behind this plate y: the back face and the back corners' rounds. There
 # the top case's shell stops at the hook line instead of reaching the desk.
 BACK_BAND_Y = AREA_DEPTH + 2.0
@@ -692,6 +750,206 @@ def floor_z(values, case_y):
     derived = derive(values)
     _, y0, z0 = to_case(values, 0, 0, -derived["FloorDepth"])
     return z0 + (case_y - y0) * math.tan(math.radians(values["TypingAngle"]))
+
+
+def face_y(values, plate_y, z):
+    """Case Y where the face square to the plate at plate y (the front or back face) reaches case height z."""
+    derived = derive(values)
+    angle = math.radians(values["TypingAngle"])
+    sin, cos = math.sin(angle), math.cos(angle)
+    depth = (z - derived["PlateZ0"] - plate_y * sin) / cos
+    return derived["PlateY0"] + plate_y * cos - depth * sin
+
+
+def band_corner(values):
+    """Case Y where the back corners start at the band edge: the back face at TUCK_CORNER_HEIGHT, less the corner radius."""
+    return face_y(values, derive(values)["BackFace"], TUCK_CORNER_HEIGHT) - values["CornerRadius"]
+
+
+def side_band_height(values, case_y):
+    """Band edge height on the sides: 0 until TUCK_START behind the front face, then a parabola up to
+    TUCK_CORNER_HEIGHT where the back corner starts."""
+    start = face_y(values, derive(values)["FrontFace"], 0) + TUCK_START
+    if case_y <= start:
+        return 0.0
+    fraction = min(1.0, (case_y - start) / (band_corner(values) - start))
+    return TUCK_CORNER_HEIGHT * fraction * fraction
+
+
+def back_band_height(values, case_x):
+    """Band edge height on the back: TUCK_BACK_HEIGHT at the center, a parabola up to TUCK_CORNER_HEIGHT where the
+    corners start."""
+    half = derive(values)["CaseWidth"] / 2
+    fraction = min(1.0, abs(case_x - half) / (half - values["CornerRadius"]))
+    return TUCK_BACK_HEIGHT + (TUCK_CORNER_HEIGHT - TUCK_BACK_HEIGHT) * fraction * fraction
+
+
+@dataclass(frozen=True)
+class TuckPoint:
+    # The band edge point on the outline, and the chamfer's foot on the desk (the same point where it isn't tucked).
+    band: tuple
+    foot: tuple
+    # The outline's outward normal (x, y).
+    normal: tuple
+    # From the band point down its ruling, past the foot, to below the desk. Where the case isn't tucked, it leans
+    # out at TUCK_ANGLE instead, so it stays clear of the leaning front face.
+    ruling: tuple
+
+
+@dataclass(frozen=True)
+class TuckPiece:
+    # "line", "arc", or "quadratic": the band edge, the feet, and the ruling ends below the desk are each that kind
+    # of curve, with matching points at matching run coordinates.
+    kind: str
+    # Run coordinates at the ends: case Y on the sides, case X on the back and front, degrees on the corners.
+    along: tuple
+    # The TuckPoint at a run coordinate.
+    point: Callable[[float], TuckPoint]
+
+    def samples(self):
+        """The TuckPoints at the ends, and in the middle for arcs and quadratics. They pin down the piece's curves."""
+        start, end = self.along
+        middle = [] if self.kind == "line" else [(start + end) / 2]
+        return [self.point(along) for along in [start, *middle, end]]
+
+
+def tuck_pieces(values):
+    """The tuck's ruled pieces, counterclockwise from above, from the front of the right side.
+
+    The front and the sides ahead of TUCK_START aren't tucked: there band and foot are the same desk point. Behind it
+    the sides rule in and forward at TUCK_ANGLE, so the foot moves forward by its inset. The back corners' foot is the
+    corner arc moved in by the corner inset on both axes, and the back's feet move toward the center so its ends meet
+    the corners'. Each ruling runs TUCK_BELOW under the desk, except on the back, where a fixed share of each ruling
+    keeps its ends on an exact curve (TUCK_BELOW under the desk at the corners, less toward the center)."""
+    derived = derive(values)
+    tan = math.tan(math.radians(TUCK_ANGLE))
+    width, radius = derived["CaseWidth"], values["CornerRadius"]
+    half = width / 2
+    front = face_y(values, derived["FrontFace"], 0)
+    start, corner_y = front + TUCK_START, band_corner(values)
+    inset = TUCK_CORNER_HEIGHT * tan
+
+    def ruled(band, foot, normal, run_x, run_y):
+        # The ruling rises out by (run_x, run_y) per unit of height.
+        reach = band[2] + TUCK_BELOW
+        return TuckPoint(band, foot, normal, (-run_x * reach, -run_y * reach, -reach))
+
+    def side(x):
+        sign = 1.0 if x > half else -1.0
+
+        def point(y):
+            height = side_band_height(values, y)
+            # Ahead of TUCK_START, the ruling's forward lean grows from 0 at the front corner to the tuck's.
+            run_y = tan * min(1.0, (y - front - radius) / (start - front - radius))
+            return ruled((x, y, height), (x - sign * height * tan, y - height * tan, 0.0), (sign, 0.0), sign * tan, run_y)
+
+        return point
+
+    def corner(center_x, center_y, height):
+        sign = 1.0 if center_x > half else -1.0
+
+        def point(angle):
+            normal = (math.cos(math.radians(angle)), math.sin(math.radians(angle)))
+            x, y = center_x + radius * normal[0], center_y + radius * normal[1]
+            if height == 0:
+                return ruled((x, y, 0.0), (x, y, 0.0), normal, normal[0] * tan, normal[1] * tan)
+            return ruled((x, y, height), (x - sign * inset, y - inset, 0.0), normal, sign * tan, tan)
+
+        return point
+
+    def back(x):
+        height = back_band_height(values, x)
+        y = face_y(values, derived["BackFace"], height)
+        foot_x = half + (x - half) * (half - radius - inset) / (half - radius)
+        share = (TUCK_CORNER_HEIGHT + TUCK_BELOW) / TUCK_CORNER_HEIGHT
+        ruling = ((foot_x - x) * share, -height * tan * share, -height * share)
+        return TuckPoint((x, y, height), (foot_x, y - height * tan, 0.0), (0.0, 1.0), ruling)
+
+    def front_point(x):
+        return ruled((x, front, 0.0), (x, front, 0.0), (0.0, -1.0), 0.0, -tan)
+
+    return [
+        TuckPiece("line", (front + radius, start), side(width)),
+        TuckPiece("quadratic", (start, corner_y), side(width)),
+        TuckPiece("arc", (0, 90), corner(width - radius, corner_y, TUCK_CORNER_HEIGHT)),
+        TuckPiece("quadratic", (width - radius, radius), back),
+        TuckPiece("arc", (90, 180), corner(radius, corner_y, TUCK_CORNER_HEIGHT)),
+        TuckPiece("quadratic", (corner_y, start), side(0)),
+        TuckPiece("line", (start, front + radius), side(0)),
+        TuckPiece("arc", (180, 270), corner(radius, front + radius, 0)),
+        TuckPiece("line", (radius, width - radius), front_point),
+        TuckPiece("arc", (270, 360), corner(width - radius, front + radius, 0)),
+    ]
+
+
+def tuck_sections(values):
+    """Matched (band, foot, normal) points sampled around tuck_pieces: about TUCK_STEP apart on each straight run (a
+    side's untucked line and its tuck are one run), and TUCK_CORNER_STEPS steps per corner, without duplicates."""
+    pieces = tuck_pieces(values)
+    # Runs of pieces: each arc alone, and the straight pieces between them together.
+    runs = []
+    for piece in pieces:
+        if runs and piece.kind != "arc" and runs[-1][-1].kind != "arc":
+            runs[-1].append(piece)
+        else:
+            runs.append([piece])
+    sections = []
+    for run in runs:
+        start, end = run[0].along[0], run[-1].along[1]
+        count = TUCK_CORNER_STEPS if run[0].kind == "arc" else max(1, math.ceil(abs(end - start) / TUCK_STEP))
+        for i in range(count):
+            along = start + (end - start) * i / count
+            piece = next(piece for piece in run if min(piece.along) <= along <= max(piece.along))
+            point = piece.point(along)
+            sections.append((point.band, point.foot, point.normal))
+    return sections
+
+
+def tuck_seam(values, point):
+    """The top case's shell end over a TuckPoint, as (seam, inward). The seam is on the outline, TUCK_SEAM_RISE over the
+    band edge and at least SEAM_FLOOR over the desk. Inward is the unit vector in the normal's vertical plane, parallel to
+    the plate, that the flat end runs along. Toward the back the seam blends up to the hook line, so where the back
+    corners meet the back, the end is the back skirt's end."""
+    derived = derive(values)
+    tan = math.tan(math.radians(values["TypingAngle"]))
+    x, y, z = point.band
+    normal_x, normal_y = point.normal
+    back = max(normal_y, 0.0)
+    seam_z = (1 - back) * max(z + TUCK_SEAM_RISE, SEAM_FLOOR) + back * derived["HookZ"]
+    length = math.hypot(1.0, normal_y * tan)
+    inward = (-normal_x / length, -normal_y / length, -normal_y * tan / length)
+    # The outline leans with the plate, so it moves back as it goes down.
+    return (x, y - (seam_z - z) * tan, seam_z), inward
+
+
+def tuck_seam_point(values, point, distance):
+    """The point on the shell's flat end distance in from the seam (out, if negative)."""
+    seam, inward = tuck_seam(values, point)
+    return tuple(seam[i] + inward[i] * distance for i in range(3))
+
+
+def seam_pieces(values):
+    """tuck_pieces split where SEAM_FLOOR takes over from the band edge, so the seam over each piece is exactly the
+    piece's kind of curve (a straight floored run becomes a line)."""
+    pieces = []
+    for piece in tuck_pieces(values):
+        start, end = piece.along
+
+        def height(along, piece=piece):
+            return tuck_seam(values, piece.point(along))[0][2] - SEAM_FLOOR
+
+        if piece.kind != "quadratic" or piece.point(start).normal[1] != 0 or (height(start) > 0) == (height(end) > 0):
+            pieces.append(piece)
+            continue
+        # The band edge is a parabola here, flat where it leaves the desk: bisect for where it clears the floor.
+        low, high = (start, end) if height(start) <= 0 else (end, start)
+        for _ in range(100):
+            middle = (low + high) / 2
+            low, high = (middle, high) if height(middle) <= 0 else (low, middle)
+        split = (low + high) / 2
+        first, second = ("line", "quadratic") if height(start) <= 0 else ("quadratic", "line")
+        pieces += [TuckPiece(first, (start, split), piece.point), TuckPiece(second, (split, end), piece.point)]
+    return pieces
 
 
 def board_center(values):

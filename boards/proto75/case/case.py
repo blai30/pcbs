@@ -2,7 +2,7 @@
 
 Run from the repo root with the FreeCAD GUI (it leaves the model open when done):
 
-    "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/case.py
+    "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/case.py
 
 Close the model in FreeCAD first. Rerunning overwrites any changes made in FreeCAD.
 """
@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import layout  # noqa: E402
+import tucking  # noqa: E402
 from sketching import HUGE, SketchBuilder, add_counterbored_holes, add_pad, add_pocket, add_sketch, circle_sketch, origin_feature, shape_sketch  # noqa: E402
 
 OUTPUT = os.path.join(HERE, "proto75-case.FCStd")
@@ -86,6 +87,22 @@ def drape_front_sketch(body, label, frame, values, names):
     builder.band_front(
         layout.BACK_BAND_Y, derived["CaseWidth"] / 2 - amount, derived["FrontFace"] + amount - values["ShellClearance"], values["CornerRadius"] - amount,
         layout.JUNCTION_RADIUS, "Params.CaseWidth / 2 - %s" % inset, "Params.ShellClearance - Params.FrontFace - %s" % inset, "Params.CornerRadius - %s" % inset,
+    )
+    builder.build(sketch)
+    return sketch
+
+
+def open_back_drape_sketch(body, label, frame, values):
+    """On the parting plane: everything outside the outer outline inset by ShellThickness + ShellClearance, except
+    behind the back face between the back corners."""
+    derived = layout.derive(values)
+    amount = values["ShellThickness"] + values["ShellClearance"]
+    inset = "(Params.ShellThickness + Params.ShellClearance)"
+    sketch = add_sketch(body, label, frame, x="Params.CaseWidth / 2 - Params.PlateX0", y="(Params.FrontFace + Params.BackFace) / 2", z="-Params.LedgeDepth")
+    builder = SketchBuilder()
+    builder.open_back_surround(
+        derived["CaseWidth"] / 2 - amount, (derived["BackFace"] - derived["FrontFace"]) / 2 - amount, values["CornerRadius"] - amount,
+        "Params.CaseWidth / 2 - %s" % inset, "(Params.BackFace - Params.FrontFace) / 2 - %s" % inset, "Params.CornerRadius - %s" % inset,
     )
     builder.build(sketch)
     return sketch
@@ -285,21 +302,69 @@ def build_case(doc, values):
     return case
 
 
-def build_bottom(doc, case, values):
+def add_tuck(doc, case, values):
+    """The case cut to the tucked form, or the case itself for the straight form."""
+    if layout.CASE_FORM == "straight":
+        return case
+    keeper = tucking.add_shape(doc, "TuckKeeper", values)
+    tucked = doc.addObject("Part::Common", "TuckedCase")
+    tucked.Base, tucked.Tool = case, keeper
+    tucked.Refine = True
+    return tucked
+
+
+def add_tuck_seam(doc, tucked, values):
+    """The tucked case's seam tools, all but the back (where the back skirt ends at the hook line): the band under the
+    shell's end (the top case loses it), and the tucked case under the band moved ShellClearance down the plate normal
+    (the bottom case gains it, as the ledge under the shell)."""
+    back = tucking.add_shape(doc, "TuckSeamBack", values)
+    tools = []
+    for label in ("TuckSeamBand", "TuckSeamLedge"):
+        loft = tucking.add_shape(doc, label + "Loft", values)
+        cut = doc.addObject("Part::Cut", label)
+        cut.Base, cut.Tool = loft, back
+        tools.append((loft, cut))
+    (_, band), (ledge_loft, ledge) = tools
+    ledge_loft.setExpression("Placement.Base.y", "Params.ShellClearance * sin(Params.TypingAngle)")
+    ledge_loft.setExpression("Placement.Base.z", "-Params.ShellClearance * cos(Params.TypingAngle)")
+    fill = doc.addObject("Part::Common", "TuckSeamFillShape")
+    fill.Base, fill.Tool = tucked, ledge
+    for feature in (fill, band, ledge):
+        feature.Visibility = False
+    return band, fill
+
+
+def add_boolean(body, label, kind, tool):
+    boolean = body.newObject("PartDesign::Boolean", label)
+    boolean.Type = kind
+    boolean.Group = [tool]
+    boolean.Refine = True
+    tool.Visibility = False
+    return boolean
+
+
+def build_bottom(doc, case, values, fill=None):
     body = doc.addObject("PartDesign::Body", "Bottom")
     body.BaseFeature = case
     frame = add_frame(body)
     # Everything above the parting plane belongs to the top case.
     sketch = shape_sketch(body, "AbovePartingSketch", frame, [HUGE], z="-Params.LedgeDepth")
     add_pocket(body, "AboveParting", sketch, reversed=True)
-    # The front and sides tuck in behind the top case's shell all the way to the desk.
-    sketch = drape_front_sketch(body, "DrapeCutSketch", frame, values, ("ShellThickness", "ShellClearance"))
+    if fill is None:
+        # The front and sides tuck in behind the top case's shell all the way to the desk.
+        sketch = drape_front_sketch(body, "DrapeCutSketch", frame, values, ("ShellThickness", "ShellClearance"))
+    else:
+        # Tucked, the front, sides, and back corners tuck in behind the shell all the way down, and the seam fill
+        # below puts back the band under the shell's end.
+        sketch = open_back_drape_sketch(body, "DrapeCutSketch", frame, values)
     add_pocket(body, "DrapeCut", sketch)
     # In the back band the shell stops at the hook line, and below it the bottom case keeps its full outline.
     # The front and sides are already cut, so this cuts the whole band from the parting plane down to
     # ShellClearance below the hook line.
     sketch = drape_sketch(body, "BackDrapeCutSketch", frame, values, ("ShellThickness", "ShellClearance"), surround=True)
     add_pocket(body, "BackDrapeCut", sketch, "Params.ShellClearance - Params.HookW - Params.LedgeDepth")
+    if fill is not None:
+        add_boolean(body, "TuckSeamFill", "Fuse", fill)
     add_cavity(body, frame)
     add_bar_pocket(body, values)
     add_board_pocket(doc, body, frame, values)
@@ -457,7 +522,7 @@ def add_bosses(body, frame):
     add_pocket(body, "Inserts", sketch, "Params.InsertDepth")
 
 
-def build_top(doc, case, values):
+def build_top(doc, case, values, seam=None):
     body = doc.addObject("PartDesign::Body", "Top")
     body.BaseFeature = case
     frame = add_frame(body)
@@ -466,11 +531,26 @@ def build_top(doc, case, values):
     add_pocket(body, "BelowParting", sketch)
     # The back skirt ends at the hook line.
     min_x, _, max_x, max_y = HUGE.bounds
-    sketch = shape_sketch(body, "BackSkirtCutSketch", frame, [box(min_x, layout.BACK_BAND_Y, max_x, max_y)], z="Params.HookW")
+    if seam is None:
+        sketch = shape_sketch(body, "BackSkirtCutSketch", frame, [box(min_x, layout.BACK_BAND_Y, max_x, max_y)], z="Params.HookW")
+    else:
+        # Tucked, the shell ends flat over the band edge on the front, sides, and back corners.
+        add_boolean(body, "TuckSeamCut", "Cut", seam)
+        # The back corners end at the seam, which meets the hook line where they meet the back, so the cut stops
+        # CornerRadius in from each side.
+        derived, radius = layout.derive(values), values["CornerRadius"]
+        depth = max_y - layout.BACK_BAND_Y
+        center = (derived["CaseWidth"] / 2 - derived["PlateX0"], layout.BACK_BAND_Y + depth / 2)
+        center_exprs = ("Params.CaseWidth / 2 - Params.PlateX0", "%g mm" % center[1])
+        sketch = add_sketch(body, "BackSkirtCutSketch", frame, z="Params.HookW")
+        builder = SketchBuilder()
+        builder.box(center, derived["CaseWidth"] - 2 * radius, depth, center_exprs, "Params.CaseWidth - 2 * Params.CornerRadius", "%g mm" % depth)
+        builder.build(sketch)
     add_pocket(body, "BackSkirtCut", sketch)
-    # Below the hook line, each side shell's end follows the bottom case's junction round.
-    sketch = shell_end_sketch(body, "ShellEndRoundSketch", frame, values)
-    add_pocket(body, "ShellEndRound", sketch)
+    if seam is None:
+        # Below the hook line, each side shell's end follows the bottom case's junction round.
+        sketch = shell_end_sketch(body, "ShellEndRoundSketch", frame, values)
+        add_pocket(body, "ShellEndRound", sketch)
     add_plate_pocket(body, frame)
     add_key_openings(doc, body, frame, values)
     add_tongues(body, frame, values)
@@ -566,14 +646,17 @@ def finish(doc, bases, parts):
     shown = (printed or [body for body in parts if body not in references]) + references
     for body in bases + parts:
         body.Visibility = body in shown
-        for feature in body.Group:
+        # TuckedCase is a Part feature, not a body, so it has no Group.
+        for feature in getattr(body, "Group", []):
             feature.Visibility = body in shown and feature is body.Tip
     view = FreeCADGui.getDocument(doc.Name).ActiveView
     view.viewIsometric()
     view.fitAll()
     doc.saveAs(OUTPUT)
     for body in bases + parts:
-        bounds = body.Shape.BoundBox
+        # Shape.BoundBox can include untrimmed surface poles, so it reads loose on the tucked case. The GUI's display
+        # mesh would loosen the optimal box too.
+        bounds = body.Shape.optimalBoundingBox(False, False)
         print("%s: %.1f x %.1f x %.1f mm, %.1f cm3" % (body.Label, bounds.XLength, bounds.YLength, bounds.ZLength, body.Shape.Volume / 1000))
 
 
@@ -702,9 +785,12 @@ def main():
     try:
         values = add_params(doc)
         case = build_case(doc, values)
-        bottom = build_bottom(doc, case, values)
-        top = build_top(doc, case, values)
-        finish(doc, [case, bottom, top], build_halves(doc, bottom, top) + build_tests(doc, bottom, top, values) + build_references(doc))
+        base = add_tuck(doc, case, values)
+        seam, fill = (None, None) if base is case else add_tuck_seam(doc, base, values)
+        bottom = build_bottom(doc, base, values, fill)
+        top = build_top(doc, base, values, seam)
+        bases = [case, bottom, top] if base is case else [case, base, bottom, top]
+        finish(doc, bases, build_halves(doc, bottom, top) + build_tests(doc, bottom, top, values) + build_references(doc))
     except Exception:
         # The window closes below, so a scripted build would otherwise fail silently.
         if os.environ.get("PROTO75_QUIT"):

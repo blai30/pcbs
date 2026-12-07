@@ -1,14 +1,14 @@
 # Proto75
 
-Proto75 (placeholder name) is a 75% keyboard built from scratch, with a plate gasket mount and a case that opens from the top. It has the same key layout as the Fuji75 PCB v1.1.0 in this repo, but none of the Fuji parts: no stock outline, plate DXF, daughterboard, or branding. The case follows CNC rules (1.5 mm inside corner radius, 1.5 mm thinnest wall) and is prototyped on a 3D printer. It's an experiment first, and it may never get ordered.
+Proto75 (placeholder name) is a 75% keyboard built from scratch, with a plate gasket mount and a case that opens from the top. The case follows CNC rules (1.5 mm inside corner radius, 1.5 mm thinnest wall) and is prototyped on a 3D printer. It's an experiment first, and it may never get ordered.
 
 ![Assembled case](case/images/assembled.png)
 
 ## Build steps
 
 1. Layout, plate, and case: built
-2. PCB: key grid, flex cuts lined up with the plate's, RP2040 next to the S1 connector, all parts on the bottom
-3. Firmware: QMK and VIA, ported from the Fuji75 board to the new pins and the S1's power budget
+2. PCB: built
+3. Firmware: QMK and VIA, for the GPIO map in [Controller](#controller) and the LED budget of each daughterboard
 
 Everything is built from one shared layout file. The code is the source of truth.
 
@@ -32,12 +32,19 @@ The key area is 314.3 x 123.8 mm. The spot above Insert has no key and stays fla
 - `scripts/plate.py`: builds the plate
 - `plate/proto75-plate.kicad_pcb`: FR4 plate, ordered as a PCB
 - `plate/proto75-plate.dxf`: the same plate for laser cutting PC
-- `case/case.py`: builds `case/proto75-case.FCStd` (`case/sketching.py` holds its sketch helpers)
+- `case/case.py`: builds `case/proto75-case.FCStd` (`case/sketching.py` holds its sketch helpers, `case/tucking.py` the tucked form's tool shapes)
 - `case/check.py`: checks the case model
 - `case/export.py`: writes STEP and STL files to `case/exports/` (gitignored)
 - `case/render.py`: writes the renders in `case/images/`
+- `pcb/`: KiCad project (root schematic, key matrix, LED chain, and controller sheets, the board, `proto75.kicad_dru`, and `matrix.json`)
+- `lib/`: footprints, symbols, and 3D models, with their licenses
+- `scripts/pcb.py`: builds the key matrix and LED chain sheets and places the key parts, outline, cuts, and holes from `layout.py`
+- `scripts/check_pcb.py`: checks the board against `layout.py` and the fab rules, before or after routing
+- `scripts/fab.py`: writes the JLCPCB Gerbers, BOM, and placement file to `build/fab/`
+- `scripts/foam.py`: writes the plate foam and case foam cut files to `build/foam/`
+- `jlcpcb-order.md`: every field on JLCPCB's order form, and what to check in the placement preview
 
-The `pcb/` and `firmware/` folders come in steps 2 and 3.
+The `firmware/` folder comes in step 3.
 
 ## Building
 
@@ -58,18 +65,55 @@ Plate. It needs ezdxf and shapely, installed once with `"C:/Program Files/KiCad/
 
 `plate.py` writes the KiCad board, the DXF, and `build/proto75-plate-gerbers.zip` (F.Cu, F.Mask, Edge.Cuts, and the NPTH drill file, for a 1-layer order). The zip has no job file. It made JLCPCB misread an earlier plate's size. The script exits with a message if a cutout runs past the outline, the plate splits into pieces, or a hole or cut breaks a fab rule.
 
-Case model. It needs the FreeCAD 1.1 GUI and leaves the model open when done. Close the model in FreeCAD first. Rerunning overwrites any changes made in FreeCAD.
+PCB generator. It needs kbplacer, installed once with `"C:/Program Files/KiCad/10.0/bin/python.exe" -m pip install --user "kbplacer[schematic]==0.20"`:
 
 ```sh
-"C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/case.py
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/pcb.py
 ```
 
-For a scripted build, set `PROTO75_QUIT=1` (`PROTO75_QUIT=1 "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/case.py` in bash). FreeCAD closes on its own when the build finishes or fails. The model is built for the C5 daughterboard. For the S1, set `PROTO75_DAUGHTERBOARD=S1` on both `case.py` and `check.py`. The tuning values live in the model's `Params` VarSet, and their start values come from `PARAMETERS` in `layout.py`.
+`pcb.py` rebuilds the board and the two generated sheets from scratch. It's locked now that the board is routed: it refuses to run once the board has tracks or parts it didn't make (the controller). `--force` overwrites it anyway and throws away the routing. `--layers 4` builds a 4-layer stackup instead of 2.
 
-Case checks (about 16 minutes). It prints each failure and exits with 1 if there are any:
+PCB checks, DRC, and ERC:
 
 ```sh
-"C:/Program Files/FreeCAD 1.1/bin/freecadcmd.exe" boards/proto75/case/check.py
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/check_pcb.py
+"C:/Program Files/KiCad/10.0/bin/kicad-cli.exe" pcb drc --severity-error --exit-code-violations --output boards/proto75/build/proto75-drc.rpt boards/proto75/pcb/proto75.kicad_pcb
+"C:/Program Files/KiCad/10.0/bin/kicad-cli.exe" sch erc --severity-error --exit-code-violations --output boards/proto75/build/proto75-erc.rpt boards/proto75/pcb/proto75.kicad_sch
+```
+
+`check_pcb.py` prints `check_pcb: ok`, or each failure and exits with 1. It checks:
+
+- The outline matches `pcb_outline()`, and every flex cut and screw hole matches `layout.py`
+- Slots keep 3 mm to every other cutout and edge, and screw holes keep 1.5 mm. No hole crosses an edge or a cut
+- No board material is thinner than 1 mm
+- Every part keeps 5 mm to the front and back edges
+- Every stabilizer sits on its key, turned the way `layout.py` has it
+- Every part is on the bottom
+- No part sits lower than the hotswap sockets, except J1's plug (it gets a case foam opening)
+
+The keepouts (no bottom copper within 2.5 mm of a stabilizer screw hole, where its screw head sits) are keepout areas in the stabilizer footprints. DRC checks those.
+
+Fab files and foam:
+
+```sh
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/fab.py
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/foam.py
+```
+
+`fab.py` writes the zipped Gerbers and drill files, the BOM, and the placement file to `build/fab/`. It reads the LCSC numbers from the schematic and stops with an error naming any part without one. [jlcpcb-order.md](jlcpcb-order.md) walks through the order form. `foam.py` writes `build/foam/` DXFs: the plate foam (between the plate and the PCB) and the case foam (on the floor, with a slot for the daughterboard cable).
+
+Case model. It needs the FreeCAD 26.3 GUI and leaves the model open when done. Close the model in FreeCAD first. Rerunning overwrites any changes made in FreeCAD.
+
+```sh
+"C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/case.py
+```
+
+For a scripted build, set `PROTO75_QUIT=1` (`PROTO75_QUIT=1 "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/case.py` in bash). FreeCAD closes on its own when the build finishes or fails. The model is built for the C5 daughterboard. For the S1, set `PROTO75_DAUGHTERBOARD=S1` on both `case.py` and `check.py`. The base is tucked by default. For straight walls to the desk, set `PROTO75_CASE_FORM=straight` on both scripts the same way. The tuning values live in the model's `Params` VarSet, and their start values come from `PARAMETERS` in `layout.py`.
+
+Case checks (about 11 minutes). It prints each failure and exits with 1 if there are any:
+
+```sh
+"C:/Program Files/FreeCAD 26.3/bin/freecadcmd.exe" boards/proto75/case/check.py
 ```
 
 It checks:
@@ -82,6 +126,8 @@ It checks:
 - Each half fits a 256 mm bed
 - A max-size USB-C plug fits the USB-C opening
 - The CNC rules
+- The tucked base overhangs no more than 52° from vertical, and the center of mass sits at least 20 mm inside the footprint
+- The tucked seam keeps ShellClearance, the top case stays 1.8 mm off the desk, and it lifts off the ledge
 
 Then it changes 12 tuning values one at a time and reruns the fit checks. The CNC check and the test slices run on the base model only. The halves are checked only under the seam and lap values.
 
@@ -95,8 +141,8 @@ Four features are exempt from the CNC check:
 Exports and renders:
 
 ```sh
-"C:/Program Files/FreeCAD 1.1/bin/freecadcmd.exe" boards/proto75/case/export.py
-"C:/Program Files/FreeCAD 1.1/bin/freecad.exe" boards/proto75/case/render.py
+"C:/Program Files/FreeCAD 26.3/bin/freecadcmd.exe" boards/proto75/case/export.py
+"C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/render.py
 ```
 
 `export.py` writes the four printed halves and the seven test slices. `render.py` closes FreeCAD on its own and doesn't save the model.
@@ -107,6 +153,7 @@ Exports and renders:
 - [Exploded](case/images/exploded.png)
 - [Back](case/images/back.png): the USB-C port at the center, below the hook line
 - [Section](case/images/section.png): through the Right Shift screw, seen from the right
+- [Seam section](case/images/seam-section.png): the left side's seam, seen from the front
 - [Bottom case from the top](case/images/bottom-top-view.png)
 
 ![Exploded view](case/images/exploded.png)
@@ -145,6 +192,110 @@ The default flex cuts meet JLCPCB's rule of 3 mm between a routed slot and any o
 "C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/plate.py --row-cuts
 ```
 
+## PCB
+
+The PCB is 2 layers, 1.6 mm, 1 oz copper, ENIG, with a white mask and black silkscreen. It's about 316 x 128 mm. All parts are on the bottom. JLCPCB assembles all 366 of them (the stabilizers aren't in the BOM). Every part keeps 5 mm of bare board to the front and back edges. Those are the edges JLCPCB grips. The board needs no rails. Three fiducials sit on the bottom.
+
+The key matrix is 6 rows x 15 columns, with diodes from column to row (`COL2ROW`). Each key's row and column are in `pcb/matrix.json`. Each key has a Kailh hotswap socket, a SOD-123 diode, and a south-facing SK6812 MINI-E with its own 100 nF cap. The LEDs shine up through windows cut in the board.
+
+### Flex cuts
+
+`pcb_cuts()` in `layout.py` has every cut. All of them are 1 mm wide:
+
+- The F-row cut and nav column cut, in the same spots as the plate's
+- One straight cut per row gap, 0.75 mm below the gap between the rows. That keeps JLCPCB's 3 mm slot rule to the LED windows above it
+- The row cuts are held only at their ends, with no bridges in the middle. The plate keeps its own bridges because it holds the switches
+- Each row cut starts 5 mm in from the key area's left edge and runs right to 3 mm short of the nav column cut. It stops early at the first stabilizer housing (2 mm), screw hole (1.5 mm), or LED window (3 mm) in its way. Pieces under 20 mm are dropped
+
+Where the row cuts end with the current layout:
+
+| Row gap | Cut (x from the key area's left edge, mm) | Stops at |
+| --- | --- | --- |
+| Number row / Tab | 5 to 249 | Backspace stabilizer |
+| Tab / Caps Lock | 5 to 247 | Enter stabilizer |
+| Caps Lock / Shift | 39 to 247 | Left Shift and Enter stabilizers |
+| Shift / bottom row | 39 to 276, broken at 75 to 86 and 176 to 186 | Left Shift stabilizer, the spacebar stabilizers, the up arrow's LED window |
+
+The block right of the cuts (under Backspace, Enter, and the up arrow) stays solid.
+
+### Routing
+
+Every signal reaches the controller through the end bridges (the board left at both ends of the cuts) and the front band (the part-free strip below the bottom row).
+
+- In each row strip, the columns run sideways on the top layer to the bus at the nearer end. The row line, LED power, and the LED data chain run on the bottom layer, with short top-layer hops where something's in the way
+- Left half: COL0-COL6 run along the front band and up the left edge as a bus on the bottom layer. Each row branches off the bus through a via onto the top layer
+- Right half: COL7-COL14 and the rows run along the front band and up the solid block right of Backspace and Enter, then over the nav cut into the F-row
+- The LED data chain snakes row by row through the end bridges
+- GND is poured on both layers over the whole board and stitched with vias, including across the end bridges
+
+## Controller
+
+The controller sits under the spacebar, between the two spacebar screws:
+
+- RP2040, W25Q16JV flash (2 MB), 12 MHz crystal, AP2112K 3.3 V regulator
+- USBLC6-2SC6 ESD protection and 27 Ohm resistors on D+ and D-
+- AO3401A reverse power block on VBUS
+- TPS2553 LED power switch, turned on with `LED_EN` and reporting over-current on `LED_FAULT`
+- 74AHCT1G125 level shifter on the LED data line (3.3 V to 5 V)
+- `LED_SENSE`: LED_5V through a 15k and 10k divider into an ADC pin
+- Boot and reset buttons and SWD pads, at the controller's front edge
+
+GPIO map (also on the bottom silkscreen, along the front edge beside the controller):
+
+| GPIO | Net |
+| --- | --- |
+| 1-8 | COL7-COL14 |
+| 9-14 | ROW0-ROW5 |
+| 17 | LED_EN |
+| 18 | LED_DATA |
+| 19 | LED_FAULT |
+| 20 | COL6 |
+| 23-28 | COL5-COL0 (GPIO23 is COL5, GPIO28 is COL0) |
+| 29 (ADC3) | LED_SENSE |
+| 0, 15, 16, 21, 22 | Not connected |
+
+Boot: hold Esc while plugging in the cable (QMK Bootmagic, Esc is row 0, column 0). That's the main way into the bootloader. A board with blank flash comes up as the RP2040 drive on its own. The backup is the BOOT button (SW100) on the bottom: hold it and press RESET (SW101). The buttons need the board out of the case.
+
+SWD: five pads on the bottom, labeled RUN, DIO, CLK, GND, and 3V3 on the silkscreen (left to right, looking at the bottom with the front edge toward you).
+
+## Power
+
+VBUS comes in on J1 and goes through the reverse block to VCC. The regulator makes 3.3 V from it. The TPS2553 switches VCC to LED_5V for the 82 LEDs. R5 (18k) sets its current limit to about 1.4 A (1.34 A min, 1.52 A max). That limit is only a backstop. The firmware's LED budget does the real limiting. The budget depends on the daughterboard:
+
+| Daughterboard | Weakest link | LED budget |
+| --- | --- | --- |
+| C5 JST (default) | JST-SH, 1 A per contact | about 950 mA |
+| C5 Molex | Pico-EZmate, 1.5 A per contact | about 1.3 A |
+| S1 | 0.5 A polyfuse | about 450 mA |
+
+The C5's own polyfuse holds 1.5 A. The firmware can't tell which daughterboard is plugged in. The budget is a setting, and it comes in step 3.
+
+LED_5V leaves the controller on two feeds: one along the front band to the left side, and one straight into the right half. The worst LED drop (1 oz copper, even load over 82 LEDs):
+
+| LED current | Drop |
+| --- | --- |
+| 450 mA | 97 mV |
+| 950 mA | 204 mV |
+| 1.3 A | 279 mV |
+
+## USB
+
+J1 is a 4-pin Pico-EZmate header (XKB X1224WRS-04-LPV01, LCSC C528030) on the bottom, at the controller's back edge, opening toward the back. It's right angle and 1.4 mm tall. UDB keeps the same 1:1 pinout on both its connector types:
+
+| J1 pin | Signal |
+| --- | --- |
+| 1 | VBUS |
+| 2 | D- |
+| 3 | D+ |
+| 4 | GND |
+| Mounting pads | GND |
+
+The cable runs along the floor from the daughterboard to J1, in a slot in the case foam. Cables:
+
+- C5 JST: Molex Pico-EZmate to JST-SH, 17 cm (CannonKeys)
+- C5 Molex: Molex Pico-EZmate to Pico-EZmate, 17 cm
+- S1: its own Pico-EZmate to Pico-EZmate cable, 170 mm
+
 ## Case
 
 The top case is a frame around the keys with dividers between the key groups, and a shell that drapes over the bottom case's outside walls. The top case rests on the bottom case's rim all the way around except behind the daughterboard pocket, where the back skirt covers the gap. That hard stop sets the gasket squeeze, not screw torque.
@@ -155,7 +306,9 @@ Back: 4 hooks, none at the center. Each is a tooth on the inside of the top case
 
 Front and right: 3 hidden M2 screws, two under the spacebar and one under the right end of Right Shift. Each goes down through a thin tongue of the top case just above the plate, then through a spacer tube in the plate and PCB holes, into a heat-set insert in a boss in the bottom case. The spacer is the hard stop. The screw heads sit on the tongues under the keycaps, inside the skirt walls. The front-left corner has no screw. An optional M1.6 screw under Tab has a starting point in `layout.py` (`enabled` on the `Tab` screw) if that corner turns out loose. It still needs its own insert, a stop, and a plate hole sized for it.
 
-Daughterboard pocket: a UDB USB-C daughterboard sits sunk into the floor at the back center, with its USB-C port on the case's center line. The default is the C5 (18 x 16.5 mm). It rests on four 3.6 mm corner posts and a ledge along the pocket's back wall. The posts clear the USB-C receptacle's shell legs under the board. M2 self-tapping screws go into 1.6 mm pilot holes (a CNC case would tap M2 there). A plug bay in front of it holds the cable plug. `PROTO75_DAUGHTERBOARD=S1` builds the case for the S1 instead (two posts with M3 inserts, off center). `check.py` checks whichever board the model was built for. The cable runs from the daughterboard to the PCB (the channel comes in step 2).
+Daughterboard pocket: a UDB USB-C daughterboard sits sunk into the floor at the back center, with its USB-C port on the case's center line. The default is the C5 (18 x 16.5 mm). It rests on four 3.6 mm corner posts and a ledge along the pocket's back wall. The posts clear the USB-C receptacle's shell legs under the board. M2 self-tapping screws go into 1.6 mm pilot holes (a CNC case would tap M2 there). A plug bay in front of it holds the cable plug. `PROTO75_DAUGHTERBOARD=S1` builds the case for the S1 instead (two posts with M3 inserts, off center). `check.py` checks whichever board the model was built for. The cable runs from the daughterboard to J1 on the PCB, through a slot in the case foam.
+
+Tucked base: the case keeps its full outline (the band) from the top down to the band edge. Below that, the base tucks in along a straight 40° chamfer (from vertical) down to a smaller footprint on the desk. The band edge meets the desk 25 mm back from the front face and rises along the sides to 16 mm at the back corners. Along the back, it arcs from 5.5 mm at the center up to the corners. That keeps the 2 mm wall under the USB-C opening. The front face stays straight to the desk. The back corners tuck in the most (about 13 mm) and are the grip for lifting the board. The top case's shell ends flat 1.0 mm above the band edge, over a ledge on the bottom case. The seam isn't right on the crease because one of the cases would get a thin edge there. The seam line sits 1.8 mm above the desk at the front, follows the band edge up the sides, and rises to the hook line around the back corners. See the [seam section](case/images/seam-section.png). The rubber feet go inside the smaller footprint, not out at the band. `PROTO75_CASE_FORM=straight` builds the old straight walls instead.
 
 The back wedge has a pocket for a steel flat bar (printed case only). The halves print on a 256 mm bed in PETG (5 walls, 40% gyroid). The bottom halves join with a lap joint and two M3 screws from the floor top into inserts. The top halves are cut straight at the center and glued. The seams are staggered.
 
@@ -168,10 +321,11 @@ The back wedge has a pocket for a steel flat bar (printed case only). The halves
 - 2 M3 x 5 x 4 heat-set inserts (lap joint)
 - 2 M3 x 10 screws for the lap joint (ISO 14580 heads, in counterbores)
 - 30 x 8 x 300 mm steel flat bar
-- UDB C5 daughterboard with its cable and 4 M2 x 5 self-tapping screws
+- UDB C5 daughterboard with 4 M2 x 5 self-tapping screws
+- For the C5: a 17 cm cable, Pico-EZmate to JST-SH (C5 JST) or Pico-EZmate to Pico-EZmate (C5 Molex)
 - Or a UDB S1 daughterboard with its 4-pin Pico-EZmate cable, 2 M3 x 5 x 4 heat-set inserts, and 2 M3 screws (length not set yet)
 - Plate foam and 2 mm case foam
-- Stick-on rubber feet
+- Stick-on rubber feet (inside the tucked footprint)
 
 ## Test prints
 
@@ -198,6 +352,6 @@ Opening reverses it. Pull the spacebar and Right Shift keycaps first, take out t
 
 ## Open items
 
-- S1 fuse: the UDB-S schematic lists a 0.5 A hold PTC (likely, not confirmed on the S1's BOM). That caps the LED budget in step 3
+- JLCPCB placement rotations for J1, Y1, the LEDs, and the diodes aren't confirmed yet. Check them in the placement preview ([jlcpcb-order.md](jlcpcb-order.md))
 - JLCPCB publishes no web rule for drilled NPTH holes. The 1.5 mm is our own margin
 - 2.4 mm PORON in a self-adhesive version isn't confirmed. If it can't be had, the squeeze depends only on the pad thickness (2.0 mm gives about 20%)

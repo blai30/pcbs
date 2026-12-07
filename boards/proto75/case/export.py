@@ -1,6 +1,6 @@
 """Exports the printed and test bodies as STEP and STL. Run from the repo root with freecadcmd:
 
-    "C:/Program Files/FreeCAD 1.1/bin/freecadcmd.exe" boards/proto75/case/export.py
+    "C:/Program Files/FreeCAD 26.3/bin/freecadcmd.exe" boards/proto75/case/export.py
 """
 
 import math
