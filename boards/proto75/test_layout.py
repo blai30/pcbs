@@ -426,9 +426,9 @@ def test_corner_positions():
     assert len(layout.INDICATOR_YS) == 3
     for actual, expected in zip(layout.INDICATOR_YS, (119.2, 112.85, 106.5)):
         close(actual, expected)
-    # The EC11 body (12 x 11.6 around the shaft) plus 0.5 mm per side.
-    close(layout.ENCODER_BODY[0], 13.0)
-    close(layout.ENCODER_BODY[1], 12.6)
+    # The PEC11R body's longer side (13.4) plus 0.5 mm per side, both ways.
+    close(layout.ENCODER_BODY[0], 14.4)
+    close(layout.ENCODER_BODY[1], 14.4)
 
 
 def test_indicator_windows():

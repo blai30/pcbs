@@ -22,7 +22,7 @@ Everything is built from one shared layout file. The code is the source of truth
 - Nav column: Insert, Delete, PgUp, and PgDn, 0.5u right of the main block
 - Screw-in PCB-mount stabilizers on Backspace, Left Shift, Enter, and the spacebar (flipped, wire behind the switch line). Right Shift (1.75u) has none
 
-The key area is 314.3 x 123.8 mm. The spot above Insert has no key and stays flat and blank for a future badge.
+The key area is 314.3 x 123.8 mm. The spot above Insert has no key. The knob sits there.
 
 ## Files
 
@@ -88,7 +88,7 @@ PCB checks, DRC, and ERC:
 - No board material is thinner than 1 mm
 - Every part keeps 5 mm to the front and back edges
 - Every stabilizer sits on its key, turned the way `layout.py` has it
-- Every part is on the bottom
+- Every part is on the bottom, except the hand-soldered encoder (SW83)
 - No part sits lower than the hotswap sockets, except J1's plug (it gets a case foam opening)
 
 The keepouts (no bottom copper within 2.5 mm of a stabilizer screw hole, where its screw head sits) are keepout areas in the stabilizer footprints. DRC checks those.
@@ -183,8 +183,11 @@ The top case sits 3.5 mm above the plate top. The case is 335.8 mm wide, 16.6 mm
 - A round drilled hole for each screw spacer, 0.75 mm bigger than the spacer all around. The plate floats on the spacers
 - Every drilled hole keeps 1.5 mm of plate to any cutout or edge
 - No boot button window. The boot button goes on the PCB's bottom as a backup
+- An encoder body cutout around the knob (`encoder_cutout()`, 14.4 mm square: the PEC11R body's longer side plus 0.5 mm all around)
+- A light hole over each lock indicator, the same size as its PCB window
+- The plate foam has matching openings for the encoder (body and pin rows) and the indicators
 
-The default flex cuts meet JLCPCB's rule of 3 mm between a routed slot and any other cutout or edge. One runs along the gap between the F-row and the number row, and one down the gap left of the nav column. They split the plate into three flex zones: the F-row, the main block, and the nav column.
+The default flex cuts meet JLCPCB's rule of 3 mm between a routed slot and any other cutout or edge. One runs along the gap between the F-row and the number row and stops left of F13 (x 266.2). One runs down the gap left of the nav column. The corner right of the F-row cut (F13, the indicators, and the knob) is solid. They split the plate into three flex zones: the F-row, the main block, and the nav column.
 
 `--row-cuts` adds 1 mm cuts between every key row, with staggered 3 mm bridges. They stop 1.5 mm from every cutout and skip the 3 mm check. They're for PCBWay, or for a PC plate from a laser cutting service. Run the default again afterward to put the plate files back:
 
@@ -194,15 +197,26 @@ The default flex cuts meet JLCPCB's rule of 3 mm between a routed slot and any o
 
 ## PCB
 
-The PCB is 2 layers, 1.6 mm, 1 oz copper, ENIG, with a white mask and black silkscreen. It's about 316 x 128 mm. All parts are on the bottom. JLCPCB assembles all 366 of them (the stabilizers aren't in the BOM). Every part keeps 5 mm of bare board to the front and back edges. Those are the edges JLCPCB grips. The board needs no rails. Three fiducials sit on the bottom.
+The PCB is 2 layers, 1.6 mm, 1 oz copper, ENIG, with a white mask and black silkscreen. It's about 316 x 128 mm. All parts are on the bottom except the encoder. JLCPCB assembles 373 parts (the stabilizers and the encoder aren't in the BOM). Every part keeps 5 mm of bare board to the front and back edges. Those are the edges JLCPCB grips. The board needs no rails. Three fiducials sit on the bottom (FID3 is under the encoder at (308.0, 116.2)).
 
 The key matrix is 6 rows x 15 columns, with diodes from column to row (`COL2ROW`). Each key's row and column are in `pcb/matrix.json`. Each key has a Kailh hotswap socket, a SOD-123 diode, and a south-facing SK6812 MINI-E with its own 100 nF cap. The LEDs shine up through windows cut in the board.
+
+### Knob and indicators
+
+The top-right corner, in the F-row spot above Insert, has a rotary encoder and three lock indicator LEDs. Positions are plate coordinates from `layout.py`.
+
+- SW83: EC11 encoder with a push switch at (304.8, 114.3) (`KNOB`). It's on the top, turned 180° so A, B, and C face the right edge, and hand-soldered. It isn't in the JLCPCB order
+- Encoder wiring: A on GPIO15 (`ENC_A`), B on GPIO22 (`ENC_B`), C on GND
+- The push switch is a matrix key at row 0, column 14, with its own diode (D83)
+- LED83, LED84, and LED85: Caps, Num, and Scroll, at x 290.3 and y 119.2, 112.85, and 106.5 (`INDICATOR_X`, `INDICATOR_YS`). Same SK6812 MINI-E, 100 nF cap, and window as the key LEDs
+- The indicators sit in the LED chain right after LED14 (F13), before Insert
+- The top silkscreen has an "ENC" label next to SW83
 
 ### Flex cuts
 
 `pcb_cuts()` in `layout.py` has every cut. All of them are 1 mm wide:
 
-- The F-row cut and nav column cut, in the same spots as the plate's
+- The F-row cut and nav column cut, in the same spots as the plate's. The F-row cut ends at x 266.2, `MIN_SLOT_WEB` left of F13's cutout
 - One straight cut per row gap, 0.75 mm below the gap between the rows. That keeps JLCPCB's 3 mm slot rule to the LED windows above it
 - The row cuts are held only at their ends, with no bridges in the middle. The plate keeps its own bridges because it holds the switches
 - Each row cut starts 5 mm in from the key area's left edge and runs right to 3 mm short of the nav column cut. It stops early at the first stabilizer housing (2 mm), screw hole (1.5 mm), or LED window (3 mm) in its way. Pieces under 20 mm are dropped
@@ -226,6 +240,8 @@ Every signal reaches the controller through the end bridges (the board left at b
 - Left half: COL0-COL6 run along the front band and up the left edge as a bus on the bottom layer. Each row branches off the bus through a via onto the top layer
 - Right half: COL7-COL14 and the rows run along the front band and up the solid block right of Backspace and Enter, then over the nav cut into the F-row
 - The LED data chain snakes row by row through the end bridges
+- COL14 reaches the encoder's push switch up the right end bridge on the top layer
+- ENC_B runs along the front edge and ENC_A along the lane behind the bottom row. Both go up the right end bridge to the encoder. That bridge has no free lanes left
 - GND is poured on both layers over the whole board and stitched with vias, including across the end bridges
 
 ## Controller
@@ -246,13 +262,22 @@ GPIO map (also on the bottom silkscreen, along the front edge beside the control
 | --- | --- |
 | 1-8 | COL7-COL14 |
 | 9-14 | ROW0-ROW5 |
+| 15 | ENC_A |
 | 17 | LED_EN |
 | 18 | LED_DATA |
 | 19 | LED_FAULT |
 | 20 | COL6 |
+| 22 | ENC_B |
 | 23-28 | COL5-COL0 (GPIO23 is COL5, GPIO28 is COL0) |
 | 29 (ADC3) | LED_SENSE |
-| 0, 15, 16, 21, 22 | Not connected |
+| 0, 16, 21 | Not connected |
+
+Firmware notes for step 3:
+
+- The knob is an encoder on GPIO15 (A) and GPIO22 (B). Its push switch is row 0, column 14
+- The lock indicators are LED indices 14 to 16 (Caps, Num, Scroll) with `LED_FLAG_INDICATOR`
+- Every key LED from Insert on shifts by 3. Insert is index 17. There are 85 LEDs, indices 0 to 84
+- The firmware keeps LED_5V on for the indicators, even with the key lighting off (about 90 mA idle, fine on every daughterboard)
 
 Boot: hold Esc while plugging in the cable (QMK Bootmagic, Esc is row 0, column 0). That's the main way into the bootloader. A board with blank flash comes up as the RP2040 drive on its own. The backup is the BOOT button (SW100) on the bottom: hold it and press RESET (SW101). The buttons need the board out of the case.
 
@@ -260,7 +285,7 @@ SWD: five pads on the bottom, labeled RUN, DIO, CLK, GND, and 3V3 on the silkscr
 
 ## Power
 
-VBUS comes in on J1 and goes through the reverse block to VCC. The regulator makes 3.3 V from it. The TPS2553 switches VCC to LED_5V for the 82 LEDs. R5 (18k) sets its current limit to about 1.4 A (1.34 A min, 1.52 A max). That limit is only a backstop. The firmware's LED budget does the real limiting. The budget depends on the daughterboard:
+VBUS comes in on J1 and goes through the reverse block to VCC. The regulator makes 3.3 V from it. The TPS2553 switches VCC to LED_5V for the 82 key LEDs and the 3 indicators. R5 (18k) sets its current limit to about 1.4 A (1.34 A min, 1.52 A max). That limit is only a backstop. The firmware's LED budget does the real limiting. The budget depends on the daughterboard:
 
 | Daughterboard | Weakest link | LED budget |
 | --- | --- | --- |
@@ -270,7 +295,7 @@ VBUS comes in on J1 and goes through the reverse block to VCC. The regulator mak
 
 The C5's own polyfuse holds 1.5 A. The firmware can't tell which daughterboard is plugged in. The budget is a setting, and it comes in step 3.
 
-LED_5V leaves the controller on two feeds: one along the front band to the left side, and one straight into the right half. The worst LED drop (1 oz copper, even load over 82 LEDs):
+LED_5V leaves the controller on two feeds: one along the front band to the left side, and one straight into the right half. The worst LED drop (1 oz copper, even load over the 82 key LEDs):
 
 | LED current | Drop |
 | --- | --- |
@@ -325,6 +350,8 @@ The back wedge has a pocket for a steel flat bar (printed case only). The halves
 - For the C5: a 17 cm cable, Pico-EZmate to JST-SH (C5 JST) or Pico-EZmate to Pico-EZmate (C5 Molex)
 - Or a UDB S1 daughterboard with its 4-pin Pico-EZmate cable, 2 M3 x 5 x 4 heat-set inserts, and 2 M3 screws (length not set yet)
 - Plate foam and 2 mm case foam
+- Bourns PEC11R-4215F-S0024 encoder (EC11, 15 mm D-shaft, push switch), hand-soldered on the PCB's top. Bourns measures the 15 mm from the mounting surface (the base of the bushing). The part is 21.5 mm tall overall, so the shaft tip sits about 13 mm above the case top (8.5 mm above the PCB). The 5 mm M7 bushing ends about 3 mm above the case top. Fallback: Alps EC11E15244G1 (20 mm shaft. Its height above the case top isn't worked out from Alps' drawing yet)
+- For the case spec: the knob's bore needs about 13 mm of depth and has to clear the bushing
 - Stick-on rubber feet (inside the tucked footprint)
 
 ## Test prints
@@ -339,6 +366,8 @@ Print these slices before the full case, in this order:
 ## Assembly
 
 Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar, screw in the daughterboard, lay in the case foam, stick the pads into their pockets, and stick on the feet.
+
+Solder the encoder (SW83) to the PCB's top before the first assembly too. Keep the iron time short (Bourns lists hand soldering as not recommended). Trim its leads under the PCB to 1.8 mm or less. The hotswap sockets are 1.85 mm tall, with a 1.2 mm air gap below them.
 
 1. Install the switches through the plate into the PCB.
 2. Set the plate on the bottom pads.

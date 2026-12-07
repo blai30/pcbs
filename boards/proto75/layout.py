@@ -310,11 +310,11 @@ def plate_outline():
 
 # The EC11 encoder's shaft, on the nav column in the F-row (no key there).
 KNOB = (KEY["Insert"].x, KEY["Esc"].y)
-# Its plate cutout, x by y: the body (12 x 11.6, centered on the shaft, from KiCad's
-# RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm) plus 0.5 mm per side.
-ENCODER_BODY = (13.0, 12.6)
+# Its plate cutout, x by y: square, the Bourns PEC11R body (12.5 x 13.4, centered on the shaft)
+# plus 0.5 mm per side on the longer side, so it fits either way round.
+ENCODER_BODY = (14.4, 14.4)
 # Caps, Num, and Scroll Lock indicators from the back, 1/3 u apart (5 mm breaks the 3 mm web between windows).
-# Caps sits as far back as PART_EDGE_CLEARANCE lets its pads go.
+# Caps keeps its pads PART_EDGE_CLEARANCE (plus about 0.3 mm) from the back edge.
 INDICATOR_X = 290.3
 INDICATOR_YS = (119.2, 112.85, 106.5)
 

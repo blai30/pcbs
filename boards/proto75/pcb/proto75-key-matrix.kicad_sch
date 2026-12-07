@@ -1,4 +1,304 @@
-(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "9714500f-e759-494d-a45e-c7df136600ee") (paper "A4") (title_block (comment 1 "https://github.com/adamws/kicad-kbplacer") (comment 2 "Auto-generated with kicad-kbplacer, requires validation before production!")) (lib_symbols 
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "9714500f-e759-494d-a45e-c7df136600ee") (paper "A4") (title_block (comment 1 "https://github.com/adamws/kicad-kbplacer") (comment 2 "Auto-generated with kicad-kbplacer, requires validation before production!")) (lib_symbols
+	(symbol "proto75:RotaryEncoder_Switch_MP"
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "SW"
+			(at 0 8.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "RotaryEncoder_Switch_MP"
+			(at 0 6.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "proto75:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"
+			(at 0 -10.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Rotary encoder with push switch and mounting pins: unit A is the encoder, unit B the switch, so each can sit on its own sheet"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "rotary encoder switch push button"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "RotaryEncoder*Switch*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "RotaryEncoder_Switch_MP_1_1"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 1.524 1.524)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "MP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "MP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RotaryEncoder_Switch_MP_2_1"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy -1.524 1.524)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.1684 1.1684)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 2.54)
+					(xy 2.54 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 1.016)
+					(xy 2.032 2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.143 -1.1938)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524)
+					(xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 2.54 0)
+				(length 0)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -2.54 180)
+				(length 0)
+				(name "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	) 
 
 (symbol "Device:D_Small" (pin_numbers (hide yes)) (pin_names (offset 0.254) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes) 
 
@@ -6078,4 +6378,27 @@
 
 (property "Datasheet" "" (at 85.4 160.97 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
-(property "Description" "Switch stabilizer" (at 85.4 160.97 0) (effects (font (size 1.27 1.27)) (hide yes))) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "ST76") (unit 1))))))
+(property "Description" "Switch stabilizer" (at 85.4 160.97 0) (effects (font (size 1.27 1.27)) (hide yes))) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "ST76") (unit 1)))))
+(symbol (lib_id "proto75:RotaryEncoder_Switch_MP") (at 207.01 22.86 0) (unit 2) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (dnp no) (uuid "ffa1964f-e4dd-5eb4-8a98-1a075d035c12")
+  (property "Reference" "SW83" (at 207.01 17.78 0) (effects (font (size 1.27 1.27))))
+  (property "Value" "EC11" (at 207.01 27.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Footprint" "proto75:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm" (at 207.01 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN" "PEC11R-4215F-S0024" (at 207.01 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Note" "Hand-soldered, not in the JLCPCB order" (at 207.01 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "S1" (uuid "0838f695-f9a0-5668-8666-4f4105703e5d")) (pin "S2" (uuid "2ead5049-9d7e-56b2-b733-bca8a1824a4c"))
+  (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW83") (unit 2)))))
+(wire (pts (xy 204.47 20.32) (xy 203.2 20.32)) (stroke (width 0) (type default)) (uuid "d46bf502-c593-594b-8a50-90b9dd7bf703"))
+(wire (pts (xy 203.2 20.32) (xy 203.2 40.64)) (stroke (width 0) (type default)) (uuid "377a1d37-e59d-57c3-aac6-7428029a4cdb"))
+(junction (at 203.2 40.64) (diameter 0) (color 0 0 0 0) (uuid "01cc0ef5-6fd8-54d0-98e9-de389bc8d4b9"))
+(symbol (lib_id "Device:D_Small") (at 209.55 31.75 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "49313d19-b1ad-5eb4-abab-1ee8201584c1")
+  (property "Reference" "D83" (at 209.55 26.67 0) (effects (font (size 1.27 1.27))))
+  (property "Value" "D" (at 209.55 36.83 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Footprint" "proto75:D_SOD-123" (at 209.55 31.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN" "1N4148W" (at 209.55 31.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "LCSC" "C81598" (at 209.55 31.75 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "1" (uuid "c3dd4762-bd36-55ac-b0c3-5b457d1f55ec")) (pin "2" (uuid "fc0cc7c5-be52-5adb-b42d-1cf70bfc3e3b"))
+  (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "D83") (unit 1)))))
+(wire (pts (xy 209.55 25.4) (xy 209.55 29.21)) (stroke (width 0) (type default)) (uuid "c645046a-b3ed-5137-97f3-8fe4c94c92c4"))
+(wire (pts (xy 209.55 34.29) (xy 209.55 35.56)) (stroke (width 0) (type default)) (uuid "a0b9062f-f0aa-5704-ac42-b2fa6001ea9d"))
+(junction (at 209.55 35.56) (diameter 0) (color 0 0 0 0) (uuid "98c48967-2827-53c8-b4ba-3459990b1e49"))
+)

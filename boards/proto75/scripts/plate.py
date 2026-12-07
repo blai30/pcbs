@@ -1,10 +1,10 @@
 """Builds plate/proto75-plate.kicad_pcb (FR4 switch plate) and plate/proto75-plate.dxf (the same plate
 for laser cutting PC), both from layout.py.
 
-The outline, switch and stabilizer cutouts, and flex cuts are routed (Edge.Cuts). The screw spacer
-holes are drilled NPTH holes. JLCPCB needs 3 mm between a routed slot and any other cutout or edge,
-which the default flex cuts meet. --row-cuts adds cuts between every key row, for fabs that allow
-narrower webs (or the PC DXF).
+The outline, switch and stabilizer cutouts, the encoder body cutout, the indicator light holes, and flex
+cuts are routed (Edge.Cuts). The screw spacer holes are drilled NPTH holes. JLCPCB needs 3 mm between a
+routed slot and any other cutout or edge, which the default flex cuts meet. --row-cuts adds cuts between
+every key row, for fabs that allow narrower webs (or the PC DXF).
 
 Run from the repo root with KiCad's bundled Python:
 
@@ -101,6 +101,7 @@ def write_plate(outline, routed, cuts, screws):
         add_npth(board, "H_" + screw.name.replace(" ", "_"), *layout.kicad_xy(screw.x, screw.y), (screw.spacer or screw.size) + 2 * layout.SPACER_CLEARANCE)
     PLATE.parent.mkdir(exist_ok=True)
     board.Save(str(PLATE))
+    use_lf(PLATE)
 
 
 def write_dxf(shape):
@@ -110,6 +111,12 @@ def write_dxf(shape):
     for ring in [shape.exterior, *shape.interiors]:
         space.add_lwpolyline(list(ring.coords), close=True)
     document.saveas(PLATE_DXF)
+    use_lf(PLATE_DXF)
+
+
+def use_lf(path):
+    """KiCad and ezdxf write CRLF on Windows. The repo keeps LF."""
+    path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
 
 
 def write_gerbers():
@@ -126,7 +133,7 @@ def write_gerbers():
 
 def main():
     outline = layout.plate_outline()
-    routed = layout.key_cutouts()
+    routed = layout.plate_cutouts()
     cuts = layout.default_cuts() + (layout.row_cuts() if "--row-cuts" in sys.argv else [])
     screws = layout.screws()
     check(outline, routed, cuts, screws)

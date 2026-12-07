@@ -19,6 +19,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 
 import pcbnew
@@ -43,8 +44,8 @@ KEY_COUNT = 82
 # Footprint offsets in the switch's rotated frame (negative y is south on the board), as x, y, angle.
 DIODE = (-5.5, -4.0, 90)
 CAP = (5.4, -3.0, 0)
-# Fiducials in the plate frame, clear of the key parts.
-FIDUCIALS = ((4.0, 2.0), (230.0, 2.0), (300.0, 115.0))
+# Fiducials in the plate frame, clear of the key parts. The third sits under the encoder, 3 mm from any copper.
+FIDUCIALS = ((4.0, 2.0), (230.0, 2.0), (308.0, 116.2))
 EDGE_WIDTH = 0.05
 # MPN and LCSC fields for the sheet symbols, by footprint name (sockets by prefix). The order and the
 # BOM read them from the schematic.
@@ -54,6 +55,26 @@ SHEET_PARTS = {
     "LED_MX_6028R": ("SK6812MINI-E", "C5149201"),
     "SW_MX_HS_CPG151101S11_": ("CPG151101S11", "C2803348"),
 }
+# The corner parts past the key grid: the encoder's push switch (matrix.json's "Knob") with its diode, and
+# the Caps, Num, and Scroll Lock indicators with their caps, chained between LED14 (F13) and LED15 (Insert).
+# The encoder is one two-unit symbol: unit A (A, B, C, mounting pins) on the controller sheet, unit B (the
+# switch) on the key matrix sheet.
+ENCODER = "SW83"
+ENCODER_DIODE = "D83"
+INDICATORS = (("LED83", "C83"), ("LED84", "C84"), ("LED85", "C85"))
+ENCODER_SYMBOL = "RotaryEncoder_Switch_MP"
+ENCODER_FOOTPRINT = "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"
+# A 15 mm shaft EC11 with a push switch. It's hand-soldered, so it stays out of the JLCPCB BOM and placement.
+ENCODER_MPN = "PEC11R-4215F-S0024"
+ENCODER_NOTE = "Hand-soldered, not in the JLCPCB order"
+# The switch diode's x from the knob and its angle. It sits midway between the Num and Scroll windows.
+ENCODER_DIODE_X = -10.5
+ENCODER_DIODE_ANGLE = 0
+# Each cap from its indicator, as x, y, angle in the plate frame.
+INDICATOR_CAP_OFFSET = (-4.5, 0.0, -90)
+# Labels on the chain wires into the first indicator and out of the last.
+INDICATOR_LABELS = ("IND_DIN", "IND_DOUT")
+SYMBOL_LIBRARY = BOARD_DIR / "lib" / "proto75.kicad_sym"
 
 
 def check_board_untouched():
@@ -61,6 +82,7 @@ def check_board_untouched():
         return
     text = PCB_FILE.read_text(encoding="utf-8")
     made = {f"{prefix}{number}" for prefix in ("SW", "D", "LED", "C") for number in range(1, KEY_COUNT + 1)}
+    made |= {ENCODER, ENCODER_DIODE, *(reference for pair in INDICATORS for reference in pair)}
     references = re.findall(r'\(property "Reference" "([^"]+)"', text)
     unexpected = [reference for reference in references if reference not in made and not re.fullmatch(r"(ST|H|FID)\d+", reference)]
     if unexpected:
@@ -126,18 +148,177 @@ def add_part_fields(text):
     return re.sub(r'\(property "Footprint" "proto75:([^"]+)" (\(at [^)]*\))[^\n]*', fields, text)
 
 
+def sheet_block(root, name):
+    """The uuid and sheet name of the root's sheet block for proto75-<name>.kicad_sch. Both sit just before
+    its Sheetfile property."""
+    block = re.search(r'\(uuid "([^"]+)"\)\s*\(property "Sheetname" "([^"]+)"(?:(?!\(property)[\s\S])*\(property "Sheetfile" "proto75-%s\.kicad_sch"' % name, root)
+    return block.group(1), block.group(2)
+
+
+def root_uuid(root):
+    return re.search(r'\(kicad_sch[\s\S]*?\(uuid "([^"]+)"\)', root).group(1)
+
+
+def stable_uuid(*names):
+    """The corner parts' uuids, the same on every build so the board keeps its links to the sheets."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "proto75/" + "/".join(names)))
+
+
+def at(x, y, angle=0):
+    return f"(at {round(x, 4):g} {round(y, 4):g} {angle})"
+
+
+def sch_property(name, value, x, y, hide=True):
+    hidden = " (hide yes)" if hide else ""
+    return f'(property "{name}" "{value}" {at(x, y)} (effects (font (size 1.27 1.27)){hidden}))'
+
+
+def sch_symbol(lib_id, reference, value, footprint, x, y, pins, sheet_path, angle=0, unit=1, fields=(), in_bom=True):
+    """A placed symbol. fields are extra hidden (name, value) properties."""
+    flags = "(in_bom yes) (on_board yes)" if in_bom else "(in_bom no) (on_board yes) (in_pos_files no)"
+    properties = [sch_property("Reference", reference, x, y - 5.08, hide=False), sch_property("Value", value, x, y + 5.08)]
+    properties += [sch_property(name, text, x, y) for name, text in (("Footprint", footprint), *fields)]
+    pin_list = " ".join(f'(pin "{pin}" (uuid "{stable_uuid(reference, str(unit), pin)}"))' for pin in pins)
+    instance = f'(instances (project "proto75" (path "{sheet_path}" (reference "{reference}") (unit {unit}))))'
+    return (f'(symbol (lib_id "{lib_id}") {at(x, y, angle)} (unit {unit}) (exclude_from_sim no) {flags} (dnp no) (uuid "{stable_uuid(reference, str(unit))}")\n  '
+            + "\n  ".join(properties) + f"\n  {pin_list}\n  {instance})")
+
+
+def sch_power(kind, reference, x, y, sheet_path):
+    """A power symbol: kind "VCC" (named LED_5V, like the LED chain's) or "GND"."""
+    value = LED_POWER if kind == "VCC" else kind
+    properties = [sch_property("Reference", reference, x, y), sch_property("Value", value, x, y + (-4.0 if kind == "VCC" else 4.0), hide=False)]
+    return (f'(symbol (lib_id "power:{kind}") {at(x, y)} (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "{stable_uuid(reference)}")\n  '
+            + "\n  ".join(properties) + f'\n  (pin "1" (uuid "{stable_uuid(reference, "1")}"))\n  (instances (project "proto75" (path "{sheet_path}" (reference "{reference}") (unit 1)))))')
+
+
+def sch_wire(start, end):
+    return f'(wire (pts (xy {round(start[0], 4):g} {round(start[1], 4):g}) (xy {round(end[0], 4):g} {round(end[1], 4):g})) (stroke (width 0) (type default)) (uuid "{stable_uuid("wire", str(start), str(end))}"))'
+
+
+def sch_junction(point):
+    return f'(junction (at {round(point[0], 4):g} {round(point[1], 4):g}) (diameter 0) (color 0 0 0 0) (uuid "{stable_uuid("junction", str(point))}"))'
+
+
+def sch_label(name, point, angle=0):
+    justify = "left" if angle in (0, 90) else "right"
+    return f'(label "{name}" {at(*point, angle)} (effects (font (size 1.27 1.27)) (justify {justify} bottom)) (uuid "{stable_uuid("label", name, str(point))}"))'
+
+
+def part_fields(footprint):
+    mpn, lcsc = next(parts for prefix, parts in SHEET_PARTS.items() if footprint.startswith(prefix))
+    return ("MPN", mpn), ("LCSC", lcsc)
+
+
+def library_symbol(name):
+    """A symbol from lib/proto75.kicad_sym, named the way a sheet's lib_symbols cache holds it."""
+    text = SYMBOL_LIBRARY.read_text(encoding="utf-8")
+    start = text.index(f'\t(symbol "{name}"\n')
+    end = text.index("\n\t)\n", start) + 3
+    return text[start:end].replace(f'(symbol "{name}"', f'(symbol "proto75:{name}"', 1)
+
+
+def append_items(text, items, library=None):
+    """Adds items before the sheet's closing parenthesis, and a symbol definition to its lib_symbols."""
+    if library:
+        text = text.replace("(lib_symbols", f"(lib_symbols\n{library_symbol(library)}", 1)
+    text = text.rstrip()
+    return text[:-1].rstrip() + "\n" + "\n".join(items) + "\n)\n"
+
+
+def encoder_fields():
+    return ("MPN", ENCODER_MPN), ("Note", ENCODER_NOTE)
+
+
+def encoder_switch(x, y, sheet_path):
+    """The encoder's push switch (S1, S2), unit 2 of the encoder symbol. Unit 1 (A, B, C, MP) is on the controller sheet."""
+    return sch_symbol(f"proto75:{ENCODER_SYMBOL}", ENCODER, "EC11", f"proto75:{ENCODER_FOOTPRINT}", x, y, ("S1", "S2"), sheet_path,
+                      unit=2, fields=encoder_fields(), in_bom=False)
+
+
+def knob_matrix():
+    """The encoder switch's matrix row and column."""
+    return json.loads((PCB_DIR / "matrix.json").read_text(encoding="utf-8"))["Knob"]
+
+
+def key_matrix_corner(text, sheet_path):
+    """The encoder's push switch and its diode in the matrix grid's free slot (matrix.json's "Knob"), wired to the
+    row and column lines the way kbplacer wires a key."""
+    row, column = knob_matrix()
+    column_x = float(re.search(r'\(global_label "COL%d" \(shape \w+\) \(at ([\d.]+)' % column, text).group(1))
+    row_y = float(re.search(r'\(global_label "ROW%d" \(shape \w+\) \(at [\d.]+ ([\d.]+)' % row, text).group(1))
+    # kbplacer's grid: switches 3.81 right of their column line and 12.7 above their row line, rows 20.32 apart.
+    switch_x, switch_y = column_x + 3.81, row_y - 12.7
+    first, second = (switch_x - 2.54, switch_y - 2.54), (switch_x + 2.54, switch_y + 2.54)
+    diode_x, diode_y = second[0], row_y - 3.81
+    # The column line starts at the next row's key (Insert, below the knob).
+    column_top = (column_x, row_y + 5.08)
+    items = [
+        encoder_switch(switch_x, switch_y, sheet_path),
+        sch_wire(first, (column_x, first[1])),
+        sch_wire((column_x, first[1]), column_top),
+        sch_junction(column_top),
+        sch_symbol("Device:D_Small", ENCODER_DIODE, "D", "proto75:D_SOD-123", diode_x, diode_y, ("1", "2"), sheet_path,
+                   angle=90, fields=part_fields("D_SOD-123")),
+        sch_wire(second, (diode_x, diode_y - 2.54)),
+        sch_wire((diode_x, diode_y + 2.54), (diode_x, row_y)),
+        sch_junction((diode_x, row_y)),
+    ]
+    return append_items(text, items, library=ENCODER_SYMBOL)
+
+
+def led_chain_corner(text, sheet_path):
+    """The indicators between LED14 and LED15: the wire from LED14's DOUT to LED15's DIN becomes two labels, and
+    the indicators sit in their own row below the caps, each with its own cap."""
+    led = re.search(r'\(symbol \(lib_id "LED:SK6812MINI-E"\) \(at ([\d.]+) ([\d.]+) 0\)[^\n]*\n\s*\(property "Reference" "LED14"', text)
+    data_out = (float(led.group(1)) + 7.62, float(led.group(2)))
+    for wire in re.finditer(r'\(wire \(pts\s*\(xy ([\d.]+) ([\d.]+)\)\s*\(xy ([\d.]+) ([\d.]+)\)\)[^\n]*\n?', text):
+        ends = [(float(wire.group(1)), float(wire.group(2))), (float(wire.group(3)), float(wire.group(4)))]
+        if any(abs(x - data_out[0]) < 1e-3 and abs(y - data_out[1]) < 1e-3 for x, y in ends):
+            break
+    else:
+        sys.exit("No wire from LED14's DOUT in the LED chain sheet")
+    data_in = next(end for end in ends if abs(end[0] - data_out[0]) > 1e-3 or abs(end[1] - data_out[1]) > 1e-3)
+    text = text[:wire.start()] + text[wire.end():]
+    first_label, last_label = INDICATOR_LABELS
+    items = [sch_label(first_label, data_out), sch_label(last_label, data_in, 180)]
+    power = max(int(number) for number in re.findall(r'"#PWR(\d+)"', text)) + 1
+    # kbplacer's LED spacing, in a row below its caps.
+    x0, y = 46.355, 241.3
+    items.append(f'(text "Caps, Num, and Scroll Lock indicators, chained between LED14 (F13) and LED15 (Insert)" (exclude_from_sim no) {at(x0 - 7.62, y - 15.24)} (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "{stable_uuid("text", "indicators")}"))')
+    for index, (led_reference, cap_reference) in enumerate(INDICATORS):
+        x = x0 + 24.13 * index
+        cap_y = y + 20.32
+        items += [
+            sch_symbol("LED:SK6812MINI-E", led_reference, "SK6812MINI-E", "proto75:LED_MX_6028R", x, y, ("1", "2", "3", "4"), sheet_path,
+                       fields=part_fields("LED_MX_6028R")),
+            sch_power("VCC", f"#PWR{power}", x, y - 8.89, sheet_path),
+            sch_wire((x, y - 7.62), (x, y - 8.89)),
+            sch_power("GND", f"#PWR{power + 1}", x, y + 8.89, sheet_path),
+            sch_wire((x, y + 7.62), (x, y + 8.89)),
+            sch_symbol("Device:C", cap_reference, "C", "proto75:C_0402_1005Metric", x, cap_y, ("1", "2"), sheet_path,
+                       fields=part_fields("C_0402_1005Metric")),
+            sch_power("VCC", f"#PWR{power + 2}", x, cap_y - 5.08, sheet_path),
+            sch_wire((x, cap_y - 3.81), (x, cap_y - 5.08)),
+            sch_power("GND", f"#PWR{power + 3}", x, cap_y + 5.08, sheet_path),
+            sch_wire((x, cap_y + 3.81), (x, cap_y + 5.08)),
+        ]
+        power += 4
+        if index:
+            items.append(sch_wire((x - 24.13 + 7.62, y), (x - 7.62, y)))
+    items += [sch_label(first_label, (x0 - 7.62, y), 180), sch_label(last_label, (x0 + 24.13 * (len(INDICATORS) - 1) + 7.62, y))]
+    return append_items(text, items)
+
+
 def install_sheets(folder):
     """Copies kbplacer's two generated sheets into pcb/ under the proto75- names, with their symbol
-    instance paths pointed at our root sheet's sheet blocks."""
+    instance paths pointed at our root sheet's sheet blocks, and adds the corner parts."""
     root = ROOT_SHEET.read_text(encoding="utf-8")
-    root_uuid = re.search(r'\(kicad_sch[\s\S]*?\(uuid "([^"]+)"\)', root).group(1)
+    corners = {"key-matrix": key_matrix_corner, "led-chain": led_chain_corner}
     for name in GENERATED_SHEETS:
         source = next(folder.glob(f"*{name}.kicad_sch"))
         text = source.read_text(encoding="utf-8")
-        # The sheet block in our root that points at this file: its uuid sits just before its Sheetname
-        # and Sheetfile properties.
-        block = re.search(r'\(uuid "([^"]+)"\)\s*\(property "Sheetname"(?:(?!\(property)[\s\S])*\(property "Sheetfile" "proto75-%s\.kicad_sch"' % name, root)
-        sheet_path = f"/{root_uuid}/{block.group(1)}"
+        sheet_path = f"/{root_uuid(root)}/{sheet_block(root, name)[0]}"
         text = re.sub(r'\(path "/[^"]*"', f'(path "{sheet_path}"', text)
         text = re.sub(r'\(project "[^"]*"', '(project "proto75"', text)
         text = add_part_fields(text)
@@ -145,6 +326,7 @@ def install_sheets(folder):
             # The placed power symbols (after lib_symbols) join the controller's switched LED supply.
             start = text.index("(symbol (lib_id")
             text = text[:start] + text[start:].replace(f'(property "Value" "{KBPLACER_POWER}"', f'(property "Value" "{LED_POWER}"')
+        text = corners[name](text, sheet_path)
         (PCB_DIR / f"proto75-{name}.kicad_sch").write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -250,6 +432,81 @@ def rename_led_power(board):
     board.Remove(board.FindNet(KBPLACER_POWER))
 
 
+def board_net(board, name):
+    net = board.FindNet(name)
+    if net is None:
+        net = pcbnew.NETINFO_ITEM(board, name)
+        board.Add(net)
+    return net
+
+
+def connect(footprint, pad_number, net):
+    for pad in footprint.Pads():
+        if pad.GetNumber() == pad_number:
+            pad.SetNet(net)
+
+
+def add_corner_parts(board):
+    """The corner parts on the board: the encoder on top with its shaft on layout.KNOB, turned 180 degrees so
+    A, B, and C face the right edge, its switch diode, and each indicator centered on its window, facing like
+    the key LEDs, with its cap. Pads get the generated sheets' nets. The encoder's A, B, C, and mounting pins
+    join the controller's nets when the controller is added."""
+    root = ROOT_SHEET.read_text(encoding="utf-8")
+    matrix_block, matrix_name = sheet_block(root, "key-matrix")
+    chain_block, chain_name = sheet_block(root, "led-chain")
+
+    def add(name, reference, value, block, sheet_name, sheet_file, unit, x, y, angle, bottom=True):
+        footprint = pcbnew.FootprintLoad(str(LIBRARY), name)
+        footprint.SetFPID(pcbnew.LIB_ID("proto75", name))
+        footprint.SetReference(reference)
+        footprint.SetValue(value)
+        footprint.SetPath(pcbnew.KIID_PATH(f"/{block}/{stable_uuid(reference, str(unit))}"))
+        footprint.SetSheetname(sheet_name)
+        footprint.SetSheetfile(sheet_file)
+        footprint.SetPosition(point(x, y))
+        board.Add(footprint)
+        if bottom:
+            footprint.Flip(footprint.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        footprint.SetOrientationDegrees(angle)
+        return footprint
+
+    matrix = (matrix_block, matrix_name, "proto75-key-matrix.kicad_sch")
+    chain = (chain_block, chain_name, "proto75-led-chain.kicad_sch")
+    knob_x, knob_y = layout.KNOB
+    encoder = add(ENCODER_FOOTPRINT, ENCODER, "EC11", *matrix, 2, knob_x, knob_y, 180, bottom=False)
+    for name, value in encoder_fields():
+        encoder.SetField(name, value)
+        encoder.GetField(name).SetVisible(False)
+    # The footprint's origin is pin A. The shaft is midway between the mounting pins.
+    lugs = [pad.GetPosition() for pad in encoder.Pads() if pad.GetNumber() == "MP"]
+    encoder.Move(point(knob_x, knob_y) - pcbnew.VECTOR2I((lugs[0].x + lugs[1].x) // 2, (lugs[0].y + lugs[1].y) // 2))
+    diode_y = (layout.INDICATOR_YS[1] + layout.INDICATOR_YS[2]) / 2
+    diode = add("D_SOD-123", ENCODER_DIODE, "D", *matrix, 1, knob_x + ENCODER_DIODE_X, diode_y, ENCODER_DIODE_ANGLE)
+    row, column = knob_matrix()
+    connect(encoder, "S1", board_net(board, f"COL{column}"))
+    connect(encoder, "S2", board_net(board, f"Net-({ENCODER_DIODE}-A)"))
+    connect(diode, "2", board_net(board, f"Net-({ENCODER_DIODE}-A)"))
+    connect(diode, "1", board_net(board, f"ROW{row}"))
+
+    footprints = {footprint.GetReference(): footprint for footprint in board.GetFootprints()}
+    # The chain into the first indicator and out of the last. Pads: 1 GND, 2 DIN, 3 VDD, 4 DOUT.
+    first_label, last_label = INDICATOR_LABELS
+    outputs = [f"Net-({led_reference}-DOUT)" for led_reference, _ in INDICATORS[:-1]] + [f"/{chain_name}/{last_label}"]
+    data = board_net(board, f"/{chain_name}/{first_label}")
+    connect(footprints["LED14"], "4", data)
+    x, y, angle = INDICATOR_CAP_OFFSET
+    for (led_reference, cap_reference), indicator_y, output in zip(INDICATORS, layout.INDICATOR_YS, outputs):
+        led = add("LED_MX_6028R", led_reference, "SK6812MINI-E", *chain, 1, layout.INDICATOR_X, indicator_y, footprints["LED14"].GetOrientationDegrees())
+        cap = add("C_0402_1005Metric", cap_reference, "C", *chain, 1, layout.INDICATOR_X + x, indicator_y + y, angle)
+        connect(led, "2", data)
+        data = board_net(board, output)
+        connect(led, "4", data)
+        for part, power_pad, ground_pad in ((led, "3", "1"), (cap, "1", "2")):
+            connect(part, power_pad, board_net(board, LED_POWER))
+            connect(part, ground_pad, board_net(board, "GND"))
+    connect(footprints["LED15"], "2", data)
+
+
 def hide_small_references(board):
     for footprint in board.GetFootprints():
         if not footprint.GetReference().startswith("SW"):
@@ -265,6 +522,7 @@ def build(layers):
     footprints = place_keys(board)
     snake_leds(footprints)
     rename_led_power(board)
+    add_corner_parts(board)
     hide_small_references(board)
     add_polygon(board, layout.pcb_outline())
     for cut in layout.pcb_cuts():

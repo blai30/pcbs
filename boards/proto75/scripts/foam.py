@@ -20,6 +20,10 @@ OUT = BOARD_DIR / "build" / "foam"
 MIN_FOAM = 1.9
 SWITCH_HOLE = 15.0
 STAB_HOLE_CLEARANCE = 0.75
+# The encoder's pads from the shaft, plus 0.5 mm. Along x the pin rows (up to 7.5 mm either side, 2 mm pads),
+# along y the mounting lugs (5.6 mm either side, 2 mm pads). Both reach past the body.
+ENCODER_PAD_REACH = (9.0, 7.1)
+INDICATOR_HOLE_CLEARANCE = 0.5
 # The case foam's cable slot from the daughterboard to J1.
 CABLE_SLOT_WIDTH = 6.0
 
@@ -32,7 +36,7 @@ def merge_close(foam):
 
 def plate_foam():
     """Between the plate and the PCB: the PCB outline 0.5 mm in, minus switches, stabilizer housings and
-    wires, and the screw spacers."""
+    wires, the screw spacers, the encoder with its pads, and the indicators' light paths."""
     outline = layout.pcb_outline().buffer(-0.5, join_style="mitre")
     half = SWITCH_HOLE / 2
     holes = [box(key.x - half, key.y - half, key.x + half, key.y + half) for key in layout.KEYS]
@@ -40,6 +44,10 @@ def plate_foam():
         holes += [shape.buffer(STAB_HOLE_CLEARANCE, join_style="mitre") for shape in stabilizer.housing_boxes()]
         holes.append(stabilizer.keepout())
     holes += [screw.hole().buffer(0.5) for screw in layout.screws()]
+    knob_x, knob_y = layout.KNOB
+    reach_x, reach_y = ENCODER_PAD_REACH
+    holes.append(box(knob_x - reach_x, knob_y - reach_y, knob_x + reach_x, knob_y + reach_y))
+    holes += [window.buffer(INDICATOR_HOLE_CLEARANCE, join_style="mitre") for window in layout.indicator_windows()]
     return merge_close(outline.difference(unary_union(holes)))
 
 

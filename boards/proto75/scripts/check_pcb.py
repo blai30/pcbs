@@ -25,6 +25,12 @@ MAX_SLIVER_AREA = 0.05
 FLAT_PREFIXES = ("R", "C", "D", "LED", "FID", "SW", "TP")
 # J1 may sit this far from layout.J1, which places the case foam opening and cable slot.
 J1_TOLERANCE = 0.05
+# The corner parts pcb.py names: the hand-soldered encoder (the only top-side part) and the Caps, Num, and
+# Scroll Lock indicators, in layout.INDICATOR_YS order.
+ENCODER = "SW83"
+INDICATORS = ("LED83", "LED84", "LED85")
+POSITION_TOLERANCE = 0.01
+WINDOW_TOLERANCE = 0.2
 FAILURES = []
 
 
@@ -139,14 +145,44 @@ def check_stabilizers(board):
 
 
 def check_sides(board):
-    """Every part is on the bottom. Only the switches' through-hole sockets and the stabilizers stay
-    on the top side."""
+    """Every part is on the bottom, except the encoder (hand-soldered on top). The stabilizers and screw
+    holes don't count."""
     for footprint in board.GetFootprints():
         reference = footprint.GetReference()
         if reference.startswith(("ST", "H")):
             continue
-        if not footprint.IsFlipped():
+        if reference == ENCODER and footprint.IsFlipped():
+            fail(f"{reference} is on the bottom")
+        elif reference != ENCODER and not footprint.IsFlipped():
             fail(f"{reference} is on the top")
+
+
+def check_corner(board, cutouts):
+    """The encoder's shaft (midway between its mounting pins) sits on layout.KNOB, turned 180 degrees, and it's
+    out of the BOM and the placement file. Each indicator sits on its layout.py position, with its window cut."""
+    encoder = board.FindFootprintByReference(ENCODER)
+    if encoder is None:
+        fail(f"{ENCODER} is missing")
+    else:
+        lugs = [plate_xy(pad.GetPosition()) for pad in encoder.Pads() if pad.GetNumber() == "MP"]
+        x, y = (lugs[0][0] + lugs[1][0]) / 2, (lugs[0][1] + lugs[1][1]) / 2
+        if abs(x - layout.KNOB[0]) > POSITION_TOLERANCE or abs(y - layout.KNOB[1]) > POSITION_TOLERANCE:
+            fail(f"{ENCODER}'s shaft is at ({x:.2f}, {y:.2f}), layout.py wants {layout.KNOB}")
+        if abs(encoder.GetOrientationDegrees() % 360 - 180) > POSITION_TOLERANCE:
+            fail(f"{ENCODER} is rotated {encoder.GetOrientationDegrees():g} degrees, not 180")
+        if not encoder.IsExcludedFromBOM() or not encoder.IsExcludedFromPosFiles():
+            fail(f"{ENCODER} is in the BOM or the placement file (it's hand-soldered)")
+    for reference, indicator_y, window in zip(INDICATORS, layout.INDICATOR_YS, layout.indicator_windows()):
+        footprint = board.FindFootprintByReference(reference)
+        if footprint is None:
+            fail(f"{reference} is missing")
+            continue
+        x, y = plate_xy(footprint.GetPosition())
+        if abs(x - layout.INDICATOR_X) > POSITION_TOLERANCE or abs(y - indicator_y) > POSITION_TOLERANCE:
+            fail(f"{reference} is at ({x:.2f}, {y:.2f}), layout.py wants ({layout.INDICATOR_X}, {indicator_y})")
+        # The footprint draws the window a little bigger than LED_WINDOW (rounded corners and its line width).
+        if not any(cutout.hausdorff_distance(window) < WINDOW_TOLERANCE for cutout in cutouts):
+            fail(f"{reference}'s window at {window.centroid.coords[0]} is missing or moved")
 
 
 def check_j1(board):
@@ -189,6 +225,7 @@ def main():
     check_edges(board)
     check_stabilizers(board)
     check_sides(board)
+    check_corner(board, cutouts)
     check_j1(board)
     check_heights(board)
     if FAILURES:

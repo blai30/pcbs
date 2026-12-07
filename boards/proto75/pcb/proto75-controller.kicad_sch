@@ -1,5 +1,305 @@
 (kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "abf328ec-53ba-49d0-892a-3c690fff3139") (paper "A3")
 (lib_symbols
+	(symbol "proto75:RotaryEncoder_Switch_MP"
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "SW"
+			(at 0 8.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "RotaryEncoder_Switch_MP"
+			(at 0 6.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "proto75:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"
+			(at 0 -10.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Rotary encoder with push switch and mounting pins: unit A is the encoder, unit B the switch, so each can sit on its own sheet"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "rotary encoder switch push button"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "RotaryEncoder*Switch*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "RotaryEncoder_Switch_MP_1_1"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(circle
+				(center 0 0)
+				(radius 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 1.524 1.524)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "MP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "MP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "RotaryEncoder_Switch_MP_2_1"
+			(polyline
+				(pts
+					(xy -2.54 2.54)
+					(xy -1.524 1.524)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.1684 1.1684)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.508 2.54)
+					(xy 2.54 -0.508)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 1.016)
+					(xy 2.032 2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.143 -1.1938)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -1.524)
+					(xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -2.54 2.54 0)
+				(length 0)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -2.54 180)
+				(length 0)
+				(name "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "S2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 (symbol "Connector:TestPoint" (pin_numbers (hide yes)) (pin_names (offset 0.762) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "TP" (at 0 6.858 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)))) (property "Value" "TestPoint" (at 0 5.08 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 5.08 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 5.08 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "test point" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_keywords" "test point tp" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_fp_filters" "Pin* Test*" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "TestPoint_0_1" (circle (center 0 3.302) (radius 0.762) (stroke (width 0) (type default)) (fill (type none)))) (symbol "TestPoint_1_1" (pin passive line (at 0 0 90) (length 2.54) (name "1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
 (symbol "proto75:TPS2553DBV" (exclude_from_sim no) (in_bom yes) (on_board yes) (property "Reference" "U" (at -7.62 6.35 0) (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "TPS2553DBV" (at 0 6.35 0) (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "proto75:SOT-23-6_NoJumpers" (at 0 -10.16 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps2553.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Description" "Adjustable current-limited power-distribution switch, active-high enable, 1.5 A, SOT-23-6" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "ki_keywords" "current limit load switch" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "ki_fp_filters" "SOT?23*" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (symbol "TPS2553DBV_0_1" (rectangle (start -7.62 5.08) (end 7.62 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))) (symbol "TPS2553DBV_1_1" (pin power_in line (at -10.16 2.54 0) (length 2.54) (name "IN" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin power_in line (at 0 -7.62 90) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))) (pin input line (at -10.16 -2.54 0) (length 2.54) (name "EN" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27))))) (pin open_collector line (at 10.16 0 180) (length 2.54) (name "~{FAULT}" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27))))) (pin passive line (at 10.16 -2.54 180) (length 2.54) (name "ILIM" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27))))) (pin power_out line (at 10.16 2.54 180) (length 2.54) (name "OUT" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
 (symbol "74xGxx:74AHCT1G125" (property "Reference" "U" (at -2.54 3.81 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)))) (property "Value" "74AHCT1G125" (at 0 -3.81 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Single Buffer Gate Tri-State, Low-Voltage CMOS" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_keywords" "Single Gate Buff Tri-State LVC CMOS" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_fp_filters" "SOT* SG-*" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no) (symbol "74AHCT1G125_0_1" (polyline (pts (xy -7.62 6.35) (xy -7.62 -6.35) (xy 5.08 0) (xy -7.62 6.35)) (stroke (width 0.254) (type default)) (fill (type background)))) (symbol "74AHCT1G125_1_1" (pin input inverted (at 0 10.16 270) (length 7.62) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin input line (at -15.24 0 0) (length 7.62) (name "" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))) (pin power_in line (at -5.08 -10.16 90) (length 5.08) (name "GND" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27))))) (pin tri_state line (at 12.7 0 180) (length 7.62) (name "" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27))))) (pin power_in line (at -5.08 10.16 270) (length 5.08) (name "VCC" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
@@ -139,10 +439,10 @@
 (global_label "ROW2" (shape bidirectional) (at 241.3 119.38 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ca0da99b-8326-4896-ab1b-16879a7b03d7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 119.38 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (global_label "ROW1" (shape bidirectional) (at 241.3 116.84 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "bd833a4f-0e9c-428d-a3af-2e45e6dbd109") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 116.84 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (global_label "ROW0" (shape bidirectional) (at 241.3 114.3 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "3adfd598-9d54-4075-94ea-281ab8d5e847") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 114.3 0) (effects (font (size 1.27 1.27)) (hide yes))))
-(no_connect (at 241.3 147.32) (uuid "c497f7fc-ea34-47f8-9565-d8a81cc5c425"))
+(label "ENC_B" (at 241.3 147.32 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f7d845b2-5b49-583d-bbd6-82d8c47f6f9f"))
 (no_connect (at 241.3 144.78) (uuid "f7af21f8-c70d-4379-a6fa-9fd357bcabff"))
 (no_connect (at 241.3 132.08) (uuid "73fc99ab-f5c5-4464-a9c5-f27fb64e6580"))
-(no_connect (at 241.3 129.54) (uuid "cbb32b8d-1be8-4395-99a9-271f80f0c79b"))
+(label "ENC_A" (at 241.3 129.54 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "94a4caab-506d-5493-a317-55bb64d794e1"))
 (global_label "COL14" (shape bidirectional) (at 241.3 111.76 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "1cda3724-ac1a-4714-8f53-75323f85d21c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 111.76 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (global_label "COL13" (shape bidirectional) (at 241.3 109.22 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f1171b0f-fa37-4ad8-8857-8d0346318422") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 109.22 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (global_label "COL12" (shape bidirectional) (at 241.3 106.68 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "a922e391-80b7-4da2-8002-adc620d94e15") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 106.68 0) (effects (font (size 1.27 1.27)) (hide yes))))
@@ -617,5 +917,18 @@
 (text "LED voltage sense" (exclude_from_sim no) (at 248.92 198.12 0) (effects (font (size 2.54 2.54) (thickness 0.508) bold) (justify left bottom)) (uuid "2198b010-52c1-41dc-9402-fd63e635c25b"))
 (text "Reset button and SWD pads" (exclude_from_sim no) (at 114.3 152.4 0) (effects (font (size 2.54 2.54) (thickness 0.508) bold) (justify left bottom)) (uuid "cb8b7b3c-205f-4f8b-a5fe-d95a0e90255b"))
 (text "R5 18k sets the limit: 1.34 A min, 1.42 A typ, 1.52 A max" (exclude_from_sim no) (at 160.02 254.0 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "3a7f0e76-60df-4769-9b9e-7ce2eb9057b6"))
+(symbol (lib_id "proto75:RotaryEncoder_Switch_MP") (at 279.4 139.7 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (in_pos_files no) (dnp no) (uuid "7a44d96a-445f-5d76-9366-11d1ab36c021")
+  (property "Reference" "SW83" (at 279.4 134.62 0) (effects (font (size 1.27 1.27))))
+  (property "Value" "EC11" (at 279.4 144.78 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Footprint" "proto75:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm" (at 279.4 139.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "MPN" "PEC11R-4215F-S0024" (at 279.4 139.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Note" "Hand-soldered, not in the JLCPCB order" (at 279.4 139.7 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (pin "A" (uuid "3319613d-d068-58a3-85a1-871ff2f1f8b6")) (pin "B" (uuid "a5ed50e6-8be2-5a23-918b-5b7175cd1344")) (pin "C" (uuid "996b40a2-ec93-5051-836d-7957c46c0ad0")) (pin "MP" (uuid "57025f1d-5c09-5062-9549-f85655508cdd"))
+  (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/abf328ec-53ba-49d0-892a-3c690fff3139" (reference "SW83") (unit 1)))))
+(label "ENC_A" (at 271.78 137.16 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "d738eed8-12a0-54ab-9e67-18203840aa2c"))
+(label "GND" (at 271.78 139.7 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "c69b2fa6-cdf3-55f0-885f-aae9b5f59134"))
+(label "ENC_B" (at 271.78 142.24 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "ba5e1417-8dd6-596a-8826-2c9f8fb27a7a"))
+(wire (pts (xy 279.4 147.32) (xy 279.4 149.86)) (stroke (width 0) (type default)) (uuid "c67e7399-0b19-5280-8ec1-634b1408d3a2"))
+(label "GND" (at 279.4 149.86 270) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "34660c51-1b1a-5b99-802f-471de96d272f"))
 (embedded_fonts no)
 )
