@@ -188,6 +188,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 46.355 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 46.355 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 46.355 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 46.355 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 46.355 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c5694d55-27f3-48c1-847c-225ee2bfe540")) (pin "2" (uuid "3c0ad02a-2e2e-4628-8765-fc35bb4fc718")) (pin "3" (uuid "b37fb283-c18e-4f67-b5b5-d6b4d1131476")) (pin "4" (uuid "882551ff-a1a6-4f28-8b2a-58add132a495")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED1") (unit 1))))) 
@@ -246,6 +250,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 70.485 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 70.485 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 70.485 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 70.485 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 70.485 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "da573185-93ed-4233-9f11-b6917b049060")) (pin "2" (uuid "e46eaacc-465b-43eb-867c-d27cca802adf")) (pin "3" (uuid "5714d0f6-6da0-4ffd-9a86-db336f5594c4")) (pin "4" (uuid "05af6c9d-7c51-4951-ac9b-e844062fc47a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED2") (unit 1))))) 
@@ -299,6 +307,10 @@
 (property "Value" "SK6812MINI-E" (at 103.505 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 94.615 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 94.615 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 94.615 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 94.615 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -354,6 +366,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 118.745 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 118.745 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 118.745 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 118.745 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 118.745 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "72d812eb-410a-4dca-b897-6e564b6fb9d7")) (pin "2" (uuid "79420f1a-8695-4fa2-b96d-78d2f2a83d69")) (pin "3" (uuid "f98147a5-015a-47a0-9c36-894c9a708e21")) (pin "4" (uuid "32265f5a-373d-48fa-85dc-baf2b9a0b32e")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED4") (unit 1))))) 
@@ -407,6 +423,10 @@
 (property "Value" "SK6812MINI-E" (at 151.765 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 142.875 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 142.875 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 142.875 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 142.875 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -462,6 +482,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 167.005 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 167.005 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 167.005 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 167.005 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 167.005 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "71734da6-1315-4170-9b6c-97400c66a9be")) (pin "2" (uuid "c0f30dae-7db9-4372-885d-659a2167e749")) (pin "3" (uuid "c403d0c8-e7ab-4a1e-98d3-6a211dd226b7")) (pin "4" (uuid "72e42b1e-1227-453a-b967-98d5b65b9491")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED6") (unit 1))))) 
@@ -515,6 +539,10 @@
 (property "Value" "SK6812MINI-E" (at 200.025 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 191.135 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 191.135 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 191.135 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 191.135 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -570,6 +598,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 215.265 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 215.265 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 215.265 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 215.265 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 215.265 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "6dcd0479-399b-47ac-b2ab-ddacca0aa41b")) (pin "2" (uuid "d51fdf05-e27e-4d39-a834-a41a6ba8a1b7")) (pin "3" (uuid "74243f79-5fd7-4d2f-8cb6-b52abacb3026")) (pin "4" (uuid "c9e1ff76-1d38-4fc8-96ce-0f97e510b910")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED8") (unit 1))))) 
@@ -623,6 +655,10 @@
 (property "Value" "SK6812MINI-E" (at 248.285 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 239.395 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 239.395 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 239.395 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 239.395 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -678,6 +714,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 263.525 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 263.525 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 263.525 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 263.525 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 263.525 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c6cc32f5-f36f-48ad-8585-d8046fcb8682")) (pin "2" (uuid "84f8c017-c15c-4b61-8a5d-16d7f5860e3f")) (pin "3" (uuid "37401e52-ffba-46db-b9d5-a4e7d5ee95f1")) (pin "4" (uuid "e45489ad-e76c-444f-aa56-b56562bbe1a2")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED10") (unit 1))))) 
@@ -731,6 +771,10 @@
 (property "Value" "SK6812MINI-E" (at 296.545 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 287.655 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 287.655 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 287.655 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 287.655 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -786,6 +830,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 311.785 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 311.785 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 311.785 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 311.785 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 311.785 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "3f4dfc7f-359d-44e7-bed6-58e55a0c953b")) (pin "2" (uuid "012523a6-9cd8-4c46-9b47-250446031e44")) (pin "3" (uuid "eb03c738-032a-4eb5-8384-92361442227b")) (pin "4" (uuid "29ef97fc-60a6-4856-9237-dba9227d1703")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED12") (unit 1))))) 
@@ -839,6 +887,10 @@
 (property "Value" "SK6812MINI-E" (at 344.805 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 335.915 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 335.915 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 335.915 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 335.915 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -894,6 +946,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 360.045 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 360.045 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 360.045 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 360.045 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 360.045 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "75f2b7d5-e526-4035-9752-6d18a480f27c")) (pin "2" (uuid "d7fefebc-f79b-47ab-83e9-14f8b0e2c10e")) (pin "3" (uuid "4ae669a2-5c6f-4e4c-b36b-de52d46cf467")) (pin "4" (uuid "68d9d3e5-c86f-44de-b45c-410541589211")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED14") (unit 1))))) 
@@ -947,6 +1003,10 @@
 (property "Value" "SK6812MINI-E" (at 393.065 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 384.175 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 384.175 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 384.175 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 384.175 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1002,6 +1062,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 408.305 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 408.305 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 408.305 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 408.305 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 408.305 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c9fe45cb-ce11-402b-8f6d-74cd6d5ad7db")) (pin "2" (uuid "26ea313a-7501-4741-b052-ca9e924f11f5")) (pin "3" (uuid "61a2886c-9f0a-41da-8bf8-ae3dbf21728a")) (pin "4" (uuid "b6269a3b-4358-4a0a-8ac5-a695364f8061")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED16") (unit 1))))) 
@@ -1055,6 +1119,10 @@
 (property "Value" "SK6812MINI-E" (at 441.325 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 432.435 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 432.435 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 432.435 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 432.435 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1110,6 +1178,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 456.565 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 456.565 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 456.565 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 456.565 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 456.565 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "dcceb6ab-3f56-4f9c-8ce6-17c0f8e8cc33")) (pin "2" (uuid "06923d3d-b3f5-45f9-bc1f-ba8f5a4844d8")) (pin "3" (uuid "7791dbdc-f3d1-4736-aa9e-5e1b1f8ad719")) (pin "4" (uuid "4e66d724-3db0-4223-921f-7960226dc79f")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED18") (unit 1))))) 
@@ -1163,6 +1235,10 @@
 (property "Value" "SK6812MINI-E" (at 489.585 63.5 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 480.695 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 480.695 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 480.695 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 480.695 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1218,6 +1294,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 504.825 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 504.825 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 504.825 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 504.825 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 504.825 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "122ef635-05fb-4957-893c-cb8b7744498b")) (pin "2" (uuid "c944c1db-0b2b-4949-be77-430ad3884e4c")) (pin "3" (uuid "8665fe0f-16c5-4d09-bdb7-35759d57bad3")) (pin "4" (uuid "b9d5763f-6eed-43b3-b8ac-668e048c22c3")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED20") (unit 1))))) 
@@ -1272,6 +1352,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 528.955 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 528.955 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 528.955 60.325 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 528.955 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 528.955 60.325 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "eefc69ff-9309-4d39-8780-5100081419b1")) (pin "2" (uuid "34933b32-e17b-499c-99f8-bc15e1cbceb0")) (pin "3" (uuid "c5407e5e-ed69-4aea-97fb-871143942c6e")) (pin "4" (uuid "d8d5bfcf-75a6-4d17-838e-18496fdad86d")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED21") (unit 1))))) 
@@ -1325,6 +1409,10 @@
 (property "Value" "SK6812MINI-E" (at 55.245 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 46.355 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 46.355 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 46.355 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 46.355 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1404,6 +1492,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 70.485 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 70.485 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 70.485 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 70.485 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 70.485 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8ec15224-708a-4aaf-a038-882685eb528f")) (pin "2" (uuid "ab1fc708-d991-4ba0-9273-d7590117e9a6")) (pin "3" (uuid "fe8da676-eb0d-4650-a887-47c1d717d62f")) (pin "4" (uuid "aed4bf82-495c-40c6-aad8-b9e8f2342197")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED23") (unit 1))))) 
@@ -1457,6 +1549,10 @@
 (property "Value" "SK6812MINI-E" (at 103.505 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 94.615 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 94.615 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 94.615 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 94.615 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1512,6 +1608,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 118.745 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 118.745 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 118.745 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 118.745 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 118.745 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c8682ee4-392e-430e-8c8b-910f8a945b51")) (pin "2" (uuid "433e30f4-e282-4a5e-9ed9-42373f0168c5")) (pin "3" (uuid "9ed974a8-85ea-4a9c-8a28-2d56ed507c34")) (pin "4" (uuid "73f18895-f7bc-4355-925f-43f635263c04")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED25") (unit 1))))) 
@@ -1565,6 +1665,10 @@
 (property "Value" "SK6812MINI-E" (at 151.765 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 142.875 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 142.875 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 142.875 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 142.875 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1620,6 +1724,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 167.005 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 167.005 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 167.005 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 167.005 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 167.005 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "f730b017-37b4-4bd5-9f25-4d1fbe513de8")) (pin "2" (uuid "6d61a423-b0cd-497d-8ba1-351aef2dd11e")) (pin "3" (uuid "242aadf1-d24d-4190-8059-9e0e2130aacd")) (pin "4" (uuid "f41b9df1-0c3c-4332-9c1a-b0ae5156c415")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED27") (unit 1))))) 
@@ -1673,6 +1781,10 @@
 (property "Value" "SK6812MINI-E" (at 200.025 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 191.135 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 191.135 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 191.135 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 191.135 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1728,6 +1840,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 215.265 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 215.265 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 215.265 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 215.265 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 215.265 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a88357ac-884f-4949-a2bb-492e130fe5f9")) (pin "2" (uuid "462d30b8-79af-4383-bf60-33cadb8f633f")) (pin "3" (uuid "7f3ce2e8-0b3a-4e8b-8a05-a8a1de28aaa0")) (pin "4" (uuid "8ea6b61c-b6ee-47ff-a83e-80af1ec37180")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED29") (unit 1))))) 
@@ -1781,6 +1897,10 @@
 (property "Value" "SK6812MINI-E" (at 248.285 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 239.395 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 239.395 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 239.395 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 239.395 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1836,6 +1956,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 263.525 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 263.525 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 263.525 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 263.525 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 263.525 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c9667893-9b5c-4994-91f2-59359527e391")) (pin "2" (uuid "f80ba950-e1c5-4860-a6bd-5a6ddd30fcf0")) (pin "3" (uuid "d1c27a97-0b1c-4e00-8687-39f1f8e4b95e")) (pin "4" (uuid "44462031-fb4d-4181-94c5-6459892efceb")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED31") (unit 1))))) 
@@ -1889,6 +2013,10 @@
 (property "Value" "SK6812MINI-E" (at 296.545 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 287.655 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 287.655 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 287.655 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 287.655 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -1944,6 +2072,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 311.785 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 311.785 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 311.785 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 311.785 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 311.785 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c25222b9-162d-4cc4-844f-b63ae65c5500")) (pin "2" (uuid "9f493a6b-a60f-4f52-bb8d-af90d7741ab9")) (pin "3" (uuid "07fca212-0eb9-4ab4-87af-c0bd09f43901")) (pin "4" (uuid "34ee5cb6-0cfa-49bb-83ed-a789079aef5d")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED33") (unit 1))))) 
@@ -1997,6 +2129,10 @@
 (property "Value" "SK6812MINI-E" (at 344.805 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 335.915 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 335.915 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 335.915 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 335.915 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2052,6 +2188,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 360.045 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 360.045 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 360.045 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 360.045 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 360.045 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c1c3a54c-472f-4465-b696-4145bc49a37e")) (pin "2" (uuid "b6b7bf74-0d3e-4179-ba98-3ca6e5a8a77b")) (pin "3" (uuid "d7464b2a-7143-46ec-a0b3-1ccdcc60d7fc")) (pin "4" (uuid "49043e91-8928-45fc-8b93-e66ed4867d30")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED35") (unit 1))))) 
@@ -2105,6 +2245,10 @@
 (property "Value" "SK6812MINI-E" (at 393.065 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 384.175 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 384.175 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 384.175 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 384.175 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2160,6 +2304,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 408.305 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 408.305 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 408.305 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 408.305 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 408.305 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "86b20e5e-d748-4d48-9dc4-bd76f9c4d69a")) (pin "2" (uuid "8b4597c1-b9f5-4d77-937c-fb10e99247c3")) (pin "3" (uuid "e2d2be93-822a-4fa0-a134-3f3026154962")) (pin "4" (uuid "d61e04b5-62fe-4bf3-8162-6dd2e0a6f754")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED37") (unit 1))))) 
@@ -2213,6 +2361,10 @@
 (property "Value" "SK6812MINI-E" (at 441.325 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 432.435 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 432.435 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 432.435 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 432.435 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2268,6 +2420,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 456.565 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 456.565 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 456.565 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 456.565 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 456.565 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "401fca77-ffda-463f-b200-2b1eb11c2318")) (pin "2" (uuid "0ee2478b-f75b-4e42-b929-887127084ea8")) (pin "3" (uuid "f1ffd5b1-55a4-45a6-9a9a-eebe8def91ed")) (pin "4" (uuid "9e76ef60-fb92-42b0-8a84-80d4a1bfe5f0")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED39") (unit 1))))) 
@@ -2321,6 +2477,10 @@
 (property "Value" "SK6812MINI-E" (at 489.585 93.345 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 480.695 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 480.695 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 480.695 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 480.695 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2376,6 +2536,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 504.825 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 504.825 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 504.825 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 504.825 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 504.825 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "2573093f-feb6-448b-8452-ff8ea87744e2")) (pin "2" (uuid "c84e29e3-8e1d-4169-b996-aef36d501b6b")) (pin "3" (uuid "4443af7d-3571-4a7f-a5d3-fabc1592b71d")) (pin "4" (uuid "6721ae35-41de-43cc-9440-e538ce268ff2")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED41") (unit 1))))) 
@@ -2430,6 +2594,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 528.955 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 528.955 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 528.955 90.17 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 528.955 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 528.955 90.17 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a61f52aa-851e-4612-8229-3ef804f1d27b")) (pin "2" (uuid "6811c9c1-3749-4c70-9cd6-22e0737f1a51")) (pin "3" (uuid "36e3caea-90cf-48b6-9464-203b84cb90fb")) (pin "4" (uuid "70f45c5e-2fd4-4568-945f-768b8e6fe9ec")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED42") (unit 1))))) 
@@ -2483,6 +2651,10 @@
 (property "Value" "SK6812MINI-E" (at 55.245 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 46.355 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 46.355 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 46.355 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 46.355 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2562,6 +2734,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 70.485 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 70.485 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 70.485 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 70.485 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 70.485 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "1c7ea830-6bdf-4d61-a3f4-33d05a033d08")) (pin "2" (uuid "e6ee1a81-6b11-4767-9d38-67c026681975")) (pin "3" (uuid "591eef5c-1c0f-4403-8d45-7928bb457e08")) (pin "4" (uuid "4948f2ba-a0da-44af-a882-97c6cfedad54")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED44") (unit 1))))) 
@@ -2615,6 +2791,10 @@
 (property "Value" "SK6812MINI-E" (at 103.505 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 94.615 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 94.615 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 94.615 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 94.615 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2670,6 +2850,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 118.745 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 118.745 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 118.745 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 118.745 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 118.745 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8c446460-a0f7-436a-93f5-31a98c21a008")) (pin "2" (uuid "1e96290a-a443-4653-8d27-0849b8c35fa6")) (pin "3" (uuid "36d0487d-373c-43e3-895e-09f87312d304")) (pin "4" (uuid "e86eb531-2982-4767-9498-cbc5c9819109")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED46") (unit 1))))) 
@@ -2723,6 +2907,10 @@
 (property "Value" "SK6812MINI-E" (at 151.765 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 142.875 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 142.875 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 142.875 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 142.875 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2778,6 +2966,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 167.005 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 167.005 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 167.005 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 167.005 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 167.005 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d4e1a580-6020-4ec9-b49d-4f0b1063743c")) (pin "2" (uuid "2128d04e-6d23-4959-919a-0a4c0fadca10")) (pin "3" (uuid "e96fec31-5c95-4c78-8deb-22bf028ba819")) (pin "4" (uuid "77a68977-448d-4112-baec-d5aba436ce46")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED48") (unit 1))))) 
@@ -2831,6 +3023,10 @@
 (property "Value" "SK6812MINI-E" (at 200.025 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 191.135 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 191.135 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 191.135 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 191.135 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2886,6 +3082,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 215.265 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 215.265 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 215.265 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 215.265 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 215.265 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "bc244b2c-4e6d-48d5-aa85-656f24382954")) (pin "2" (uuid "236afc5d-a9a4-48c5-836f-cf68ae38ed2f")) (pin "3" (uuid "f4ac6ac7-d652-49d2-9105-53d8d1018434")) (pin "4" (uuid "00e926bb-f390-4ad1-b4c0-f1106ad529f3")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED50") (unit 1))))) 
@@ -2939,6 +3139,10 @@
 (property "Value" "SK6812MINI-E" (at 248.285 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 239.395 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 239.395 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 239.395 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 239.395 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -2994,6 +3198,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 263.525 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 263.525 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 263.525 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 263.525 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 263.525 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "bbdc2f1b-1f9f-44bb-bd61-cace6bbb87af")) (pin "2" (uuid "2259d18d-c52d-430a-879c-3638af373300")) (pin "3" (uuid "6f96477a-49fd-47c9-a02f-18ee5e560ec5")) (pin "4" (uuid "37215b52-b653-46c7-b8d3-05a400207a5a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED52") (unit 1))))) 
@@ -3047,6 +3255,10 @@
 (property "Value" "SK6812MINI-E" (at 296.545 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 287.655 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 287.655 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 287.655 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 287.655 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3102,6 +3314,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 311.785 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 311.785 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 311.785 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 311.785 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 311.785 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "e0014bfa-c597-45a7-8638-f512f9baa6db")) (pin "2" (uuid "dde7b6ad-d079-40fd-8a41-44cd10898447")) (pin "3" (uuid "7d1329fc-1ae1-4a5d-9ac9-49b0501fc0f3")) (pin "4" (uuid "dd25c261-35a6-402d-b9d6-28889c04adf9")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED54") (unit 1))))) 
@@ -3155,6 +3371,10 @@
 (property "Value" "SK6812MINI-E" (at 344.805 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 335.915 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 335.915 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 335.915 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 335.915 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3210,6 +3430,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 360.045 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 360.045 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 360.045 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 360.045 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 360.045 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c8d3a9c1-921b-454e-b981-3d25e2684705")) (pin "2" (uuid "7ce8fa97-1109-491b-8fc6-4a58194a38c0")) (pin "3" (uuid "3cf2e62c-cb77-4ba8-84a6-35cfab32081a")) (pin "4" (uuid "3c592a8c-c4f1-4da7-a465-d009f4faf6ef")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED56") (unit 1))))) 
@@ -3263,6 +3487,10 @@
 (property "Value" "SK6812MINI-E" (at 393.065 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 384.175 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 384.175 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 384.175 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 384.175 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3318,6 +3546,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 408.305 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 408.305 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 408.305 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 408.305 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 408.305 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "3e341c03-5ad9-4b37-ad8d-31c6d193b84d")) (pin "2" (uuid "592f5d9d-d83e-4f74-90ee-20ab0a8f5555")) (pin "3" (uuid "46688aee-c106-41e5-b336-665026f40e06")) (pin "4" (uuid "3d58c94a-ef4c-4e6f-9388-72e537e7bf31")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED58") (unit 1))))) 
@@ -3371,6 +3603,10 @@
 (property "Value" "SK6812MINI-E" (at 441.325 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 432.435 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 432.435 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 432.435 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 432.435 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3426,6 +3662,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 456.565 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 456.565 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 456.565 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 456.565 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 456.565 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "83876fdf-5f6d-41cb-b0cb-8eaf39354e8e")) (pin "2" (uuid "949e89d1-b909-4dfd-86da-16138489c95a")) (pin "3" (uuid "e0717c02-9b21-46b8-a401-f777ff16471f")) (pin "4" (uuid "0a3d6d62-bd13-459a-9ca1-e3110d977e18")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED60") (unit 1))))) 
@@ -3479,6 +3719,10 @@
 (property "Value" "SK6812MINI-E" (at 489.585 123.19 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 480.695 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 480.695 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 480.695 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 480.695 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3534,6 +3778,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 504.825 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 504.825 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 504.825 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 504.825 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 504.825 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "baab438b-18a8-42d8-ba40-7ed145a55063")) (pin "2" (uuid "3524c8ad-b629-466d-aa1f-62a29fee24dc")) (pin "3" (uuid "4ea606a5-b716-488b-a14e-255b283446d9")) (pin "4" (uuid "b134ea06-684c-4235-a363-04a5d386ed2c")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED62") (unit 1))))) 
@@ -3588,6 +3836,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 528.955 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 528.955 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 528.955 120.015 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 528.955 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 528.955 120.015 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "6056bdf5-cffc-43b0-a4d5-e27fe1e0feb5")) (pin "2" (uuid "599cf22d-abb2-4c9a-9853-ec0303ad04af")) (pin "3" (uuid "238c2b37-dc06-4c58-9407-458a6554ad47")) (pin "4" (uuid "3ef9918f-ebed-465d-9658-123a861ec383")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED63") (unit 1))))) 
@@ -3641,6 +3893,10 @@
 (property "Value" "SK6812MINI-E" (at 55.245 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 46.355 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 46.355 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 46.355 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 46.355 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3720,6 +3976,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 70.485 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 70.485 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 70.485 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 70.485 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 70.485 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d5bc73d4-f4fd-444d-bb24-cb014de3f2c4")) (pin "2" (uuid "acc64f71-3464-4502-ba2c-b62d0a9f8f30")) (pin "3" (uuid "3a48566d-481e-4160-bce3-bc368689fb76")) (pin "4" (uuid "3c0523ed-4600-4b7a-b26f-a6fcf29d8a18")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED65") (unit 1))))) 
@@ -3773,6 +4033,10 @@
 (property "Value" "SK6812MINI-E" (at 103.505 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 94.615 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 94.615 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 94.615 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 94.615 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3828,6 +4092,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 118.745 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 118.745 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 118.745 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 118.745 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 118.745 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "04ff8596-b8a1-4163-be2a-cc6531dc42ed")) (pin "2" (uuid "79f9dd21-36bf-48b1-95ac-04ade5165251")) (pin "3" (uuid "f957f313-af02-44e3-9531-e3c158d68f17")) (pin "4" (uuid "4f715c26-1940-4bb8-8c93-5e698caaa014")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED67") (unit 1))))) 
@@ -3881,6 +4149,10 @@
 (property "Value" "SK6812MINI-E" (at 151.765 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 142.875 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 142.875 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 142.875 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 142.875 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -3936,6 +4208,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 167.005 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 167.005 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 167.005 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 167.005 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 167.005 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "0d5d6dc6-7374-4da8-a5b3-6942dab05980")) (pin "2" (uuid "3ec7cbd8-5c4f-41fa-8c0b-1a829bba241a")) (pin "3" (uuid "1016a123-09f2-4668-aeab-a638491bdc15")) (pin "4" (uuid "cedd8067-e7d1-46f3-b137-a0764742fdaa")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED69") (unit 1))))) 
@@ -3989,6 +4265,10 @@
 (property "Value" "SK6812MINI-E" (at 200.025 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 191.135 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 191.135 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 191.135 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 191.135 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4044,6 +4324,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 215.265 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 215.265 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 215.265 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 215.265 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 215.265 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "69fe2433-0a8b-44d3-bcf1-f241c9eec6fe")) (pin "2" (uuid "6357bd71-d624-4893-8a7f-8e0381a28b21")) (pin "3" (uuid "c6ed2f12-c0e9-4dc7-b1d0-5d01e77790b7")) (pin "4" (uuid "13729baa-c3b6-4c4a-aa16-94f7dfbe5f5c")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED71") (unit 1))))) 
@@ -4097,6 +4381,10 @@
 (property "Value" "SK6812MINI-E" (at 248.285 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 239.395 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 239.395 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 239.395 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 239.395 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4152,6 +4440,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 263.525 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 263.525 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 263.525 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 263.525 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 263.525 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c7590e69-989e-42fb-9695-d3fcf3ef1075")) (pin "2" (uuid "ba0f4edb-394d-4b13-93c8-2dd44038f48d")) (pin "3" (uuid "2dfe254c-6834-4532-a08d-1309952a5d9d")) (pin "4" (uuid "198abd89-9d19-40dc-8124-75415d951638")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED73") (unit 1))))) 
@@ -4205,6 +4497,10 @@
 (property "Value" "SK6812MINI-E" (at 296.545 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 287.655 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 287.655 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 287.655 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 287.655 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4260,6 +4556,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 311.785 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 311.785 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 311.785 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 311.785 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 311.785 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8504ecf0-86b2-4986-b9c9-c66fc6935e7d")) (pin "2" (uuid "446ec3e5-5427-4309-9c2f-65badd777033")) (pin "3" (uuid "32545b34-259b-459c-ba85-483e6eabd43c")) (pin "4" (uuid "167cd26b-e3bb-4dbf-a717-a04023ead2c4")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED75") (unit 1))))) 
@@ -4313,6 +4613,10 @@
 (property "Value" "SK6812MINI-E" (at 344.805 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 335.915 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 335.915 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 335.915 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 335.915 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4368,6 +4672,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 360.045 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 360.045 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 360.045 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 360.045 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 360.045 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "663f1392-3052-4335-ba15-7397e1b796b1")) (pin "2" (uuid "ff8d52d0-b3cd-43f8-a723-9387144fd919")) (pin "3" (uuid "454ed3c3-6876-4660-ad30-1f61ef20a104")) (pin "4" (uuid "330e4bf6-1b83-4270-911f-ea5697d7d85e")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED77") (unit 1))))) 
@@ -4421,6 +4729,10 @@
 (property "Value" "SK6812MINI-E" (at 393.065 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 384.175 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 384.175 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 384.175 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 384.175 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4476,6 +4788,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 408.305 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 408.305 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 408.305 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 408.305 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 408.305 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "28c0281a-2b20-4171-a541-79e9815598be")) (pin "2" (uuid "8c350e96-84f9-41f2-a6f5-2ad9a7e70df8")) (pin "3" (uuid "af4c0d61-a752-4eea-803d-489dfb8c9dcb")) (pin "4" (uuid "cf5b2d45-4acd-446a-88f5-3384d8e488ca")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED79") (unit 1))))) 
@@ -4529,6 +4845,10 @@
 (property "Value" "SK6812MINI-E" (at 441.325 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 432.435 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 432.435 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 432.435 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 432.435 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4584,6 +4904,10 @@
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 456.565 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "SK6812MINI-E" (at 456.565 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 456.565 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 456.565 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "RGB LED with integrated controller" (at 456.565 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "0be3de25-dd59-41c4-a312-0cf3c4a5367d")) (pin "2" (uuid "b9eea012-4e24-4734-89b8-1187deee2dde")) (pin "3" (uuid "cfdcfde6-ff1b-4967-b782-d3745405c2ea")) (pin "4" (uuid "8b1e30bd-9a46-4ad7-aa5d-18649f6bc33a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "LED81") (unit 1))))) 
@@ -4637,6 +4961,10 @@
 (property "Value" "SK6812MINI-E" (at 489.585 153.035 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:LED_MX_6028R" (at 480.695 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "SK6812MINI-E" (at 480.695 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C5149201" (at 480.695 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "https://www.lcsc.com/datasheet/C5149201.pdf" (at 480.695 149.86 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4702,6 +5030,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 46.355 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 46.355 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 46.355 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 46.355 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 46.355 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "3d47ed93-c626-4361-a0eb-cc9dbff4029e")) (pin "2" (uuid "2f78f1d4-18ba-417a-87cb-a211cbe211be")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C1") (unit 1))))) 
@@ -4729,6 +5061,10 @@
 (property "Value" "C" (at 59.055 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 55.88 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 55.88 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 55.88 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 55.88 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4758,6 +5094,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 65.405 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 65.405 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 65.405 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 65.405 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 65.405 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "4f18531b-5b2b-4134-86bf-ea4b94b1a733")) (pin "2" (uuid "b18b9429-20ba-4821-8be3-5bb9ec75bbd3")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C3") (unit 1))))) 
@@ -4785,6 +5125,10 @@
 (property "Value" "C" (at 78.105 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 74.93 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 74.93 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 74.93 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 74.93 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4814,6 +5158,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 84.455 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 84.455 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 84.455 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 84.455 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 84.455 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "70a1427e-3b23-4d37-a212-bd03ddded8ed")) (pin "2" (uuid "5d621b04-513f-4818-82ee-96908b4d39ce")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C5") (unit 1))))) 
@@ -4841,6 +5189,10 @@
 (property "Value" "C" (at 97.155 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 93.98 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 93.98 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 93.98 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 93.98 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4870,6 +5222,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 103.505 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 103.505 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 103.505 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 103.505 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 103.505 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d6acc8b8-32d3-4763-80f5-2c8cbbae5fff")) (pin "2" (uuid "17211a6b-527e-450d-a384-2c0bbf000618")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C7") (unit 1))))) 
@@ -4897,6 +5253,10 @@
 (property "Value" "C" (at 116.205 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 113.03 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 113.03 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 113.03 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 113.03 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4926,6 +5286,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 122.555 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 122.555 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 122.555 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 122.555 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 122.555 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "f0a46eba-5834-4fb5-b195-0451020f7d50")) (pin "2" (uuid "846d5ac0-a88c-41db-9a11-9d17b02a40ad")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C9") (unit 1))))) 
@@ -4953,6 +5317,10 @@
 (property "Value" "C" (at 135.255 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 132.08 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 132.08 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 132.08 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 132.08 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -4982,6 +5350,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 141.605 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 141.605 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 141.605 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 141.605 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 141.605 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "92f6b513-38b0-4c76-b808-113aee2d2769")) (pin "2" (uuid "c197df47-07cb-4142-b7ec-4c70f85b2a9f")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C11") (unit 1))))) 
@@ -5009,6 +5381,10 @@
 (property "Value" "C" (at 154.305 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 151.13 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 151.13 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 151.13 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 151.13 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5038,6 +5414,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 160.655 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 160.655 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 160.655 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 160.655 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 160.655 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "302266ad-d0ef-47d0-9694-f80268348c7f")) (pin "2" (uuid "e97455a1-2935-4909-a99c-1696b7cc34a4")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C13") (unit 1))))) 
@@ -5065,6 +5445,10 @@
 (property "Value" "C" (at 173.355 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 170.18 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 170.18 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 170.18 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 170.18 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5094,6 +5478,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 179.705 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 179.705 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 179.705 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 179.705 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 179.705 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "dbb546af-2663-4e80-9a0c-cef92c2ee4ae")) (pin "2" (uuid "637a0b2d-76be-4e0e-9475-ad0210ad2022")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C15") (unit 1))))) 
@@ -5121,6 +5509,10 @@
 (property "Value" "C" (at 192.405 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 189.23 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 189.23 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 189.23 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 189.23 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5150,6 +5542,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 198.755 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 198.755 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 198.755 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 198.755 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 198.755 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "491f544d-2815-4811-a063-4aa0fb74c39d")) (pin "2" (uuid "ebfd4632-0136-437a-acca-4c4201c75e4e")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C17") (unit 1))))) 
@@ -5177,6 +5573,10 @@
 (property "Value" "C" (at 211.455 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 208.28 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 208.28 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 208.28 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 208.28 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5206,6 +5606,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 217.805 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 217.805 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 217.805 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 217.805 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 217.805 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "2331cce1-1727-42d9-9f19-31fc879cddd4")) (pin "2" (uuid "5265b200-17ff-4323-9d01-a594a21f497e")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C19") (unit 1))))) 
@@ -5233,6 +5637,10 @@
 (property "Value" "C" (at 230.505 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 227.33 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 227.33 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 227.33 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 227.33 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5262,6 +5670,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 236.855 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 236.855 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 236.855 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 236.855 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 236.855 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "97d03814-b7ac-4250-a0d2-20f819296323")) (pin "2" (uuid "ba23187e-a44a-472b-ba05-c60dc47574a5")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C21") (unit 1))))) 
@@ -5289,6 +5701,10 @@
 (property "Value" "C" (at 249.555 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 246.38 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 246.38 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 246.38 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 246.38 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5318,6 +5734,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 255.905 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 255.905 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 255.905 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 255.905 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 255.905 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "83bc1c17-0e2c-4abd-bc43-065f5e83eda4")) (pin "2" (uuid "5fc80585-a300-4204-8979-0417c9fc4c4a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C23") (unit 1))))) 
@@ -5345,6 +5765,10 @@
 (property "Value" "C" (at 268.605 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 265.43 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 265.43 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 265.43 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 265.43 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5374,6 +5798,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 274.955 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 274.955 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 274.955 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 274.955 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 274.955 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "13b116a6-8979-4740-a36f-ad82ef420921")) (pin "2" (uuid "c1b6997f-b3bf-4f01-9d7e-3880a2464a8b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C25") (unit 1))))) 
@@ -5401,6 +5829,10 @@
 (property "Value" "C" (at 287.655 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 284.48 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 284.48 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 284.48 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 284.48 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5430,6 +5862,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 294.005 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 294.005 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 294.005 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 294.005 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 294.005 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "10200bd9-eeb0-491b-87d8-e3f139897870")) (pin "2" (uuid "6868adef-3d4f-4867-ab47-5dc645c652f4")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C27") (unit 1))))) 
@@ -5457,6 +5893,10 @@
 (property "Value" "C" (at 306.705 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 303.53 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 303.53 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 303.53 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 303.53 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5486,6 +5926,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 313.055 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 313.055 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 313.055 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 313.055 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 313.055 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a076d00e-31df-47c6-9113-7ce85fe3e476")) (pin "2" (uuid "8974d4e1-0766-4bd0-92b1-4cdbd94e9340")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C29") (unit 1))))) 
@@ -5513,6 +5957,10 @@
 (property "Value" "C" (at 325.755 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 322.58 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 322.58 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 322.58 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 322.58 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5542,6 +5990,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 332.105 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 332.105 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 332.105 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 332.105 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 332.105 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "46dc3152-da2c-42ce-a87d-4e2899eaded8")) (pin "2" (uuid "68fd81de-8875-4298-bf36-8b91452af955")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C31") (unit 1))))) 
@@ -5569,6 +6021,10 @@
 (property "Value" "C" (at 344.805 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 341.63 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 341.63 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 341.63 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 341.63 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5598,6 +6054,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 351.155 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 351.155 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 351.155 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 351.155 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 351.155 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d41fb167-ae64-4db9-ab6d-960965a43326")) (pin "2" (uuid "82fb07a8-228d-4f41-ba54-5390550ff3cd")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C33") (unit 1))))) 
@@ -5625,6 +6085,10 @@
 (property "Value" "C" (at 363.855 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 360.68 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 360.68 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 360.68 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 360.68 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5654,6 +6118,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 370.205 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 370.205 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 370.205 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 370.205 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 370.205 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "68aff86f-1e44-42a7-9582-d2ed3cd01a36")) (pin "2" (uuid "dff52085-e5bf-4bac-b238-ef1849c5b4df")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C35") (unit 1))))) 
@@ -5681,6 +6149,10 @@
 (property "Value" "C" (at 382.905 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 379.73 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 379.73 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 379.73 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 379.73 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5710,6 +6182,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 389.255 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 389.255 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 389.255 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 389.255 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 389.255 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "b13ff23d-b50a-45ad-b4f0-c4869715ba47")) (pin "2" (uuid "3280816f-55bb-452b-9fd5-8a80ddee1560")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C37") (unit 1))))) 
@@ -5737,6 +6213,10 @@
 (property "Value" "C" (at 401.955 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 398.78 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 398.78 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 398.78 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 398.78 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5766,6 +6246,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 408.305 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 408.305 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 408.305 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 408.305 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 408.305 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "76b960ed-19d3-4f64-8bac-dddd2dfc7d3d")) (pin "2" (uuid "2445f9cf-944f-47a6-8110-96fa242353dc")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C39") (unit 1))))) 
@@ -5793,6 +6277,10 @@
 (property "Value" "C" (at 421.005 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 417.83 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 417.83 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 417.83 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 417.83 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5822,6 +6310,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 427.355 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 427.355 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 427.355 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 427.355 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 427.355 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "6ec8c2d1-fcb6-45c0-9c10-cf0227362087")) (pin "2" (uuid "2dd96df8-f27c-4d0a-b250-61d0b0784c9b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C41") (unit 1))))) 
@@ -5849,6 +6341,10 @@
 (property "Value" "C" (at 440.055 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 436.88 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 436.88 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 436.88 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 436.88 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5878,6 +6374,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 446.405 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 446.405 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 446.405 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 446.405 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 446.405 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "6454eec7-eb86-4b46-8b45-7a4e6430267d")) (pin "2" (uuid "06aca0ca-d6f6-4690-89e5-a07ddbd701f5")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C43") (unit 1))))) 
@@ -5905,6 +6405,10 @@
 (property "Value" "C" (at 459.105 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 455.93 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 455.93 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 455.93 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 455.93 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5934,6 +6438,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 465.455 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 465.455 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 465.455 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 465.455 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 465.455 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "46e6ada8-f09a-4e01-8519-e0a0f9dd2819")) (pin "2" (uuid "c7fda7d5-17de-40e8-9b8c-feff1220f483")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C45") (unit 1))))) 
@@ -5961,6 +6469,10 @@
 (property "Value" "C" (at 478.155 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 474.98 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 474.98 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 474.98 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 474.98 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -5990,6 +6502,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 484.505 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 484.505 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 484.505 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 484.505 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 484.505 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "2bbcc1a3-4bcf-44e2-9a3c-6d9a3dfe095a")) (pin "2" (uuid "051757a9-f07f-42e2-9af0-eec838b5e53a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C47") (unit 1))))) 
@@ -6017,6 +6533,10 @@
 (property "Value" "C" (at 497.205 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 494.03 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 494.03 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 494.03 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 494.03 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -6046,6 +6566,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 503.555 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 503.555 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 503.555 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 503.555 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 503.555 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "b7a9d732-f291-44b0-a67d-8acb8a23046b")) (pin "2" (uuid "10f6700b-f61d-4f3a-a780-6c56e26d371d")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C49") (unit 1))))) 
@@ -6073,6 +6597,10 @@
 (property "Value" "C" (at 516.255 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 513.08 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 513.08 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 513.08 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 513.08 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -6102,6 +6630,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 522.605 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 522.605 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 522.605 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 522.605 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 522.605 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "24365429-ade9-4554-9196-0bd51be3dbcb")) (pin "2" (uuid "46b7e52d-18da-4fe7-8291-b35b4fa9e507")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C51") (unit 1))))) 
@@ -6130,6 +6662,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 532.13 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 532.13 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 532.13 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 532.13 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 532.13 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8d9c0af4-41e8-43da-b69d-a02dd6be18b5")) (pin "2" (uuid "9137c6cd-eeea-429b-b9da-1d8d655397ff")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C52") (unit 1))))) 
@@ -6157,6 +6693,10 @@
 (property "Value" "C" (at 544.83 184.22 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 541.655 187.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 541.655 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 541.655 187.88 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 541.655 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -6818,6 +7358,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 46.355 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 46.355 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 46.355 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 46.355 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 46.355 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8a72f6c7-009c-4363-99b9-945cff326f93")) (pin "2" (uuid "13cb2dc8-f549-430d-8f1f-60b013306b0f")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C54") (unit 1))))) 
@@ -6845,6 +7389,10 @@
 (property "Value" "C" (at 59.055 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 55.88 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 55.88 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 55.88 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 55.88 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -6874,6 +7422,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 65.405 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 65.405 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 65.405 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 65.405 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 65.405 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "bd154196-e72d-413a-99b8-bbc41b5cf012")) (pin "2" (uuid "79df5131-2fe1-4c9f-bb4c-1023d7b63243")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C56") (unit 1))))) 
@@ -6901,6 +7453,10 @@
 (property "Value" "C" (at 78.105 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 74.93 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 74.93 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 74.93 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 74.93 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -6930,6 +7486,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 84.455 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 84.455 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 84.455 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 84.455 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 84.455 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "12a4147a-9ee5-4348-822a-8509ce9959ab")) (pin "2" (uuid "a8227900-98a0-418c-9b8c-38fe9d9d23f4")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C58") (unit 1))))) 
@@ -6957,6 +7517,10 @@
 (property "Value" "C" (at 97.155 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 93.98 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 93.98 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 93.98 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 93.98 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -6986,6 +7550,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 103.505 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 103.505 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 103.505 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 103.505 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 103.505 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8d8f45a9-f13c-4abd-9ee2-8bf06813960d")) (pin "2" (uuid "75c19c45-9a5f-401a-abcc-badfabf0d972")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C60") (unit 1))))) 
@@ -7013,6 +7581,10 @@
 (property "Value" "C" (at 116.205 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 113.03 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 113.03 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 113.03 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 113.03 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7042,6 +7614,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 122.555 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 122.555 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 122.555 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 122.555 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 122.555 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "342c8d5c-8a91-48a8-afe5-ce26373395c0")) (pin "2" (uuid "bbffbf20-cb8f-41f8-9e03-449c68fce585")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C62") (unit 1))))) 
@@ -7069,6 +7645,10 @@
 (property "Value" "C" (at 135.255 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 132.08 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 132.08 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 132.08 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 132.08 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7098,6 +7678,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 141.605 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 141.605 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 141.605 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 141.605 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 141.605 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a60d202a-f6a7-4e63-9229-947670f72e69")) (pin "2" (uuid "37bcf561-f805-4209-a558-4bf9b4c97ee3")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C64") (unit 1))))) 
@@ -7125,6 +7709,10 @@
 (property "Value" "C" (at 154.305 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 151.13 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 151.13 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 151.13 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 151.13 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7154,6 +7742,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 160.655 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 160.655 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 160.655 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 160.655 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 160.655 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "fdc945a2-978c-430e-bcec-edabf7e0acc1")) (pin "2" (uuid "30ae8ec1-701b-477e-a95b-68870e0b6fbf")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C66") (unit 1))))) 
@@ -7181,6 +7773,10 @@
 (property "Value" "C" (at 173.355 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 170.18 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 170.18 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 170.18 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 170.18 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7210,6 +7806,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 179.705 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 179.705 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 179.705 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 179.705 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 179.705 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "e728ba54-aa37-4f83-b6a7-6dfd86b16879")) (pin "2" (uuid "8a989283-1613-45eb-9097-ca903aff7f3b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C68") (unit 1))))) 
@@ -7237,6 +7837,10 @@
 (property "Value" "C" (at 192.405 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 189.23 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 189.23 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 189.23 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 189.23 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7266,6 +7870,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 198.755 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 198.755 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 198.755 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 198.755 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 198.755 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "3d46e48f-f85e-4c7f-a8fe-eb0481cf9940")) (pin "2" (uuid "bee22d17-c3fb-4cd0-9b00-a98dd52bc4f9")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C70") (unit 1))))) 
@@ -7293,6 +7901,10 @@
 (property "Value" "C" (at 211.455 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 208.28 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 208.28 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 208.28 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 208.28 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7322,6 +7934,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 217.805 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 217.805 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 217.805 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 217.805 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 217.805 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "aa28a17d-03a8-43bd-aa66-a771262c6867")) (pin "2" (uuid "57dc3d5f-4198-4300-9961-0916cb34a184")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C72") (unit 1))))) 
@@ -7349,6 +7965,10 @@
 (property "Value" "C" (at 230.505 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 227.33 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 227.33 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 227.33 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 227.33 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7378,6 +7998,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 236.855 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 236.855 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 236.855 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 236.855 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 236.855 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "941ae7f8-a1db-41c9-8571-c0d85e60fe4e")) (pin "2" (uuid "b4e7961d-6fe1-4a47-a365-11c396940f1c")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C74") (unit 1))))) 
@@ -7405,6 +8029,10 @@
 (property "Value" "C" (at 249.555 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 246.38 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 246.38 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 246.38 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 246.38 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7434,6 +8062,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 255.905 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 255.905 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 255.905 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 255.905 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 255.905 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "4ea6f01a-df88-4b58-8ad7-44a6c801ebaa")) (pin "2" (uuid "ed97ab97-9804-4f54-a415-e84b243da238")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C76") (unit 1))))) 
@@ -7461,6 +8093,10 @@
 (property "Value" "C" (at 268.605 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 265.43 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 265.43 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 265.43 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 265.43 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7490,6 +8126,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 274.955 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 274.955 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 274.955 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 274.955 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 274.955 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "89751ea9-8f49-49f4-917e-52f033bf6aa4")) (pin "2" (uuid "170a6baf-1379-406e-8ffa-b472c4f2bcaa")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C78") (unit 1))))) 
@@ -7517,6 +8157,10 @@
 (property "Value" "C" (at 287.655 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 284.48 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 284.48 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 284.48 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 284.48 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
@@ -7546,6 +8190,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 294.005 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 294.005 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 294.005 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 294.005 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 294.005 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "fa93d93b-71d1-4458-aaf8-a3e632c39326")) (pin "2" (uuid "91d86c69-2d87-4ace-8c1f-6e234832ae95")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C80") (unit 1))))) 
@@ -7574,6 +8222,10 @@
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 303.53 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
+(property "MPN" "CL05B104KO5NNNC" (at 303.53 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 303.53 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "" (at 303.53 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 
 (property "Description" "Unpolarized capacitor" (at 303.53 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a313577a-eab0-4cb1-a0ac-07d2640e197f")) (pin "2" (uuid "7aed2067-3b35-45ac-899e-affb681954cd")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/f0fcacae-6115-45cd-8e09-fc7fa3f1849e" (reference "C81") (unit 1))))) 
@@ -7601,6 +8253,10 @@
 (property "Value" "C" (at 316.23 199.46 0) (effects (font (size 1.27 1.27)) (justify left))) 
 
 (property "Footprint" "proto75:C_0402_1005Metric" (at 313.055 203.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
+
+(property "MPN" "CL05B104KO5NNNC" (at 313.055 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C1525" (at 313.055 203.12 0) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "" (at 313.055 198.12 0) (hide yes) (effects (font (size 1.27 1.27)))) 
 

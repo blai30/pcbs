@@ -1,0 +1,166 @@
+"""Writes the Proto75 JLCPCB order files to build/fab/: the zipped Gerbers and drill files, the BOM,
+and the placement (CPL) file. plate.py writes the plate Gerbers.
+
+Run from the repo root with KiCad's bundled Python:
+
+    "C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/fab.py
+"""
+
+import csv
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pcbnew
+
+KICAD_CLI = "C:/Program Files/KiCad/10.0/bin/kicad-cli.exe"
+BOARD_DIR = Path(__file__).resolve().parent.parent
+PCB = BOARD_DIR / "pcb" / "proto75.kicad_pcb"
+SCHEMATIC = BOARD_DIR / "pcb" / "proto75.kicad_sch"
+OUT = BOARD_DIR / "build" / "fab"
+LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
+
+# Degrees added to KiCad's rotation for JLCPCB, by LCSC part number. Their part library holds
+# these parts turned from KiCad's convention (checked against pin 1 in their placement preview).
+JLCPCB_ROTATION = {
+    # RP2040
+    "C2040": 180,
+    # AP2112K-3.3
+    "C51118": 90,
+    # W25Q16JV
+    "C2843335": 90,
+    # USBLC6-2SC6
+    "C7519": 90,
+    # SK6812MINI-E
+    "C5149201": 180,
+}
+
+
+def cli(*args):
+    subprocess.run([KICAD_CLI, *args], check=True, capture_output=True)
+
+
+def gerbers():
+    folder = OUT / "proto75-gerbers"
+    folder.mkdir(parents=True)
+    cli("pcb", "export", "gerbers", "--layers", LAYERS, "--subtract-soldermask", "-o", f"{folder}/", str(PCB))
+    cli("pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th", "--generate-map",
+        "--map-format", "gerberx2", "-o", f"{folder}/", str(PCB))
+    with zipfile.ZipFile(OUT / "proto75-gerbers.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(folder.iterdir()):
+            archive.write(path, path.name)
+
+
+def excluded_references():
+    """Footprints marked excluded from the BOM (the stabilizers). The schematic doesn't carry the flag."""
+    board = pcbnew.LoadBoard(str(PCB))
+    return {footprint.GetReference() for footprint in board.GetFootprints() if footprint.IsExcludedFromBOM()}
+
+
+def bom():
+    """JLCPCB's BOM columns, one line per part number."""
+    raw = OUT / "bom-raw.csv"
+    cli("sch", "export", "bom", "--fields", "Reference,${QUANTITY},MPN,LCSC,Value,Footprint",
+        "--labels", "Designator,Qty,MPN,LCSC,Value,Footprint", "--group-by", "Value,MPN",
+        "--exclude-dnp", "-o", str(raw), str(SCHEMATIC))
+    excluded = excluded_references()
+    # LCSC part number to its comment, footprint, and designators.
+    parts = {}
+    with raw.open(encoding="utf-8") as source:
+        for row in csv.DictReader(source):
+            footprint = row["Footprint"].split(":")[-1]
+            references = expand(row["Designator"]) - excluded
+            if not references:
+                continue
+            if not row["LCSC"]:
+                sys.exit(f"No LCSC part number in the schematic for {', '.join(sorted(references, key=natural))}")
+            part = parts.setdefault(row["LCSC"], [row["MPN"] or row["Value"], footprint, set()])
+            part[2] |= references
+    raw.unlink()
+    designators = {}
+    with (OUT / "proto75-bom-jlcpcb.csv").open("w", newline="", encoding="utf-8") as jlcpcb_file:
+        # JLCPCB wants every designator listed, not ranges.
+        jlcpcb = csv.writer(jlcpcb_file)
+        jlcpcb.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+        for lcsc, (comment, footprint, references) in parts.items():
+            jlcpcb.writerow([comment, ",".join(sorted(references, key=natural)), footprint, lcsc])
+            designators.update(dict.fromkeys(references, lcsc))
+    # Designator to LCSC part number.
+    return designators
+
+
+def natural(reference):
+    """'C10' sorts after 'C9'."""
+    prefix = reference.rstrip("0123456789")
+    return prefix, int(reference[len(prefix):])
+
+
+def expand(field):
+    """'C1-C3,C9' to {'C1', 'C2', 'C3', 'C9'}."""
+    result = set()
+    for part in field.split(","):
+        if "-" in part:
+            start, end = part.split("-")
+            prefix = start.rstrip("0123456789")
+            result.update(f"{prefix}{number}" for number in range(int(start[len(prefix):]), int(end[len(prefix):]) + 1))
+        else:
+            result.add(part)
+    return result
+
+
+def socket_centers():
+    """Hotswap socket body centers (midpoint of the two plated pin holes), in the position file's
+    frame. The socket footprints have their origin at the switch center, about 3.8 mm away."""
+    board = pcbnew.LoadBoard(str(PCB))
+    centers = {}
+    for footprint in board.GetFootprints():
+        if not footprint.GetFPIDAsString().split(":")[-1].startswith("SW_MX_HS"):
+            continue
+        holes = [pad.GetPosition() for pad in footprint.Pads() if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+        x = pcbnew.ToMM(sum(hole.x for hole in holes)) / len(holes)
+        y = pcbnew.ToMM(sum(hole.y for hole in holes)) / len(holes)
+        # The position file has Y pointing up.
+        centers[footprint.GetReference()] = (x, -y)
+    return centers
+
+
+def placement(designators):
+    """JLCPCB's CPL columns for every part in the BOM. Every part is on the bottom."""
+    raw = OUT / "pos-raw.csv"
+    cli("pcb", "export", "pos", "--side", "back", "--format", "csv", "--units", "mm", "--exclude-dnp", "-o", str(raw), str(PCB))
+    sockets = socket_centers()
+    placed = set()
+    with (raw.open(encoding="utf-8") as source,
+          (OUT / "proto75-cpl-jlcpcb.csv").open("w", newline="", encoding="utf-8") as jlcpcb_file):
+        jlcpcb = csv.writer(jlcpcb_file)
+        jlcpcb.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for row in csv.DictReader(source):
+            reference = row["Ref"]
+            if reference not in designators:
+                continue
+            x, y = sockets.get(reference, (float(row["PosX"]), float(row["PosY"])))
+            position = [reference, f"{x:.3f}mm", f"{y:.3f}mm", "Top" if row["Side"] == "top" else "Bottom"]
+            rotation = float(row["Rot"]) + JLCPCB_ROTATION.get(designators[reference], 0)
+            jlcpcb.writerow([*position, f"{rotation % 360:g}"])
+            placed.add(reference)
+    raw.unlink()
+    return placed
+
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True)
+    gerbers()
+    designators = bom()
+    placed = placement(designators)
+    missing = set(designators) - placed
+    if missing:
+        sys.exit(f"In the BOM but not in the placement file: {', '.join(sorted(missing))}")
+    print(f"Wrote {OUT}: {len(designators)} parts placed")
+
+
+if __name__ == "__main__":
+    main()

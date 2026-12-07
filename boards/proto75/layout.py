@@ -522,7 +522,7 @@ def daughterboard():
 
 
 # J1, the cable header on the PCB bottom (right angle, opening toward the back), plate frame center and size.
-J1 = (146.0, 16.0)
+J1 = (146.0, 15.73)
 J1_SIZE = (6.6, 4.5, 1.4)
 # The controller's parts sit in this box under the spacebar (x0, y0, x1, y1, plate frame).
 CONTROLLER_ZONE = (96.0, 3.0, 166.0, 18.0)

@@ -23,6 +23,8 @@ MIN_MATERIAL = 1.0
 MAX_SLIVER_AREA = 0.05
 # Bottom-side SMD parts that need no Height field: the sockets set the height, the rest are flat.
 FLAT_PREFIXES = ("R", "C", "D", "LED", "FID", "SW", "TP")
+# J1 may sit this far from layout.J1, which places the case foam opening and cable slot.
+J1_TOLERANCE = 0.05
 FAILURES = []
 
 
@@ -147,6 +149,17 @@ def check_sides(board):
             fail(f"{reference} is on the top")
 
 
+def check_j1(board):
+    """J1 sits at layout.J1, where the case foam leaves its opening and cable slot."""
+    footprint = board.FindFootprintByReference("J1")
+    if footprint is None:
+        fail("J1 is missing")
+        return
+    x, y = plate_xy(footprint.GetPosition())
+    if abs(x - layout.J1[0]) > J1_TOLERANCE or abs(y - layout.J1[1]) > J1_TOLERANCE:
+        fail(f"J1 is at ({x:.2f}, {y:.2f}), layout.py wants {layout.J1}")
+
+
 def check_heights(board):
     """No part is taller than the sockets, from each footprint's 'Height' field. Parts in TALL_PARTS are
     allowed. A bottom-side SMD part with no Height field fails, except the flat ones in FLAT_PREFIXES."""
@@ -176,6 +189,7 @@ def main():
     check_edges(board)
     check_stabilizers(board)
     check_sides(board)
+    check_j1(board)
     check_heights(board)
     if FAILURES:
         sys.exit(f"{len(FAILURES)} failures")

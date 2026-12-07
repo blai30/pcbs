@@ -46,6 +46,14 @@ CAP = (5.4, -3.0, 0)
 # Fiducials in the plate frame, clear of the key parts.
 FIDUCIALS = ((4.0, 2.0), (230.0, 2.0), (300.0, 115.0))
 EDGE_WIDTH = 0.05
+# MPN and LCSC fields for the sheet symbols, by footprint name (sockets by prefix). The order and the
+# BOM read them from the schematic.
+SHEET_PARTS = {
+    "C_0402_1005Metric": ("CL05B104KO5NNNC", "C1525"),
+    "D_SOD-123": ("1N4148W", "C81598"),
+    "LED_MX_6028R": ("SK6812MINI-E", "C5149201"),
+    "SW_MX_HS_CPG151101S11_": ("CPG151101S11", "C2803348"),
+}
 
 
 def check_board_untouched():
@@ -106,6 +114,18 @@ def run_kbplacer(folder):
     )
 
 
+def add_part_fields(text):
+    """Adds hidden MPN and LCSC fields after the footprint field of every C, D, LED, and SW symbol."""
+    def fields(match):
+        for prefix, (mpn, lcsc) in SHEET_PARTS.items():
+            if match.group(1).startswith(prefix):
+                location, effects = match.group(2), "(effects (font (size 1.27 1.27)) (hide yes))"
+                return f'{match.group(0)}\n\n(property "MPN" "{mpn}" {location} {effects})\n\n(property "LCSC" "{lcsc}" {location} {effects})'
+        return match.group(0)
+
+    return re.sub(r'\(property "Footprint" "proto75:([^"]+)" (\(at [^)]*\))[^\n]*', fields, text)
+
+
 def install_sheets(folder):
     """Copies kbplacer's two generated sheets into pcb/ under the proto75- names, with their symbol
     instance paths pointed at our root sheet's sheet blocks."""
@@ -120,6 +140,7 @@ def install_sheets(folder):
         sheet_path = f"/{root_uuid}/{block.group(1)}"
         text = re.sub(r'\(path "/[^"]*"', f'(path "{sheet_path}"', text)
         text = re.sub(r'\(project "[^"]*"', '(project "proto75"', text)
+        text = add_part_fields(text)
         if name == "led-chain":
             # The placed power symbols (after lib_symbols) join the controller's switched LED supply.
             start = text.index("(symbol (lib_id")

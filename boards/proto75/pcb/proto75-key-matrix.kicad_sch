@@ -258,6 +258,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 29.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 29.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 29.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 29.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 29.21 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "6d05b1f3-3907-4908-9e1e-b6edc33cae93")) (pin "2" (uuid "413c6dda-46c3-4f13-9d04-a0d6abde7842")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW1") (unit 1))))) 
@@ -285,6 +289,10 @@
 (property "Value" "D" (at 33.02 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 31.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 31.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 31.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 31.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -324,6 +332,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 41.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 41.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 41.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 41.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 41.91 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "cfce6c22-ce55-496d-b29e-e37007cbad14")) (pin "2" (uuid "257f52c1-de50-43f9-b6d6-2ab0077d11ad")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW2") (unit 1))))) 
@@ -351,6 +363,10 @@
 (property "Value" "D" (at 45.72 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 44.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 44.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 44.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 44.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -388,6 +404,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 54.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 54.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 54.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 54.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 54.61 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "2614d32a-b8be-4fc2-b3fc-96c8460e413d")) (pin "2" (uuid "759604c0-fded-4b5a-8c84-366fdd007f4d")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW3") (unit 1))))) 
@@ -415,6 +435,10 @@
 (property "Value" "D" (at 58.42 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 57.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 57.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 57.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 57.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -452,6 +476,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 67.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 67.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 67.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 67.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 67.31 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "b3b417f0-8ae1-4600-870e-16609a14c6ce")) (pin "2" (uuid "8d5ce8ee-0a0c-4fed-995e-a4517ca23260")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW4") (unit 1))))) 
@@ -479,6 +507,10 @@
 (property "Value" "D" (at 71.12 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 69.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 69.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 69.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 69.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -516,6 +548,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 80.01 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 80.01 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 80.01 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 80.01 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 80.01 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "332ee54a-0d38-4985-b6ec-481d32564f9c")) (pin "2" (uuid "d046c14f-a700-4b5d-ab83-f844ad63445d")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW5") (unit 1))))) 
@@ -543,6 +579,10 @@
 (property "Value" "D" (at 83.82 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 82.55 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 82.55 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 82.55 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 82.55 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -580,6 +620,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 92.71 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 92.71 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 92.71 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 92.71 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 92.71 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d457d1c5-e325-495e-bc8b-5a37a5c8a437")) (pin "2" (uuid "d8564727-0d41-4468-9194-ac9f8a5b7950")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW6") (unit 1))))) 
@@ -607,6 +651,10 @@
 (property "Value" "D" (at 96.52 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 95.25 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 95.25 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 95.25 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 95.25 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -644,6 +692,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 105.41 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 105.41 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 105.41 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 105.41 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 105.41 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8e6b8106-1851-43c9-9cec-fd0a2508b918")) (pin "2" (uuid "a19e02f0-da5f-4697-900d-4799531889c2")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW7") (unit 1))))) 
@@ -671,6 +723,10 @@
 (property "Value" "D" (at 109.22 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 107.95 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 107.95 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 107.95 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 107.95 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -708,6 +764,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 118.11 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 118.11 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 118.11 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 118.11 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 118.11 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "f2755f53-5432-4dbb-a6dd-6947cecf4b39")) (pin "2" (uuid "d4ded72e-8205-4e3d-b0ff-9e46ae747725")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW8") (unit 1))))) 
@@ -735,6 +795,10 @@
 (property "Value" "D" (at 121.92 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 120.65 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 120.65 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 120.65 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 120.65 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -772,6 +836,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 130.81 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 130.81 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 130.81 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 130.81 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 130.81 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "77f6e53a-4fcf-4bce-a813-51b0f96d10ef")) (pin "2" (uuid "6b58f271-957c-4d26-a673-2f5e09024b66")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW9") (unit 1))))) 
@@ -799,6 +867,10 @@
 (property "Value" "D" (at 134.62 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 133.35 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 133.35 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 133.35 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 133.35 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -836,6 +908,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 143.51 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 143.51 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 143.51 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 143.51 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 143.51 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "92a1beb6-392e-4f66-937d-c71a666e5a7b")) (pin "2" (uuid "4ff8108a-1ce4-44a3-a6c1-ba466abc7f60")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW10") (unit 1))))) 
@@ -863,6 +939,10 @@
 (property "Value" "D" (at 147.32 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 146.05 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 146.05 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 146.05 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 146.05 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -900,6 +980,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 156.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 156.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 156.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 156.21 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 156.21 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d33dcb9b-7a06-4143-866a-525899e8589c")) (pin "2" (uuid "2532b7c7-f8c7-46f3-9fdc-eff1ed5fa439")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW11") (unit 1))))) 
@@ -927,6 +1011,10 @@
 (property "Value" "D" (at 160.02 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 158.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 158.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 158.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 158.75 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -964,6 +1052,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 168.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 168.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 168.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 168.91 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 168.91 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "7a93f722-c545-4836-9eb5-008ff663f2c1")) (pin "2" (uuid "1db04c0b-9533-4125-a09f-578c2afdf334")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW12") (unit 1))))) 
@@ -991,6 +1083,10 @@
 (property "Value" "D" (at 172.72 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 171.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 171.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 171.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 171.45 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1028,6 +1124,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 181.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 181.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 181.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 181.61 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 181.61 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "369913ad-33c8-42d3-920c-4b3074e86fdd")) (pin "2" (uuid "74cbcc09-ee9e-4076-ac71-a694df57287b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW13") (unit 1))))) 
@@ -1055,6 +1155,10 @@
 (property "Value" "D" (at 185.42 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 184.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 184.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 184.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 184.15 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1092,6 +1196,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 194.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 194.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 194.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 194.31 22.86 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 194.31 22.86 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "b70249bd-1658-4a04-81da-a73be3881c82")) (pin "2" (uuid "4f74a4ee-0ce4-4fcb-ac3d-4681349cdbf9")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW14") (unit 1))))) 
@@ -1119,6 +1227,10 @@
 (property "Value" "D" (at 198.12 33.02 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 196.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 196.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 196.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 196.85 31.75 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1156,6 +1268,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 29.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 29.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 29.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 29.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 29.21 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "6870e4cb-1c7a-4755-bece-cba97f62c487")) (pin "2" (uuid "e7e2e083-5889-455b-9fa9-f59ca92f0050")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW15") (unit 1))))) 
@@ -1181,6 +1297,10 @@
 (property "Value" "D" (at 33.02 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 31.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 31.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 31.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 31.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1220,6 +1340,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 41.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 41.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 41.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 41.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 41.91 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "1f1c117d-58db-42cd-8f29-98c2d97a8fc8")) (pin "2" (uuid "21767216-89c5-40bc-8d84-3fba47d8f168")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW16") (unit 1))))) 
@@ -1245,6 +1369,10 @@
 (property "Value" "D" (at 45.72 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 44.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 44.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 44.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 44.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1282,6 +1410,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 54.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 54.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 54.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 54.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 54.61 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "85fa3a82-68ad-4a10-8abf-1ff45fc81332")) (pin "2" (uuid "fc88bafc-ce32-4e65-9366-b08e2f3527a9")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW17") (unit 1))))) 
@@ -1307,6 +1439,10 @@
 (property "Value" "D" (at 58.42 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 57.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 57.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 57.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 57.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1344,6 +1480,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 67.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 67.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 67.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 67.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 67.31 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c416e845-b9c5-4849-8b32-0863b914e0f5")) (pin "2" (uuid "30cafce2-1c76-41b2-a085-acc2df3f2e6a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW18") (unit 1))))) 
@@ -1369,6 +1509,10 @@
 (property "Value" "D" (at 71.12 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 69.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 69.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 69.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 69.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1406,6 +1550,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 80.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 80.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 80.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 80.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 80.01 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "6bfef8bc-f757-47db-8502-331a67b69479")) (pin "2" (uuid "47dd5ec3-748d-487f-80c1-35fc1ee87649")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW19") (unit 1))))) 
@@ -1431,6 +1579,10 @@
 (property "Value" "D" (at 83.82 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 82.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 82.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 82.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 82.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1468,6 +1620,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 92.71 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 92.71 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 92.71 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 92.71 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 92.71 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "85278fb6-430f-4c73-82ac-4da1b5e26a1f")) (pin "2" (uuid "7f8522ed-5bcc-409b-8c42-977ff9c9dff4")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW20") (unit 1))))) 
@@ -1493,6 +1649,10 @@
 (property "Value" "D" (at 96.52 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 95.25 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 95.25 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 95.25 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 95.25 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1530,6 +1690,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 105.41 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 105.41 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 105.41 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 105.41 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 105.41 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "5aba40aa-4964-4bce-8cb2-5a880f5cc189")) (pin "2" (uuid "75d12fb0-d581-4101-a1e2-41b02202897b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW21") (unit 1))))) 
@@ -1555,6 +1719,10 @@
 (property "Value" "D" (at 109.22 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 107.95 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 107.95 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 107.95 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 107.95 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1592,6 +1760,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 118.11 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 118.11 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 118.11 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 118.11 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 118.11 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "5b93e56c-e9d9-4bf9-b6c6-9375cf7192e0")) (pin "2" (uuid "25626a7e-aec5-41ab-8875-76446a66bb6b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW22") (unit 1))))) 
@@ -1617,6 +1789,10 @@
 (property "Value" "D" (at 121.92 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 120.65 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 120.65 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 120.65 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 120.65 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1654,6 +1830,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 130.81 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 130.81 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 130.81 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 130.81 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 130.81 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "09d263bc-29c3-417b-9d30-3c4db7157a0d")) (pin "2" (uuid "b021d6da-8183-44d9-a28d-34ae4c335c97")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW23") (unit 1))))) 
@@ -1679,6 +1859,10 @@
 (property "Value" "D" (at 134.62 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 133.35 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 133.35 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 133.35 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 133.35 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1716,6 +1900,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 143.51 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 143.51 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 143.51 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 143.51 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 143.51 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "9f9007e1-2d78-42f2-b266-d1d6c68e3302")) (pin "2" (uuid "94409a5f-760a-4693-878e-be4d26724c59")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW24") (unit 1))))) 
@@ -1741,6 +1929,10 @@
 (property "Value" "D" (at 147.32 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 146.05 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 146.05 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 146.05 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 146.05 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1778,6 +1970,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 156.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 156.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 156.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 156.21 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 156.21 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "36de3dd2-685e-4c6e-a9ef-ac872bfeec0c")) (pin "2" (uuid "6576f2a6-b134-4826-b7bb-2a3b2a9cd249")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW25") (unit 1))))) 
@@ -1803,6 +1999,10 @@
 (property "Value" "D" (at 160.02 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 158.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 158.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 158.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 158.75 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1840,6 +2040,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 168.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 168.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 168.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 168.91 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 168.91 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "ba59a286-0a56-4f73-b0fc-ed6df5622afc")) (pin "2" (uuid "b2c335fa-e8f9-4da3-9c7f-3d3c0838c633")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW26") (unit 1))))) 
@@ -1865,6 +2069,10 @@
 (property "Value" "D" (at 172.72 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 171.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 171.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 171.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 171.45 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1902,6 +2110,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 181.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 181.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 181.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 181.61 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 181.61 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "2de0d627-fcb3-4a01-a43c-e98add424c2b")) (pin "2" (uuid "745a03dd-05eb-4d03-a707-ff3827719894")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW27") (unit 1))))) 
@@ -1927,6 +2139,10 @@
 (property "Value" "D" (at 185.42 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 184.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 184.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 184.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 184.15 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -1964,6 +2180,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 194.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 194.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 194.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 194.31 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 194.31 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "02519041-86a5-47b7-96b0-496b669ddcf4")) (pin "2" (uuid "9dea1210-4ed5-492a-aa5b-ad10e74f1b81")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW28") (unit 1))))) 
@@ -1989,6 +2209,10 @@
 (property "Value" "D" (at 198.12 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 196.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 196.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 196.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 196.85 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2026,6 +2250,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 207.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 207.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 207.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 207.01 43.18 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 207.01 43.18 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c17beae7-84a5-4481-b837-25b76c742ceb")) (pin "2" (uuid "e9bd7f5c-0117-4633-9630-656320e9a84c")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW29") (unit 1))))) 
@@ -2053,6 +2281,10 @@
 (property "Value" "D" (at 210.82 53.34 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 209.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 209.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 209.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 209.55 52.07 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2090,6 +2322,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1.5u" (at 29.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 29.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 29.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 29.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 29.21 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "fedd84f9-21ea-4ec5-9e31-93c75ef3c8f7")) (pin "2" (uuid "7dd846a0-4154-4746-b947-c588fcca4d7f")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW30") (unit 1))))) 
@@ -2115,6 +2351,10 @@
 (property "Value" "D" (at 33.02 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 31.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 31.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 31.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 31.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2154,6 +2394,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 41.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 41.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 41.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 41.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 41.91 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "fa433b86-bbfc-4575-b620-2fc62504cc2d")) (pin "2" (uuid "763ae78b-db0d-4837-9d89-847e2996ae02")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW31") (unit 1))))) 
@@ -2179,6 +2423,10 @@
 (property "Value" "D" (at 45.72 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 44.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 44.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 44.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 44.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2216,6 +2464,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 54.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 54.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 54.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 54.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 54.61 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "eeae6047-05fa-4707-83af-c78eab741e16")) (pin "2" (uuid "c371fe28-1ab9-49de-8a1b-8901aa049d37")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW32") (unit 1))))) 
@@ -2241,6 +2493,10 @@
 (property "Value" "D" (at 58.42 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 57.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 57.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 57.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 57.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2278,6 +2534,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 67.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 67.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 67.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 67.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 67.31 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "e7722e2e-dffa-4114-a0c2-3ffad6c56776")) (pin "2" (uuid "87160e9d-e538-4333-9297-656a6d0e5c59")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW33") (unit 1))))) 
@@ -2303,6 +2563,10 @@
 (property "Value" "D" (at 71.12 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 69.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 69.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 69.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 69.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2340,6 +2604,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 80.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 80.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 80.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 80.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 80.01 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "5063868a-a074-49b6-8faa-e564aa11cb6a")) (pin "2" (uuid "2bef3066-5e0f-4994-bc43-3c025a91896c")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW34") (unit 1))))) 
@@ -2365,6 +2633,10 @@
 (property "Value" "D" (at 83.82 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 82.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 82.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 82.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 82.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2402,6 +2674,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 92.71 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 92.71 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 92.71 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 92.71 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 92.71 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "030e6ca6-b54e-486f-a325-142b7139a90b")) (pin "2" (uuid "48363b09-a3ff-4190-afe4-9dfd617dd926")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW35") (unit 1))))) 
@@ -2427,6 +2703,10 @@
 (property "Value" "D" (at 96.52 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 95.25 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 95.25 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 95.25 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 95.25 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2464,6 +2744,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 105.41 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 105.41 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 105.41 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 105.41 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 105.41 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "05e56771-165f-4649-8ed6-b5c1731420ff")) (pin "2" (uuid "19d85051-94b6-4b2f-9000-e1ffd922ae33")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW36") (unit 1))))) 
@@ -2489,6 +2773,10 @@
 (property "Value" "D" (at 109.22 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 107.95 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 107.95 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 107.95 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 107.95 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2526,6 +2814,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 118.11 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 118.11 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 118.11 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 118.11 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 118.11 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "e384ff56-71f5-4172-b8cc-496ddb441ae9")) (pin "2" (uuid "01211dd7-015a-431b-b499-5de9a29d278f")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW37") (unit 1))))) 
@@ -2551,6 +2843,10 @@
 (property "Value" "D" (at 121.92 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 120.65 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 120.65 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 120.65 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 120.65 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2588,6 +2884,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 130.81 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 130.81 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 130.81 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 130.81 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 130.81 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "4f3e1b29-3a9c-42a1-bbd4-f82197fd894b")) (pin "2" (uuid "d84f12be-41c6-4b79-8398-2696b9aca0ca")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW38") (unit 1))))) 
@@ -2613,6 +2913,10 @@
 (property "Value" "D" (at 134.62 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 133.35 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 133.35 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 133.35 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 133.35 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2650,6 +2954,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 143.51 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 143.51 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 143.51 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 143.51 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 143.51 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "bab157b3-8421-4d4a-af29-41b9de99e6b4")) (pin "2" (uuid "1fcb43b3-ef9d-4175-a31d-292bfcb2b067")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW39") (unit 1))))) 
@@ -2675,6 +2983,10 @@
 (property "Value" "D" (at 147.32 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 146.05 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 146.05 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 146.05 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 146.05 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2712,6 +3024,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 156.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 156.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 156.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 156.21 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 156.21 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a5ca2981-de9b-474c-92df-d1a74564e8ae")) (pin "2" (uuid "e6a38821-12ec-4c93-89a3-026fe76a6011")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW40") (unit 1))))) 
@@ -2737,6 +3053,10 @@
 (property "Value" "D" (at 160.02 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 158.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 158.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 158.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 158.75 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2774,6 +3094,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 168.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 168.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 168.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 168.91 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 168.91 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "9bc8e713-775e-481e-9f46-848484337a77")) (pin "2" (uuid "c1d9c455-f379-44e0-beea-33a2308e0aca")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW41") (unit 1))))) 
@@ -2799,6 +3123,10 @@
 (property "Value" "D" (at 172.72 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 171.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 171.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 171.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 171.45 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2836,6 +3164,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 181.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 181.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 181.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 181.61 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 181.61 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "9bcdc98a-92f5-469a-ba2b-be46ad09f8bd")) (pin "2" (uuid "c176527c-f603-4fbc-a0ea-21a4d02c6ed9")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW42") (unit 1))))) 
@@ -2861,6 +3193,10 @@
 (property "Value" "D" (at 185.42 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 184.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 184.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 184.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 184.15 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2898,6 +3234,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1.5u" (at 194.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 194.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 194.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 194.31 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 194.31 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "1ed51809-2e25-4934-a1ce-20a008e93499")) (pin "2" (uuid "d7e913e1-286e-4ed7-b30e-b62364a7472a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW43") (unit 1))))) 
@@ -2923,6 +3263,10 @@
 (property "Value" "D" (at 198.12 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 196.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 196.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 196.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 196.85 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -2960,6 +3304,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 207.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 207.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 207.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 207.01 63.5 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 207.01 63.5 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c64b06d2-0907-4539-b2e1-608e3a7c85b4")) (pin "2" (uuid "0906d973-6cae-4460-9d41-7cb2fd4fd4b0")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW44") (unit 1))))) 
@@ -2985,6 +3333,10 @@
 (property "Value" "D" (at 210.82 73.66 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 209.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 209.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 209.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 209.55 72.39 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3022,6 +3374,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1.25u" (at 29.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 29.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 29.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 29.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 29.21 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d394e03d-227b-41e6-a799-0b85c87af2a9")) (pin "2" (uuid "192e9773-9b0b-4cf9-8fe8-255e4fc98563")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW45") (unit 1))))) 
@@ -3047,6 +3403,10 @@
 (property "Value" "D" (at 33.02 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 31.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 31.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 31.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 31.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3086,6 +3446,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 41.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 41.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 41.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 41.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 41.91 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "7d86c898-dec3-4970-a347-719b81fa8c2e")) (pin "2" (uuid "56e08ae0-8e7b-4cf2-9d62-702ce4860f9a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW46") (unit 1))))) 
@@ -3111,6 +3475,10 @@
 (property "Value" "D" (at 45.72 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 44.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 44.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 44.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 44.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3148,6 +3516,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 54.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 54.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 54.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 54.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 54.61 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "96395e9b-16a1-46a5-a809-2026a59a071d")) (pin "2" (uuid "de7e115e-64b8-4b1b-8352-39cbd893a836")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW47") (unit 1))))) 
@@ -3173,6 +3545,10 @@
 (property "Value" "D" (at 58.42 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 57.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 57.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 57.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 57.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3210,6 +3586,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 67.31 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 67.31 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 67.31 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 67.31 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 67.31 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "37f8f0a4-df29-49b1-8f62-c1fa0285fa6e")) (pin "2" (uuid "2230f057-cc21-4774-93a9-296efc994efb")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW48") (unit 1))))) 
@@ -3235,6 +3615,10 @@
 (property "Value" "D" (at 71.12 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 69.85 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 69.85 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 69.85 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 69.85 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3272,6 +3656,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 80.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 80.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 80.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 80.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 80.01 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "e2001283-a2fd-4cc3-8ade-999d0f69f5f3")) (pin "2" (uuid "c7d42f67-4fe9-48a1-91fb-8fbb4eb23950")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW49") (unit 1))))) 
@@ -3297,6 +3685,10 @@
 (property "Value" "D" (at 83.82 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 82.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 82.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 82.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 82.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3334,6 +3726,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 92.71 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 92.71 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 92.71 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 92.71 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 92.71 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "72ec5155-5ec0-4c07-babd-c5102ccf3e44")) (pin "2" (uuid "6f978858-745f-4f61-8084-193d0fe2e3a8")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW50") (unit 1))))) 
@@ -3359,6 +3755,10 @@
 (property "Value" "D" (at 96.52 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 95.25 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 95.25 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 95.25 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 95.25 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3396,6 +3796,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 105.41 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 105.41 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 105.41 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 105.41 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 105.41 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "83b44747-904c-45e9-9c48-5e08c60beb47")) (pin "2" (uuid "e4975cc4-6307-4054-92ae-e554a9277783")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW51") (unit 1))))) 
@@ -3421,6 +3825,10 @@
 (property "Value" "D" (at 109.22 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 107.95 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 107.95 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 107.95 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 107.95 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3458,6 +3866,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 118.11 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 118.11 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 118.11 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 118.11 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 118.11 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "1fe0b494-3a4e-45f3-9cb7-2225b52a491b")) (pin "2" (uuid "b290916c-d1b9-4a9f-a9e4-f6fb1787fc02")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW52") (unit 1))))) 
@@ -3483,6 +3895,10 @@
 (property "Value" "D" (at 121.92 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 120.65 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 120.65 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 120.65 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 120.65 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3520,6 +3936,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 130.81 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 130.81 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 130.81 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 130.81 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 130.81 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "af8fb9a1-c6c7-462e-81c3-6d4dc3acd926")) (pin "2" (uuid "67d69416-b703-435d-9f44-7c32ed209832")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW53") (unit 1))))) 
@@ -3545,6 +3965,10 @@
 (property "Value" "D" (at 134.62 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 133.35 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 133.35 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 133.35 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 133.35 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3582,6 +4006,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 143.51 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 143.51 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 143.51 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 143.51 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 143.51 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "52124074-e7c6-4e56-a714-acf6f51de4ec")) (pin "2" (uuid "de60b006-48a8-4fc0-b39c-2d6f27394a23")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW54") (unit 1))))) 
@@ -3607,6 +4035,10 @@
 (property "Value" "D" (at 147.32 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 146.05 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 146.05 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 146.05 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 146.05 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3644,6 +4076,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 156.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 156.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 156.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 156.21 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 156.21 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "5bd2e4f7-d5ec-4fab-ae60-0b485b0a0470")) (pin "2" (uuid "504e2a55-1d02-4d10-adb0-1fbde8a76f1a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW55") (unit 1))))) 
@@ -3669,6 +4105,10 @@
 (property "Value" "D" (at 160.02 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 158.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 158.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 158.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 158.75 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3706,6 +4146,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 168.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 168.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 168.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 168.91 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 168.91 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "ef510c5c-cb4f-4ce2-bf9d-ed167d6b2c3c")) (pin "2" (uuid "63632159-c369-4e45-ad69-ec912b02517c")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW56") (unit 1))))) 
@@ -3731,6 +4175,10 @@
 (property "Value" "D" (at 172.72 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 171.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 171.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 171.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 171.45 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3768,6 +4216,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 181.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 181.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 181.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 181.61 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 181.61 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a4d0f839-de5c-43d5-8d99-489b7d89bb99")) (pin "2" (uuid "7f70cc88-1080-448a-b680-afa7916caf35")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW57") (unit 1))))) 
@@ -3793,6 +4245,10 @@
 (property "Value" "D" (at 185.42 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 184.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 184.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 184.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 184.15 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3830,6 +4286,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 207.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 207.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 207.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 207.01 83.82 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 207.01 83.82 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "77da8d64-16ab-47e2-8d68-df44aa8c8a90")) (pin "2" (uuid "77c0592e-667e-42ba-b5b7-1955f69e279a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW58") (unit 1))))) 
@@ -3855,6 +4315,10 @@
 (property "Value" "D" (at 210.82 93.98 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 209.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 209.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 209.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 209.55 92.71 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3892,6 +4356,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 29.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 29.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 29.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 29.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 29.21 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "973e9b33-0620-4417-a677-403211607259")) (pin "2" (uuid "ceb42dcf-b6d6-4651-b3d4-3fcde0fe65f8")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW59") (unit 1))))) 
@@ -3917,6 +4385,10 @@
 (property "Value" "D" (at 33.02 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 31.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 31.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 31.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 31.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -3956,6 +4428,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 41.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 41.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 41.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 41.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 41.91 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "ddac54a5-5a15-4e9c-9ca1-2ff88fc6237d")) (pin "2" (uuid "76cd9ca0-a514-4342-8f28-96e9ce6be215")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW60") (unit 1))))) 
@@ -3981,6 +4457,10 @@
 (property "Value" "D" (at 45.72 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 44.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 44.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 44.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 44.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4018,6 +4498,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 54.61 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 54.61 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 54.61 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 54.61 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 54.61 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "fbc30941-2fc6-4948-a00a-94e351b2a8f4")) (pin "2" (uuid "077ac30b-a93b-4349-b5f2-4c3d0984c86d")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW61") (unit 1))))) 
@@ -4043,6 +4527,10 @@
 (property "Value" "D" (at 58.42 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 57.15 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 57.15 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 57.15 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 57.15 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4080,6 +4568,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 67.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 67.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 67.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 67.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 67.31 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "84485453-ee74-4085-a734-f4b0b3bb990c")) (pin "2" (uuid "ea3a079d-2e68-4723-a450-76917929ca89")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW62") (unit 1))))) 
@@ -4105,6 +4597,10 @@
 (property "Value" "D" (at 71.12 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 69.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 69.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 69.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 69.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4142,6 +4638,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 80.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 80.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 80.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 80.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 80.01 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "7be9bab8-93a1-47a3-8416-cb7a941fc547")) (pin "2" (uuid "78074210-27a9-4996-9f44-5a4a534f010b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW63") (unit 1))))) 
@@ -4167,6 +4667,10 @@
 (property "Value" "D" (at 83.82 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 82.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 82.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 82.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 82.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4204,6 +4708,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 92.71 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 92.71 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 92.71 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 92.71 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 92.71 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "7dea3ac5-b266-4b40-9d0f-941db52b4810")) (pin "2" (uuid "2054d208-9f8b-478e-9b11-5f6bbcc57f06")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW64") (unit 1))))) 
@@ -4229,6 +4737,10 @@
 (property "Value" "D" (at 96.52 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 95.25 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 95.25 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 95.25 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 95.25 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4266,6 +4778,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 105.41 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 105.41 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 105.41 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 105.41 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 105.41 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "990733e2-25ea-407d-b796-7b9308c10abf")) (pin "2" (uuid "6b606140-8b10-4285-b837-5fa686ffc133")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW65") (unit 1))))) 
@@ -4291,6 +4807,10 @@
 (property "Value" "D" (at 109.22 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 107.95 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 107.95 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 107.95 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 107.95 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4328,6 +4848,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 118.11 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 118.11 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 118.11 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 118.11 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 118.11 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "74b7c48c-4db8-4007-851d-994c142bfd15")) (pin "2" (uuid "986c6f23-2670-49f6-825c-4e6ceb66e1de")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW66") (unit 1))))) 
@@ -4353,6 +4877,10 @@
 (property "Value" "D" (at 121.92 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 120.65 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 120.65 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 120.65 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 120.65 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4390,6 +4918,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 130.81 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 130.81 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 130.81 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 130.81 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 130.81 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "01b2bf03-1410-4962-b42b-cc17b9f783cb")) (pin "2" (uuid "37e63e23-5da8-4c04-b85c-079ab3ec6d71")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW67") (unit 1))))) 
@@ -4415,6 +4947,10 @@
 (property "Value" "D" (at 134.62 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 133.35 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 133.35 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 133.35 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 133.35 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4452,6 +4988,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 143.51 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 143.51 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 143.51 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 143.51 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 143.51 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "3ac58293-bfce-4075-8a45-21d3bf0b4491")) (pin "2" (uuid "e8d71ce6-963b-437f-bec1-c91587677141")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW68") (unit 1))))) 
@@ -4477,6 +5017,10 @@
 (property "Value" "D" (at 147.32 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 146.05 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 146.05 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 146.05 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 146.05 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4514,6 +5058,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 156.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 156.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 156.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 156.21 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 156.21 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "3082db2c-6dc5-4dcf-86b8-f2a4f8a1b54d")) (pin "2" (uuid "0ef4d7b1-7403-4187-8266-945b5f245a3e")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW69") (unit 1))))) 
@@ -4539,6 +5087,10 @@
 (property "Value" "D" (at 160.02 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 158.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 158.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 158.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 158.75 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4576,6 +5128,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1.75u" (at 168.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 168.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 168.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 168.91 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 168.91 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "c5b4d29f-4e46-40fc-8bc9-70210d75790e")) (pin "2" (uuid "227ee69d-8b5e-49ee-b9b6-8b68ce529d9a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW70") (unit 1))))) 
@@ -4601,6 +5157,10 @@
 (property "Value" "D" (at 172.72 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 171.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 171.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 171.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 171.45 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4638,6 +5198,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 194.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 194.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 194.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 194.31 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 194.31 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "cfb4a66f-e68f-48db-96ee-d6bf123261b3")) (pin "2" (uuid "1eb26e8c-ea94-457e-b21c-177b26133121")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW71") (unit 1))))) 
@@ -4663,6 +5227,10 @@
 (property "Value" "D" (at 198.12 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 196.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 196.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 196.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 196.85 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4700,6 +5268,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 207.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 207.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 207.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 207.01 104.14 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 207.01 104.14 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "ccaf58eb-d8fc-4018-872f-0d6467ec542b")) (pin "2" (uuid "38ea0f6c-bf59-4065-abd4-473ee8aa38e8")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW72") (unit 1))))) 
@@ -4725,6 +5297,10 @@
 (property "Value" "D" (at 210.82 114.3 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 209.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 209.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 209.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 209.55 113.03 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4762,6 +5338,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1.25u" (at 29.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 29.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 29.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 29.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 29.21 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d1fe3744-ae29-4249-a0e7-0b6c697cb7e0")) (pin "2" (uuid "a1f7ab91-8122-4b83-9e2d-097ecfae053a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW73") (unit 1))))) 
@@ -4787,6 +5367,10 @@
 (property "Value" "D" (at 33.02 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 31.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 31.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 31.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 31.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4826,6 +5410,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1.25u" (at 41.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 41.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 41.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 41.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 41.91 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "72632093-5c2a-4a40-9967-4c60f00d8de8")) (pin "2" (uuid "7e130670-0357-4cff-962a-d6ab36d6b3f0")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW74") (unit 1))))) 
@@ -4851,6 +5439,10 @@
 (property "Value" "D" (at 45.72 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 44.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 44.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 44.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 44.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4888,6 +5480,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1.25u" (at 54.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 54.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 54.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 54.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 54.61 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a01082b8-b0c4-42f8-96d2-e8ffc09f0e65")) (pin "2" (uuid "7595d152-3d1b-4aa9-bb18-a4b4c2ff66d3")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW75") (unit 1))))) 
@@ -4913,6 +5509,10 @@
 (property "Value" "D" (at 58.42 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 57.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 57.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 57.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 57.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -4950,6 +5550,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 92.71 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 92.71 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 92.71 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 92.71 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 92.71 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "50ebb295-e659-46b0-89f2-337412e2f44a")) (pin "2" (uuid "2eefc4b9-2b86-4f52-97c5-e2381314f07b")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW76") (unit 1))))) 
@@ -4975,6 +5579,10 @@
 (property "Value" "D" (at 96.52 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 95.25 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 95.25 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 95.25 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 95.25 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -5012,6 +5620,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 143.51 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 143.51 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 143.51 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 143.51 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 143.51 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "d3c63b17-479d-470d-8b31-c5a43e9afc81")) (pin "2" (uuid "c355ed99-5c73-437a-a0f9-bb35490b2d8a")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW77") (unit 1))))) 
@@ -5037,6 +5649,10 @@
 (property "Value" "D" (at 147.32 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 146.05 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 146.05 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 146.05 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 146.05 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -5074,6 +5690,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 156.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 156.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 156.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 156.21 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 156.21 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "bd948bcf-2f9e-4b91-88df-f4fd2e3a0ead")) (pin "2" (uuid "279f5242-a3d2-4735-81c3-e0471ed6edbf")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW78") (unit 1))))) 
@@ -5099,6 +5719,10 @@
 (property "Value" "D" (at 160.02 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 158.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 158.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 158.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 158.75 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -5136,6 +5760,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 168.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 168.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 168.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 168.91 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 168.91 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "869bfe9b-0e42-4872-934c-e36b5b3ce6c0")) (pin "2" (uuid "c55b2f0b-15e3-41e4-af8e-987d2e1b2eea")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW79") (unit 1))))) 
@@ -5161,6 +5789,10 @@
 (property "Value" "D" (at 172.72 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 171.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 171.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 171.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 171.45 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -5198,6 +5830,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 181.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 181.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 181.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 181.61 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 181.61 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "96953eed-77dc-4251-ba1b-798dc0acc593")) (pin "2" (uuid "ab5c0571-2e9c-408d-b351-ca367128a026")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW80") (unit 1))))) 
@@ -5223,6 +5859,10 @@
 (property "Value" "D" (at 185.42 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 184.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 184.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 184.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 184.15 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -5260,6 +5900,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 194.31 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 194.31 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 194.31 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 194.31 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 194.31 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "8ef85d18-b5ba-4309-929d-c3aac9b573ef")) (pin "2" (uuid "2d3dfdbe-2644-4e2d-ae61-8a17b6269dfa")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW81") (unit 1))))) 
@@ -5285,6 +5929,10 @@
 (property "Value" "D" (at 198.12 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 196.85 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 196.85 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 196.85 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 196.85 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
@@ -5322,6 +5970,10 @@
 
 (property "Footprint" "proto75:SW_MX_HS_CPG151101S11_1u" (at 207.01 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
+(property "MPN" "CPG151101S11" (at 207.01 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C2803348" (at 207.01 124.46 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
 (property "Datasheet" "~" (at 207.01 124.46 0) (effects (font (size 1.27 1.27)) (hide yes))) 
 
 (property "Description" "" (at 207.01 124.46 0) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "236e9434-c1ca-4c39-8366-6d31002c8461")) (pin "2" (uuid "a484b409-1a76-4f3c-9358-d7d52831a2eb")) (instances (project "proto75" (path "/f9fa9632-d804-41cf-8e10-2d16c15e8373/969c268f-75de-48cf-bb57-3bc74bcc5f99" (reference "SW82") (unit 1))))) 
@@ -5347,6 +5999,10 @@
 (property "Value" "D" (at 210.82 134.62 90) (effects (font (size 1.27 1.27)) (justify right) (hide yes))) 
 
 (property "Footprint" "proto75:D_SOD-123" (at 209.55 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
+
+(property "MPN" "1N4148W" (at 209.55 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(property "LCSC" "C81598" (at 209.55 133.35 90) (effects (font (size 1.27 1.27)) (hide yes)))
 
 (property "Datasheet" "~" (at 209.55 133.35 90) (effects (font (size 1.27 1.27)) (hide yes))) 
 
