@@ -35,6 +35,9 @@ JLCPCB_ROTATION = {
     "C7519": 90,
     # SK6812MINI-E
     "C5149201": 180,
+    # PEC11R-4215K-S0024. Unconfirmed: worked out from LCSC's EasyEDA footprint (A, C, and B along the bottom
+    # edge at rotation 0, where KiCad's has them along the left), not checked in the placement preview yet.
+    "C7275025": 270,
 }
 
 
@@ -110,15 +113,20 @@ def expand(field):
     return result
 
 
-def socket_centers():
-    """Hotswap socket body centers (midpoint of the two plated pin holes), in the position file's
-    frame. The socket footprints have their origin at the switch center, about 3.8 mm away."""
+def part_centers():
+    """Body centers for the parts whose footprint origin isn't JLCPCB's, in the position file's frame: the
+    hotswap sockets (midpoint of the two plated pin holes, about 3.8 mm from the switch center origin) and
+    the encoder (its shaft, midway between the mounting pins, where the origin is pin A)."""
     board = pcbnew.LoadBoard(str(PCB))
     centers = {}
     for footprint in board.GetFootprints():
-        if not footprint.GetFPIDAsString().split(":")[-1].startswith("SW_MX_HS"):
+        name = footprint.GetFPIDAsString().split(":")[-1]
+        if name.startswith("SW_MX_HS"):
+            holes = [pad.GetPosition() for pad in footprint.Pads() if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+        elif name.startswith("RotaryEncoder"):
+            holes = [pad.GetPosition() for pad in footprint.Pads() if pad.GetNumber() == "MP"]
+        else:
             continue
-        holes = [pad.GetPosition() for pad in footprint.Pads() if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
         x = pcbnew.ToMM(sum(hole.x for hole in holes)) / len(holes)
         y = pcbnew.ToMM(sum(hole.y for hole in holes)) / len(holes)
         # The position file has Y pointing up.
@@ -127,10 +135,10 @@ def socket_centers():
 
 
 def placement(designators):
-    """JLCPCB's CPL columns for every part in the BOM. Every part is on the bottom."""
+    """JLCPCB's CPL columns for every part in the BOM. Every part is on the bottom, except the encoder."""
     raw = OUT / "pos-raw.csv"
-    cli("pcb", "export", "pos", "--side", "back", "--format", "csv", "--units", "mm", "--exclude-dnp", "-o", str(raw), str(PCB))
-    sockets = socket_centers()
+    cli("pcb", "export", "pos", "--side", "both", "--format", "csv", "--units", "mm", "--exclude-dnp", "-o", str(raw), str(PCB))
+    centers = part_centers()
     placed = set()
     with (raw.open(encoding="utf-8") as source,
           (OUT / "proto75-cpl-jlcpcb.csv").open("w", newline="", encoding="utf-8") as jlcpcb_file):
@@ -140,7 +148,7 @@ def placement(designators):
             reference = row["Ref"]
             if reference not in designators:
                 continue
-            x, y = sockets.get(reference, (float(row["PosX"]), float(row["PosY"])))
+            x, y = centers.get(reference, (float(row["PosX"]), float(row["PosY"])))
             position = [reference, f"{x:.3f}mm", f"{y:.3f}mm", "Top" if row["Side"] == "top" else "Bottom"]
             rotation = float(row["Rot"]) + JLCPCB_ROTATION.get(designators[reference], 0)
             jlcpcb.writerow([*position, f"{rotation % 360:g}"])

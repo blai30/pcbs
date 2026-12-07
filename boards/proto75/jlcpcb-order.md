@@ -79,7 +79,7 @@ Turn on the PCB Assembly switch.
 | Field | Set to | Notes |
 | --- | --- | --- |
 | PCBA Type | Standard | Default is Economic for some sizes. Standard has no part limits |
-| Assembly Side | Bottom Side | Default is Top Side. All 373 parts in the order are on the bottom. The encoder (SW83) is the only top part, and it's hand-soldered |
+| Assembly Side | Both Sides | Default is Top Side. 373 SMT parts are on the bottom. The encoder (SW83) is the only top part (through-hole). Standard PCBA does SMT and THT on both sides |
 | PCBA Qty | 5 | Default. Each extra board adds its parts and soldering (setup, stencil, and extended part fees are once per order) |
 | Edge Rails/Fiducials | No | Default is Added by JLCPCB. The board keeps 5 mm clear on both long edges. JLCPCB can assemble it without rails. The board has its own fiducials (three, on the bottom) |
 | Confirm Parts Placement | Yes | Default is No. Check the placement preview before production (see below) |
@@ -110,23 +110,25 @@ Bake Components remark:
 Please bake LED1-LED85 (SK6812MINI-E, LCSC C5149201) before reflow. They are moisture sensitive (MSL 5a). Follow the datasheet or J-STD-033 for bake time and temperature.
 ```
 
-Assembly remark (the box cuts off at 500 characters, this is 421):
+Assembly remark (the box cuts off at 500 characters, this is 465):
 
 ```
-All parts are on the bottom. Stabilizers and the encoder (SW83) are not in the BOM.
+SMT on the bottom. Only SW83 (THT encoder) on top: please trim its leads to 1.5 mm or less below the board.
 LED1-LED85 (SK6812MINI-E) are reverse-mount, lens facing up through the cutout. Pin 1 (GND) is the pad at the silkscreen triangle. CPL rotations include a 180 degree offset for JLCPCB's library.
-SW1-SW82: coordinates are the socket body center.
+SW1-SW82: coordinates are the socket body center. SW83: shaft center.
 U2 (USBLC6-2SC6): pin 1 at the silkscreen triangle. Turned 180 degrees it shorts 5 V to GND.
 ```
+
+The 1.5 mm lead trim keeps SW83's leads clear of the case foam under the board. The hotswap sockets stand 1.85 mm tall.
 
 ## BOM and placement
 
 After uploading the BOM and CPL, JLCPCB matches every line by its LCSC number. Check:
 
-- All 22 lines are matched and in stock (if a part is out of stock, stop and look for a replacement before ordering)
-- 373 parts placed, all on the bottom. The SWD pads (TP1 to TP5), the screw holes (H1 to H3), and the fiducials aren't parts and stay out of the BOM and CPL
+- All 23 lines are matched and in stock (if a part is out of stock, stop and look for a replacement before ordering)
+- 374 parts placed: 373 on the bottom and SW83 on the top (its CPL row says Top). Its coordinates are the shaft center, not KiCad's origin at pin A. The SWD pads (TP1 to TP5), the screw holes (H1 to H3), and the fiducials aren't parts and stay out of the BOM and CPL
 - The four stabilizers (ST28, ST57, ST59, ST76) are excluded from the BOM in the PCB and don't show up in either file
-- The encoder (SW83) is excluded from the BOM and CPL in the PCB. It's hand-soldered on the top after assembly
+- The encoder (SW83) is the Bourns PEC11R-4215K-S0024 (C7275025), an extended part. JLCPCB lists it for wave soldering. It had 203 in stock on 2026-12-07
 - The schematic carries every LCSC number, and `fab.py` stops with an error naming any part without one. C1525 (100 nF 0402) is one line for the 85 LED capacitors (82 keys, 3 lock indicators) and the 12 controller capacitors
 - Extended parts add a setup fee of about $3 each. Most of these parts are extended
 - The LED line comes in unselected with a "processing is difficult" warning (reverse mount). Tick it by hand. JLCPCB reviews it after the order and emails if it needs an extra fee
@@ -134,7 +136,7 @@ After uploading the BOM and CPL, JLCPCB matches every line by its LCSC number. C
 
 ## Placement preview
 
-The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, U2 90, LEDs 180). They come from an earlier board that used the same parts on the bottom side. Check every part type:
+The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, U2 90, LEDs 180, encoder 270). All but the encoder's come from an earlier board that used the same parts on the bottom side. Check every part type:
 
 - U1: the magenta dot sits at the silkscreen triangle (pin 1 at the QFN corner), and the leads line up with the pads
 - U2, U3, U4, U5, Q1: the magenta dot at the silkscreen triangle, and the leads sit on the pad columns (U4's body lies the long way between its two pad columns). U2 first: turned 180 degrees it shorts 5 V to GND
@@ -144,7 +146,8 @@ The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (
 - Diodes: the stripe (cathode) faces the row line. D1 to D82 are at the same rotation. D83 (the encoder switch's diode) is turned 90 degrees from them
 - LEDs: "GND" sits on the pad next to the silkscreen triangle. All 85 have the same rotation here. The earlier board alternated them by row
 - Hotswap sockets: the two pins sit in the plated holes and both metal tabs sit on their pads
+- SW83 (encoder, top side): pins A, C, and B face the right board edge, the two switch pins face the left, and the shaft sits on the plate's knob position. Its 270 offset comes from LCSC's EasyEDA footprint and isn't checked yet
 - SW100 and SW101: lined up with their 4 pads the same way as the footprint (either way round works, it's a 2-terminal switch)
 - Resistors, capacitors: no polarity. A 90 degree turn on a 0402 would still show on the pads
 
-Rotations that aren't confirmed against JLCPCB's preview: J1 (new part), Y1 (first time on the bottom), the LEDs (a different rotation phase than the earlier board, same offset), and the diodes (270 here, 0 for D83, 90 and 180 on the earlier board). Everything else uses an offset checked on the earlier board's bottom side.
+Rotations that aren't confirmed against JLCPCB's preview: SW83 (new part, offset 270, the only top-side part), J1 (new part), Y1 (first time on the bottom), the LEDs (a different rotation phase than the earlier board, same offset), and the diodes (270 here, 0 for D83, 90 and 180 on the earlier board). Everything else uses an offset checked on the earlier board's bottom side.

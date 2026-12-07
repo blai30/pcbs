@@ -1276,7 +1276,7 @@
 				)
 			)
 		)
-		(property "MPN" "PEC11R-4215F-S0024"
+		(property "MPN" "PEC11R-4215K-S0024"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1288,7 +1288,7 @@
 				)
 			)
 		)
-		(property "Note" "Hand-soldered, not in the JLCPCB order"
+		(property "LCSC" "C7275025"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -1303,7 +1303,7 @@
 		(path "/969c268f-75de-48cf-bb57-3bc74bcc5f99/ffa1964f-e4dd-5eb4-8a98-1a075d035c12")
 		(sheetname "Key Matrix")
 		(sheetfile "proto75-key-matrix.kicad_sch")
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 13.6 8.4)

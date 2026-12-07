@@ -88,7 +88,8 @@ PCB checks, DRC, and ERC:
 - No board material is thinner than 1 mm
 - Every part keeps 5 mm to the front and back edges
 - Every stabilizer sits on its key, turned the way `layout.py` has it
-- Every part is on the bottom, except the hand-soldered encoder (SW83)
+- Every part is on the bottom, except the encoder (SW83) on the top
+- The encoder is in the BOM and the placement file
 - No part sits lower than the hotswap sockets, except J1's plug (it gets a case foam opening)
 
 The keepouts (no bottom copper within 2.5 mm of a stabilizer screw hole, where its screw head sits) are keepout areas in the stabilizer footprints. DRC checks those.
@@ -197,7 +198,7 @@ The default flex cuts meet JLCPCB's rule of 3 mm between a routed slot and any o
 
 ## PCB
 
-The PCB is 2 layers, 1.6 mm, 1 oz copper, ENIG, with a white mask and black silkscreen. It's about 316 x 128 mm. All parts are on the bottom except the encoder. JLCPCB assembles 373 parts (the stabilizers and the encoder aren't in the BOM). Every part keeps 5 mm of bare board to the front and back edges. Those are the edges JLCPCB grips. The board needs no rails. Three fiducials sit on the bottom (FID3 is under the encoder at (308.0, 116.2)).
+The PCB is 2 layers, 1.6 mm, 1 oz copper, ENIG, with a white mask and black silkscreen. It's about 316 x 128 mm. All parts are on the bottom except the encoder. JLCPCB assembles 374 parts: 373 SMT parts on the bottom and the through-hole encoder on the top (the stabilizers aren't in the BOM). Every part keeps 5 mm of bare board to the front and back edges. Those are the edges JLCPCB grips. The board needs no rails. Three fiducials sit on the bottom (FID3 is under the encoder at (308.0, 116.2)).
 
 The key matrix is 6 rows x 15 columns, with diodes from column to row (`COL2ROW`). Each key's row and column are in `pcb/matrix.json`. Each key has a Kailh hotswap socket, a SOD-123 diode, and a south-facing SK6812 MINI-E with its own 100 nF cap. The LEDs shine up through windows cut in the board.
 
@@ -205,7 +206,7 @@ The key matrix is 6 rows x 15 columns, with diodes from column to row (`COL2ROW`
 
 The top-right corner, in the F-row spot above Insert, has a rotary encoder and three lock indicator LEDs. Positions are plate coordinates from `layout.py`.
 
-- SW83: EC11 encoder with a push switch at (304.8, 114.3) (`KNOB`). It's on the top, turned 180° so A, B, and C face the right edge, and hand-soldered. It isn't in the JLCPCB order
+- SW83: EC11 encoder with a push switch at (304.8, 114.3) (`KNOB`). It's on the top, turned 180° so A, B, and C face the right edge. It's a Bourns PEC11R-4215K-S0024 (knurled shaft), and JLCPCB assembles it
 - Encoder wiring: A on GPIO15 (`ENC_A`), B on GPIO22 (`ENC_B`), C on GND
 - The push switch is a matrix key at row 0, column 14, with its own diode (D83)
 - LED83, LED84, and LED85: Caps, Num, and Scroll, at x 290.3 and y 119.2, 112.85, and 106.5 (`INDICATOR_X`, `INDICATOR_YS`). Same SK6812 MINI-E, 100 nF cap, and window as the key LEDs
@@ -350,7 +351,8 @@ The back wedge has a pocket for a steel flat bar (printed case only). The halves
 - For the C5: a 17 cm cable, Pico-EZmate to JST-SH (C5 JST) or Pico-EZmate to Pico-EZmate (C5 Molex)
 - Or a UDB S1 daughterboard with its 4-pin Pico-EZmate cable, 2 M3 x 5 x 4 heat-set inserts, and 2 M3 screws (length not set yet)
 - Plate foam and 2 mm case foam
-- Bourns PEC11R-4215F-S0024 encoder (EC11, 15 mm D-shaft, push switch), hand-soldered on the PCB's top. Bourns measures the 15 mm from the mounting surface (the base of the bushing). The part is 21.5 mm tall overall, so the shaft tip sits about 13 mm above the case top (8.5 mm above the PCB). The 5 mm M7 bushing ends about 3 mm above the case top. Fallback: Alps EC11E15244G1 (20 mm shaft. Its height above the case top isn't worked out from Alps' drawing yet)
+- Bourns PEC11R-4215K-S0024 encoder (EC11, 15 mm knurled 18-tooth shaft, push switch, LCSC C7275025). JLCPCB assembles it on the PCB's top. Bourns measures the 15 mm from the mounting surface (the base of the bushing). The part is 21.5 mm tall overall, so the shaft tip sits about 13 mm above the case top (8.5 mm above the PCB). The 5 mm M7 bushing ends about 3 mm above the case top. Fallback if it's out of stock: PEC11R-4215F-S0024 (LCSC C143790), the same part with a D-shaft. The knob then needs a D bore
+- Knob: a standard aluminum press-fit knob for 18-tooth knurled EC11 shafts (for example Keebio's EC11 knob, 14.4 mm across and 17 mm tall), or a 3D-printed knob. The case opening gets designed around the chosen knob later
 - For the case spec: the knob's bore needs about 13 mm of depth and has to clear the bushing
 - Stick-on rubber feet (inside the tucked footprint)
 
@@ -367,8 +369,6 @@ Print these slices before the full case, in this order:
 
 Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar, screw in the daughterboard, lay in the case foam, stick the pads into their pockets, and stick on the feet.
 
-Solder the encoder (SW83) to the PCB's top before the first assembly too. Keep the iron time short (Bourns lists hand soldering as not recommended). Trim its leads under the PCB to 1.8 mm or less. The hotswap sockets are 1.85 mm tall, with a 1.2 mm air gap below them.
-
 1. Install the switches through the plate into the PCB.
 2. Set the plate on the bottom pads.
 3. Drop a spacer through each screw hole onto its boss.
@@ -381,6 +381,6 @@ Opening reverses it. Pull the spacebar and Right Shift keycaps first, take out t
 
 ## Open items
 
-- JLCPCB placement rotations for J1, Y1, the LEDs, and the diodes aren't confirmed yet. Check them in the placement preview ([jlcpcb-order.md](jlcpcb-order.md))
+- JLCPCB placement rotations for SW83, J1, Y1, the LEDs, and the diodes aren't confirmed yet. Check them in the placement preview ([jlcpcb-order.md](jlcpcb-order.md))
 - JLCPCB publishes no web rule for drilled NPTH holes. The 1.5 mm is our own margin
 - 2.4 mm PORON in a self-adhesive version isn't confirmed. If it can't be had, the squeeze depends only on the pad thickness (2.0 mm gives about 20%)

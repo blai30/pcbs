@@ -25,7 +25,7 @@ MAX_SLIVER_AREA = 0.05
 FLAT_PREFIXES = ("R", "C", "D", "LED", "FID", "SW", "TP")
 # J1 may sit this far from layout.J1, which places the case foam opening and cable slot.
 J1_TOLERANCE = 0.05
-# The corner parts pcb.py names: the hand-soldered encoder (the only top-side part) and the Caps, Num, and
+# The corner parts pcb.py names: the encoder (the only top-side part) and the Caps, Num, and
 # Scroll Lock indicators, in layout.INDICATOR_YS order.
 ENCODER = "SW83"
 INDICATORS = ("LED83", "LED84", "LED85")
@@ -145,7 +145,7 @@ def check_stabilizers(board):
 
 
 def check_sides(board):
-    """Every part is on the bottom, except the encoder (hand-soldered on top). The stabilizers and screw
+    """Every part is on the bottom, except the encoder (through-hole on top). The stabilizers and screw
     holes don't count."""
     for footprint in board.GetFootprints():
         reference = footprint.GetReference()
@@ -159,7 +159,8 @@ def check_sides(board):
 
 def check_corner(board, cutouts):
     """The encoder's shaft (midway between its mounting pins) sits on layout.KNOB, turned 180 degrees, and it's
-    out of the BOM and the placement file. Each indicator sits on its layout.py position, with its window cut."""
+    in the BOM and the placement file (check_sides checks it's on the top). Each indicator sits on its
+    layout.py position, with its window cut."""
     encoder = board.FindFootprintByReference(ENCODER)
     if encoder is None:
         fail(f"{ENCODER} is missing")
@@ -170,8 +171,8 @@ def check_corner(board, cutouts):
             fail(f"{ENCODER}'s shaft is at ({x:.2f}, {y:.2f}), layout.py wants {layout.KNOB}")
         if abs(encoder.GetOrientationDegrees() % 360 - 180) > POSITION_TOLERANCE:
             fail(f"{ENCODER} is rotated {encoder.GetOrientationDegrees():g} degrees, not 180")
-        if not encoder.IsExcludedFromBOM() or not encoder.IsExcludedFromPosFiles():
-            fail(f"{ENCODER} is in the BOM or the placement file (it's hand-soldered)")
+        if encoder.IsExcludedFromBOM() or encoder.IsExcludedFromPosFiles():
+            fail(f"{ENCODER} is out of the BOM or the placement file (JLCPCB assembles it)")
     for reference, indicator_y, window in zip(INDICATORS, layout.INDICATOR_YS, layout.indicator_windows()):
         footprint = board.FindFootprintByReference(reference)
         if footprint is None:

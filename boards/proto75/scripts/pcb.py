@@ -64,9 +64,9 @@ ENCODER_DIODE = "D83"
 INDICATORS = (("LED83", "C83"), ("LED84", "C84"), ("LED85", "C85"))
 ENCODER_SYMBOL = "RotaryEncoder_Switch_MP"
 ENCODER_FOOTPRINT = "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"
-# A 15 mm shaft EC11 with a push switch. It's hand-soldered, so it stays out of the JLCPCB BOM and placement.
-ENCODER_MPN = "PEC11R-4215F-S0024"
-ENCODER_NOTE = "Hand-soldered, not in the JLCPCB order"
+# An EC11 with a 15 mm knurled 18-tooth shaft and a push switch. JLCPCB assembles it on the top (THT).
+ENCODER_MPN = "PEC11R-4215K-S0024"
+ENCODER_LCSC = "C7275025"
 # The switch diode's x from the knob and its angle. It sits midway between the Num and Scroll windows.
 ENCODER_DIODE_X = -10.5
 ENCODER_DIODE_ANGLE = 0
@@ -173,14 +173,13 @@ def sch_property(name, value, x, y, hide=True):
     return f'(property "{name}" "{value}" {at(x, y)} (effects (font (size 1.27 1.27)){hidden}))'
 
 
-def sch_symbol(lib_id, reference, value, footprint, x, y, pins, sheet_path, angle=0, unit=1, fields=(), in_bom=True):
+def sch_symbol(lib_id, reference, value, footprint, x, y, pins, sheet_path, angle=0, unit=1, fields=()):
     """A placed symbol. fields are extra hidden (name, value) properties."""
-    flags = "(in_bom yes) (on_board yes)" if in_bom else "(in_bom no) (on_board yes) (in_pos_files no)"
     properties = [sch_property("Reference", reference, x, y - 5.08, hide=False), sch_property("Value", value, x, y + 5.08)]
     properties += [sch_property(name, text, x, y) for name, text in (("Footprint", footprint), *fields)]
     pin_list = " ".join(f'(pin "{pin}" (uuid "{stable_uuid(reference, str(unit), pin)}"))' for pin in pins)
     instance = f'(instances (project "proto75" (path "{sheet_path}" (reference "{reference}") (unit {unit}))))'
-    return (f'(symbol (lib_id "{lib_id}") {at(x, y, angle)} (unit {unit}) (exclude_from_sim no) {flags} (dnp no) (uuid "{stable_uuid(reference, str(unit))}")\n  '
+    return (f'(symbol (lib_id "{lib_id}") {at(x, y, angle)} (unit {unit}) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "{stable_uuid(reference, str(unit))}")\n  '
             + "\n  ".join(properties) + f"\n  {pin_list}\n  {instance})")
 
 
@@ -227,13 +226,13 @@ def append_items(text, items, library=None):
 
 
 def encoder_fields():
-    return ("MPN", ENCODER_MPN), ("Note", ENCODER_NOTE)
+    return ("MPN", ENCODER_MPN), ("LCSC", ENCODER_LCSC)
 
 
 def encoder_switch(x, y, sheet_path):
     """The encoder's push switch (S1, S2), unit 2 of the encoder symbol. Unit 1 (A, B, C, MP) is on the controller sheet."""
     return sch_symbol(f"proto75:{ENCODER_SYMBOL}", ENCODER, "EC11", f"proto75:{ENCODER_FOOTPRINT}", x, y, ("S1", "S2"), sheet_path,
-                      unit=2, fields=encoder_fields(), in_bom=False)
+                      unit=2, fields=encoder_fields())
 
 
 def knob_matrix():
