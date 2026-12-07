@@ -317,6 +317,38 @@ ENCODER_BODY = (14.4, 14.4)
 # Caps keeps its pads PART_EDGE_CLEARANCE (plus about 0.3 mm) from the back edge.
 INDICATOR_X = 290.3
 INDICATOR_YS = (119.2, 112.85, 106.5)
+# The case fits the common aluminum EC11 knob (press fit on the 18-tooth knurled shaft) or the printed one (case/knob.py).
+KNOB_DIAMETER = 14.4
+KNOB_HEIGHT = 17.0
+# Knob to the case's knob opening, per side.
+KNOB_GAP = 1.0
+# The printed knob's press-fit bore. Print the KnobFitTest coupon and set this to the bore that grips without splitting.
+KNOB_BORE = 5.9
+# The knob's bottom clears the case top by at least this with the plate at its lowest.
+KNOB_CLEARANCE = 1.0
+# The printed knob's bushing recess clears the bushing by this all around and on top.
+RECESS_CLEARANCE = 0.5
+# Bourns PEC11R-4215K-S0024, heights above the PCB top (PEC11R datasheet: the PEC11R-4xxxF-Sxxxx drawing and the
+# knurled shaft with switch table). A 6.5 mm body, then the shaft, L = 15 from the mounting surface, its first LB = 5
+# the M7 x 0.75 bushing.
+ENCODER_MOUNTING = 6.5
+ENCODER_SHAFT_TIP = ENCODER_MOUNTING + 15.0
+ENCODER_BUSHING_TOP = ENCODER_MOUNTING + 5.0
+ENCODER_BUSHING_DIAMETER = 7.0
+KNOB_RECESS = ENCODER_BUSHING_DIAMETER + 2 * RECESS_CLEARANCE
+# The body stands ENCODER_MOUNTING - PcbTop over the plate top, above the top case's clamp face, and its corners reach
+# past the knob opening. A round relief in the top case's underside clears it by this on top.
+ENCODER_CLEARANCE = 0.5
+# Lock indicator icons: A (Caps), 1 (Num), and a down arrow (Scroll), ICON_HEIGHT tall with strokes at least ICON_STROKE.
+# The letters come from this bold sans font, the arrow is drawn.
+ICON_HEIGHT = 4.5
+ICON_STROKE = 0.6
+ICON_FONT = "C:/Windows/Fonts/arialbd.ttf"
+# In the skin style, the case left over each icon, pocketed from below.
+ICON_SKIN = 0.4
+# Each icon's light chamber: walls between chambers, and the gap from its floor down to the plate top.
+CHAMBER_WALL = 1.2
+CHAMBER_FLOOR_GAP = 1.0
 
 
 def encoder_cutout():
@@ -324,9 +356,46 @@ def encoder_cutout():
     return rounded_box(KNOB[0] - half_width, KNOB[1] - half_depth, KNOB[0] + half_width, KNOB[1] + half_depth)
 
 
+def encoder_relief_radius():
+    """The top case's encoder relief around KNOB: out to the plate cutout's corners, so the body clears it either way round."""
+    return max(Point(KNOB).distance(Point(corner)) for corner in encoder_cutout().exterior.coords)
+
+
+# The BOOT (SW100) and RESET (SW101) tactile switches, on the PCB top under the spacebar, left of its switch. Pull the
+# spacebar keycap and press them through one plate window with a toothpick.
+BOOT_BUTTONS = {"SW100": (108.0, 15.0), "SW101": (116.0, 15.0)}
+# TS-1187A: a square body, and its height above the PCB.
+BUTTON_BODY = 5.1
+BUTTON_HEIGHT = 1.5
+# The window clears each body by this.
+BUTTON_WINDOW_MARGIN = 1.0
+# Top silkscreen labels in front of each body, inside the window. The window's front edge reaches this much further
+# for them. JLCPCB's smallest silkscreen text: 1.0 mm tall, 0.15 mm stroke.
+BUTTON_LABELS = {"SW100": "BOOT", "SW101": "RESET"}
+BUTTON_LABEL_ROOM = 1.5
+BUTTON_LABEL_HEIGHT = 1.0
+BUTTON_LABEL_STROKE = 0.15
+
+
+def button_label_spots():
+    """Each label's center: centered on its button, midway between the body's front and the window's front edge."""
+    offset = BUTTON_BODY / 2 + (BUTTON_WINDOW_MARGIN + BUTTON_LABEL_ROOM) / 2
+    return {reference: (x, y - offset) for reference, (x, y) in BOOT_BUTTONS.items()}
+
+
+def button_window():
+    """The plate window over both buttons: one rounded rectangle, BUTTON_WINDOW_MARGIN past their bodies, and
+    BUTTON_LABEL_ROOM more at the front for the labels."""
+    half = BUTTON_BODY / 2 + BUTTON_WINDOW_MARGIN
+    xs = [x for x, _ in BOOT_BUTTONS.values()]
+    ys = [y for _, y in BOOT_BUTTONS.values()]
+    return rounded_box(min(xs) - half, min(ys) - half - BUTTON_LABEL_ROOM, max(xs) + half, max(ys) + half)
+
+
 def plate_cutouts():
-    """Every routed plate cutout: switches, stabilizers, the encoder body, and a light hole over each indicator."""
-    return key_cutouts() + [encoder_cutout()] + indicator_windows()
+    """Every routed plate cutout: switches, stabilizers, the encoder body, a light hole over each indicator, and the
+    window over the boot and reset buttons."""
+    return key_cutouts() + [encoder_cutout()] + indicator_windows() + [button_window()]
 
 
 def plate_holes():
@@ -540,9 +609,17 @@ C5 = Daughterboard(
     usb_legs=((-4.3, 5.65, 1.3, 1.9), (4.3, 5.65, 1.3, 1.9), (-4.3, 1.45, 1.1, 2.2), (4.3, 1.45, 1.1, 2.2)),
     connector=(0.0, -5.4), connector_size=(6.6, 5.0, 2.9), plug_bay=(10.0, 12.0), tall=3.5,
 )
+def _option(variable, choices):
+    """The environment variable's value, the first choice by default."""
+    value = os.environ.get(variable, choices[0])
+    if value not in choices:
+        raise ValueError("%s must be one of %s, not %r" % (variable, choices, value))
+    return value
+
+
 DAUGHTERBOARDS = {"C5": C5, "S1": S1}
 # PROTO75_DAUGHTERBOARD=S1 builds and checks the case for the S1.
-DAUGHTERBOARD = os.environ.get("PROTO75_DAUGHTERBOARD", "C5")
+DAUGHTERBOARD = _option("PROTO75_DAUGHTERBOARD", tuple(DAUGHTERBOARDS))
 BOARD_CLEARANCE = 0.3
 # Posts and ledge to the receptacle's shell-leg pads. The solder fillet stays on the pad.
 LEG_CLEARANCE = 0.25
@@ -571,9 +648,14 @@ HOOK_MARGIN = 1.0
 # PROTO75_CASE_FORM=straight builds the case with straight walls to the desk. The default tucks the base in below
 # the band edge, along a straight chamfer TUCK_ANGLE from vertical, to a smaller footprint on the desk.
 CASE_FORMS = ("tucked", "straight")
-CASE_FORM = os.environ.get("PROTO75_CASE_FORM", "tucked")
-if CASE_FORM not in CASE_FORMS:
-    raise ValueError("PROTO75_CASE_FORM must be one of %s, not %r" % (CASE_FORMS, CASE_FORM))
+CASE_FORM = _option("PROTO75_CASE_FORM", CASE_FORMS)
+# PROTO75_INDICATOR_STYLE=inlay cuts the icons through the top case, for glued-in translucent plugs. The default leaves
+# ICON_SKIN over each icon.
+INDICATOR_STYLES = ("skin", "inlay")
+INDICATOR_STYLE = _option("PROTO75_INDICATOR_STYLE", INDICATOR_STYLES)
+# PROTO75_KNOB_STYLE=smooth prints the knob without its fine vertical ribs.
+KNOB_STYLES = ("ribbed", "smooth")
+KNOB_STYLE = _option("PROTO75_KNOB_STYLE", KNOB_STYLES)
 TUCK_ANGLE = 40.0
 # The side band edge leaves the desk this far behind the front face, then rises to TUCK_CORNER_HEIGHT at the back corners.
 TUCK_START = 25.0
@@ -655,6 +737,12 @@ PARAMETERS = {
 }
 DEFAULTS = {name: spec[0] for name, spec in PARAMETERS.items()}
 
+
+def param_values(params):
+    """Every PARAMETERS value of a FreeCAD Params VarSet as a plain number. Float properties have no Value."""
+    return {name: getattr(getattr(params, name), "Value", getattr(params, name)) for name in PARAMETERS}
+
+
 _SIN, _COS, _TAN = "sin(Params.TypingAngle)", "cos(Params.TypingAngle)", "tan(Params.TypingAngle)"
 # Derived VarSet values: name -> (FreeCAD expression, description). derive() mirrors them.
 DERIVED = {
@@ -735,6 +823,34 @@ def derive(values):
     derived["BottomSeamX"] = derived["CaseWidth"] / 2 - values["SeamOffset"]
     derived["TopSeamX"] = derived["CaseWidth"] / 2
     return derived
+
+
+def knob_travel(values):
+    """How far the plate, the encoder, and the knob can move down: until the tabs land on the gasket ledge (ClampHeight),
+    before the bottom pads are squeezed flat (Compressed)."""
+    return derive(values)["ClampHeight"]
+
+
+@dataclass(frozen=True)
+class KnobFit:
+    # The knob's bottom above the case top at rest, pushed fully home (the shaft tip on the bore's floor).
+    seat: float
+    bore_depth: float
+    recess_depth: float
+    # The knob's bottom above the case top with the plate at its lowest.
+    clearance: float
+
+
+def knob_fit(values):
+    """The printed knob's bore and bushing recess. The knob bottoms out on the shaft tip where, with the plate at its
+    lowest, its bottom clears the case top by KNOB_CLEARANCE."""
+    case_top = values["PcbTop"] + values["TopAbovePlate"]
+    tip, bushing = ENCODER_SHAFT_TIP - case_top, ENCODER_BUSHING_TOP - case_top
+    travel = knob_travel(values)
+    seat = KNOB_CLEARANCE + travel
+    # Zero if the bushing stays more than RECESS_CLEARANCE below the knob.
+    recess_depth = max(0.0, bushing + RECESS_CLEARANCE - seat)
+    return KnobFit(seat, tip - seat, recess_depth, seat - travel)
 
 
 def to_case(values, x, y, w):

@@ -8,7 +8,7 @@ import os
 import re
 import sys
 
-from shapely import LineString, Point, unary_union
+from shapely import LineString, Point, box, unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout  # noqa: E402
@@ -487,6 +487,58 @@ def test_plate_corner_holes():
             assert hole.distance(other) >= layout.MIN_HOLE_WEB, (hole.centroid, other.centroid)
 
 
+def button_bodies():
+    half = layout.BUTTON_BODY / 2
+    return [box(x - half, y - half, x + half, y + half) for x, y in layout.BOOT_BUTTONS.values()]
+
+
+def test_boot_buttons():
+    """BOOT and RESET sit on the PCB top under the spacebar, side by side, clear of everything else under the plate."""
+    assert list(layout.BOOT_BUTTONS) == ["SW100", "SW101"]
+    (boot_x, boot_y), (reset_x, reset_y) = layout.BOOT_BUTTONS.values()
+    close(boot_x, 108.0)
+    close(reset_x, 116.0)
+    close(boot_y, 15.0)
+    close(reset_y, boot_y)
+    # They fit under the plate, with room for the toothpick's push.
+    assert layout.BUTTON_HEIGHT < VALUES["PcbTop"] - VALUES["PlateThickness"] - 1.0
+    bodies = button_bodies()
+    assert bodies[0].distance(bodies[1]) >= 2.5
+    keepouts = layout.housing_keepouts()
+    for body in bodies:
+        assert body.distance(keepouts) > 0, body.centroid
+        assert body.distance(unary_union(layout.led_windows() + layout.pcb_cuts())) >= layout.MIN_SLOT_WEB, body.centroid
+        assert body.distance(unary_union([screw.hole() for screw in layout.screws()])) >= layout.MIN_SLOT_WEB, body.centroid
+        assert layout.pcb_outline().buffer(-layout.PART_EDGE_CLEARANCE).contains(body), body.centroid
+
+
+def test_button_window():
+    """One plate window over both buttons, under the spacebar keycap, with JLC's slot web to every other hole and edge."""
+    window = layout.button_window()
+    assert any(window.equals(hole) for hole in layout.plate_cutouts())
+    for body in button_bodies():
+        assert window.contains(body.buffer(layout.BUTTON_WINDOW_MARGIN - 0.01)), body.centroid
+    x0, y0, x1, y1 = window.bounds
+    close(x1 - x0, 8.0 + layout.BUTTON_BODY + 2 * layout.BUTTON_WINDOW_MARGIN)
+    close(y1 - y0, layout.BUTTON_BODY + 2 * layout.BUTTON_WINDOW_MARGIN + layout.BUTTON_LABEL_ROOM)
+    # Each label (at most 1 mm per character) shows through the window, in front of its body.
+    assert set(layout.BUTTON_LABELS) == set(layout.BOOT_BUTTONS)
+    bodies = unary_union(button_bodies())
+    for reference, (x, y) in layout.button_label_spots().items():
+        half_width, half_height = len(layout.BUTTON_LABELS[reference]) / 2, layout.BUTTON_LABEL_HEIGHT / 2
+        label = box(x - half_width, y - half_height, x + half_width, y + half_height)
+        assert window.buffer(-0.5).contains(label), reference
+        assert label.distance(bodies) >= 0.5, reference
+    assert layout.BUTTON_LABEL_HEIGHT >= 1.0 and layout.BUTTON_LABEL_STROKE >= 0.15
+    # The spacebar keycap hides it, inside its skirt walls.
+    assert layout.KEY["Space"].inside_skirt().contains(window)
+    others = [hole for hole in layout.plate_holes() if not hole.equals(window)] + layout.default_cuts()
+    assert window.distance(unary_union(others)) >= layout.MIN_SLOT_WEB
+    assert window.distance(layout.plate_outline().exterior) >= layout.MIN_SLOT_WEB
+    # No screw tongue covers it.
+    assert all(window.distance(layout.tongue(screw)) > 0 for screw in layout.screws())
+
+
 def tuck_footprint():
     from shapely import Polygon
     return Polygon([foot[:2] for _, foot, _ in layout.tuck_sections(VALUES)])
@@ -708,6 +760,64 @@ def test_tuck_footprint():
 
 def test_case_form():
     assert layout.CASE_FORM in layout.CASE_FORMS
+
+
+def test_corner_options():
+    assert layout.INDICATOR_STYLES == ("skin", "inlay")
+    assert layout.INDICATOR_STYLE in layout.INDICATOR_STYLES
+    assert layout.KNOB_STYLES == ("ribbed", "smooth")
+    assert layout.KNOB_STYLE in layout.KNOB_STYLES
+
+
+def test_corner_constants():
+    close(layout.KNOB_DIAMETER, 14.4)
+    close(layout.KNOB_HEIGHT, 17.0)
+    close(layout.KNOB_GAP, 1.0)
+    close(layout.KNOB_BORE, 5.9)
+    # PEC11R-4xxxK-S, 15 mm shaft: a 6.5 mm body, then the shaft 15 mm on from the mounting surface, its first 5 mm the M7 bushing.
+    close(layout.ENCODER_SHAFT_TIP, 21.5)
+    close(layout.ENCODER_BUSHING_TOP, 11.5)
+    close(layout.ENCODER_BUSHING_DIAMETER, 7.0)
+    close(layout.ICON_SKIN, 0.4)
+    close(layout.ICON_HEIGHT, 4.5)
+    close(layout.ICON_STROKE, 0.6)
+    close(layout.CHAMBER_WALL, 1.2)
+    close(layout.CHAMBER_FLOOR_GAP, 1.0)
+    assert os.path.isfile(layout.ICON_FONT), layout.ICON_FONT
+    # The chamber walls hang from the clamp face down to CHAMBER_FLOOR_GAP over the plate.
+    assert DERIVED["ClampHeight"] > layout.CHAMBER_FLOOR_GAP
+    # The encoder body stands over the clamp face. Its relief leaves CNC_WALL of top case, and it reaches past the
+    # knob opening to the plate cutout's corners.
+    relief = layout.ENCODER_MOUNTING + layout.ENCODER_CLEARANCE - VALUES["PcbTop"]
+    assert DERIVED["ClampHeight"] < layout.ENCODER_MOUNTING - VALUES["PcbTop"] < relief
+    assert VALUES["TopAbovePlate"] - relief >= layout.CNC_WALL - 1e-9
+    close(layout.encoder_relief_radius(), (layout.ENCODER_BODY[0] / 2 - layout.CUTOUT_RADIUS) * math.sqrt(2) + layout.CUTOUT_RADIUS, 0.01)
+    assert layout.encoder_relief_radius() > layout.KNOB_DIAMETER / 2 + layout.KNOB_GAP
+
+
+def test_knob_fit():
+    # The tabs land on the gasket ledge after ClampHeight, before the bottom pads are squeezed flat.
+    close(layout.knob_travel(VALUES), DERIVED["ClampHeight"])
+    fit = layout.knob_fit(VALUES)
+    close(fit.seat, 2.2)
+    close(fit.bore_depth, 10.8)
+    close(fit.recess_depth, 1.3)
+    close(layout.KNOB_RECESS, 8.0)
+    # The shaft tip and the bushing top above the case top at rest.
+    case_top = VALUES["PcbTop"] + VALUES["TopAbovePlate"]
+    tip, bushing = layout.ENCODER_SHAFT_TIP - case_top, layout.ENCODER_BUSHING_TOP - case_top
+    # Seated, the shaft tip is on the bore's floor, and the recess clears the bushing top.
+    close(fit.seat + fit.bore_depth, tip)
+    close(fit.seat + fit.recess_depth, bushing + layout.RECESS_CLEARANCE)
+    # At the ledge stop, the knob clears the case top.
+    close(fit.clearance, fit.seat - layout.knob_travel(VALUES))
+    assert fit.clearance >= layout.KNOB_CLEARANCE - 1e-9, fit.clearance
+    # The knob keeps a solid top over the bore.
+    assert layout.KNOB_HEIGHT - fit.bore_depth >= 3.0
+    for name, value in (("PadThickness", 3.2), ("PadSqueeze", 0.3), ("PadPocketDepth", 0.4), ("TopAbovePlate", 4.0)):
+        changed = layout.knob_fit(dict(VALUES, **{name: value}))
+        assert changed.clearance >= layout.KNOB_CLEARANCE - 1e-9, (name, changed.clearance)
+        assert changed.recess_depth >= layout.RECESS_CLEARANCE, (name, changed.recess_depth)
 
 
 def test_both_daughterboards():

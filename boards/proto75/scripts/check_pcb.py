@@ -25,10 +25,12 @@ MAX_SLIVER_AREA = 0.05
 FLAT_PREFIXES = ("R", "C", "D", "LED", "FID", "SW", "TP")
 # J1 may sit this far from layout.J1, which places the case foam opening and cable slot.
 J1_TOLERANCE = 0.05
-# The corner parts pcb.py names: the encoder (the only top-side part) and the Caps, Num, and
-# Scroll Lock indicators, in layout.INDICATOR_YS order.
+# The corner parts pcb.py names: the encoder (on top) and the Caps, Num, and Scroll Lock indicators, in
+# layout.INDICATOR_YS order.
 ENCODER = "SW83"
 INDICATORS = ("LED83", "LED84", "LED85")
+# The only top-side parts: the encoder and the boot and reset buttons.
+TOP_PARTS = {ENCODER, *layout.BOOT_BUTTONS}
 POSITION_TOLERANCE = 0.01
 WINDOW_TOLERANCE = 0.2
 FAILURES = []
@@ -145,16 +147,35 @@ def check_stabilizers(board):
 
 
 def check_sides(board):
-    """Every part is on the bottom, except the encoder (through-hole on top). The stabilizers and screw
-    holes don't count."""
+    """Every part is on the bottom, except TOP_PARTS: the encoder (through-hole) and the boot and reset buttons. The
+    stabilizers, screw holes, and fiducials (three per side) don't count."""
     for footprint in board.GetFootprints():
         reference = footprint.GetReference()
-        if reference.startswith(("ST", "H")):
+        if reference.startswith(("ST", "H", "FID")):
             continue
-        if reference == ENCODER and footprint.IsFlipped():
+        if reference in TOP_PARTS and footprint.IsFlipped():
             fail(f"{reference} is on the bottom")
-        elif reference != ENCODER and not footprint.IsFlipped():
+        elif reference not in TOP_PARTS and not footprint.IsFlipped():
             fail(f"{reference} is on the top")
+
+
+def check_buttons(board):
+    """The boot and reset buttons sit on their layout.BOOT_BUTTONS spots, under the plate's button window (check_sides
+    checks they're on the top). Each one's top silkscreen label sits on its layout.button_label_spots() spot."""
+    labels = {(text.GetText(), *plate_xy(text.GetPosition())) for text in board.GetDrawings()
+              if isinstance(text, pcbnew.PCB_TEXT) and text.GetLayer() == pcbnew.F_SilkS}
+    for reference, (x, y) in layout.button_label_spots().items():
+        name = layout.BUTTON_LABELS[reference]
+        if not any(text == name and abs(text_x - x) < POSITION_TOLERANCE and abs(text_y - y) < POSITION_TOLERANCE for text, text_x, text_y in labels):
+            fail(f"No {name} label on the top silkscreen at ({x:.2f}, {y:.2f})")
+    for reference, (x, y) in layout.BOOT_BUTTONS.items():
+        footprint = board.FindFootprintByReference(reference)
+        if footprint is None:
+            fail(f"{reference} is missing")
+            continue
+        actual_x, actual_y = plate_xy(footprint.GetPosition())
+        if abs(actual_x - x) > POSITION_TOLERANCE or abs(actual_y - y) > POSITION_TOLERANCE:
+            fail(f"{reference} is at ({actual_x:.2f}, {actual_y:.2f}), layout.py wants ({x}, {y})")
 
 
 def check_corner(board, cutouts):
@@ -227,6 +248,7 @@ def main():
     check_stabilizers(board)
     check_sides(board)
     check_corner(board, cutouts)
+    check_buttons(board)
     check_j1(board)
     check_heights(board)
     if FAILURES:

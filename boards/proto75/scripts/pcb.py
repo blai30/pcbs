@@ -46,6 +46,9 @@ DIODE = (-5.5, -4.0, 90)
 CAP = (5.4, -3.0, 0)
 # Fiducials in the plate frame, clear of the key parts. The third sits under the encoder, 3 mm from any copper.
 FIDUCIALS = ((4.0, 2.0), (230.0, 2.0), (308.0, 116.2))
+# Top fiducials (FID4 to FID6) for the encoder and the boot and reset buttons, spread corner to corner. Each sits
+# under solid plate, 4 mm or more from any top copper.
+TOP_FIDUCIALS = ((18.75, 96.0), (306.75, 19.25), (265.0, 117.25))
 EDGE_WIDTH = 0.05
 # MPN and LCSC fields for the sheet symbols, by footprint name (sockets by prefix). The order and the
 # BOM read them from the schematic.
@@ -410,15 +413,17 @@ def add_hole(board, reference, x, y, diameter):
 
 
 def add_fiducials(board):
-    for number, (x, y) in enumerate(FIDUCIALS, start=1):
+    """Three on each side (both sides are assembled): FID1 to FID3 on the bottom, FID4 to FID6 on the top."""
+    spots = [(spot, True) for spot in FIDUCIALS] + [(spot, False) for spot in TOP_FIDUCIALS]
+    for number, ((x, y), bottom) in enumerate(spots, start=1):
         footprint = pcbnew.FootprintLoad(str(LIBRARY), "Fiducial_1mm_Mask2mm")
         footprint.SetFPID(pcbnew.LIB_ID("proto75", "Fiducial_1mm_Mask2mm"))
         footprint.SetReference(f"FID{number}")
         footprint.SetBoardOnly(True)
         footprint.SetPosition(point(x, y))
         board.Add(footprint)
-        # Fiducials sit on the bottom with the parts (single-sided assembly).
-        footprint.Flip(footprint.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        if bottom:
+            footprint.Flip(footprint.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
 
 
 def rename_led_power(board):

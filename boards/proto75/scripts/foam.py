@@ -36,7 +36,8 @@ def merge_close(foam):
 
 def plate_foam():
     """Between the plate and the PCB: the PCB outline 0.5 mm in, minus switches, stabilizer housings and
-    wires, the screw spacers, the encoder with its pads, and the indicators' light paths."""
+    wires, the screw spacers, the encoder with its pads, the indicators' light paths, and the plate's window
+    over the boot and reset buttons."""
     outline = layout.pcb_outline().buffer(-0.5, join_style="mitre")
     half = SWITCH_HOLE / 2
     holes = [box(key.x - half, key.y - half, key.x + half, key.y + half) for key in layout.KEYS]
@@ -48,6 +49,7 @@ def plate_foam():
     reach_x, reach_y = ENCODER_PAD_REACH
     holes.append(box(knob_x - reach_x, knob_y - reach_y, knob_x + reach_x, knob_y + reach_y))
     holes += [window.buffer(INDICATOR_HOLE_CLEARANCE, join_style="mitre") for window in layout.indicator_windows()]
+    holes.append(layout.button_window())
     return merge_close(outline.difference(unary_union(holes)))
 
 
