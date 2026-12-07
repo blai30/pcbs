@@ -22,6 +22,7 @@ from shapely.geometry.polygon import orient
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+import knob  # noqa: E402
 import layout  # noqa: E402
 import tucking  # noqa: E402
 from sketching import HUGE, SketchBuilder, add_counterbored_holes, add_pad, add_pocket, add_sketch, circle_sketch, origin_feature, shape_sketch  # noqa: E402
@@ -553,6 +554,7 @@ def build_top(doc, case, values, seam=None):
         add_pocket(body, "ShellEndRound", sketch)
     add_plate_pocket(body, frame)
     add_key_openings(doc, body, frame, values)
+    add_indicators(body, frame)
     add_tongues(body, frame, values)
     add_hooks(body, frame, values, tooth=True)
     return body
@@ -571,17 +573,38 @@ def add_plate_pocket(body, frame):
 
 
 def add_key_openings(doc, body, frame, values):
-    """The key openings through the deck from the clamp face up, with soft top edges. Their inside corners get the
-    radius a cutter leaves."""
+    """The key openings and the knob opening through the deck from the clamp face up, with soft top edges. The key
+    openings' inside corners get the radius a cutter leaves."""
     sketch = add_sketch(body, "KeyOpeningsSketch", frame, z="Params.ClampHeight")
     builder = SketchBuilder()
     builder.fixed(filleted_rings(layout.key_openings(values), layout.CNC_RADIUS))
     builder.build(sketch)
-    openings = add_pocket(body, "KeyOpenings", sketch, reversed=True)
+    add_pocket(body, "KeyOpenings", sketch, reversed=True)
+    sketch = circle_sketch(body, "KnobOpeningSketch", frame, [layout.KNOB], layout.KNOB_DIAMETER + 2 * layout.KNOB_GAP, z="Params.ClampHeight")
+    openings = add_pocket(body, "KnobOpening", sketch, reversed=True)
     doc.recompute()
     face = top_face(openings, values)
     rims = [edge for wire in face.Wires if not wire.isSame(face.OuterWire) for edge in wire.Edges]
-    add_chamfer(body, "KeyOpeningChamfer", openings, rims, "%g mm" % layout.SOFT_CHAMFER)
+    add_chamfer(body, "OpeningChamfer", openings, rims, "%g mm" % layout.SOFT_CHAMFER)
+
+
+def add_indicators(body, frame):
+    """The knob corner's underside: a relief over the encoder body, then each icon's light chamber, walled down to
+    CHAMBER_FLOOR_GAP over the plate, and each icon up from the clamp face, to ICON_SKIN under the top or (inlay) through it."""
+    sketch = circle_sketch(body, "EncoderReliefSketch", frame, [layout.KNOB], 2 * layout.encoder_relief_radius(), z="Params.ClampHeight")
+    relief = "%g mm - Params.PcbTop - Params.ClampHeight" % (layout.ENCODER_MOUNTING + layout.ENCODER_CLEARANCE)
+    add_pocket(body, "EncoderRelief", sketch, relief, reversed=True)
+    icons = knob.placed_icons()
+    rooms = unary_union(knob.chambers(icons))
+    walls = box(*rooms.bounds).buffer(layout.CHAMBER_WALL, join_style="mitre").difference(rooms)
+    sketch = shape_sketch(body, "ChamberWallsSketch", frame, [walls], z="Params.ClampHeight")
+    add_pad(body, "ChamberWalls", sketch, "Params.ClampHeight - %g mm" % layout.CHAMBER_FLOOR_GAP, reversed=True)
+    sketch = add_sketch(body, "IconsSketch", frame, z="Params.ClampHeight")
+    builder = SketchBuilder()
+    builder.fixed([edge.Curve.trim(edge.FirstParameter, edge.LastParameter) for face in icons for edge in face.Edges])
+    builder.build(sketch)
+    depth = None if layout.INDICATOR_STYLE == "inlay" else "Params.TopAbovePlate - Params.ClampHeight - %g mm" % layout.ICON_SKIN
+    add_pocket(body, "Icons", sketch, depth, reversed=True)
 
 
 def add_tongues(body, frame, values):

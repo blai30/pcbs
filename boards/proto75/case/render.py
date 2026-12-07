@@ -1,4 +1,4 @@
-"""Renders the case to images/. Run from the repo root with the GUI:
+"""Renders the case, the knob, and its coupons to images/. Run from the repo root with the GUI:
 
     "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/render.py
 
@@ -12,15 +12,19 @@ import traceback
 import FreeCAD
 import FreeCADGui
 import Part
-from FreeCAD import Placement, Vector
+from FreeCAD import Placement, Rotation, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import knob  # noqa: E402
 import layout  # noqa: E402
 
 IMAGES = os.path.join(HERE, "images")
 WIDTH, HEIGHT = 1600, 1000
 TOPS = ("TopLeft", "TopRight")
+# The corner renders reach this far left of the indicators, right of the knob, and in front of it.
+CORNER_REACH = 22.0
 EVERYTHING = layout.PRINTED_BODIES + layout.TEST_BODIES + layout.REFERENCE_BODIES + ("Bottom", "Top", "Case")
 
 
@@ -48,8 +52,8 @@ def save(view, name, orient):
     print("rendered", name)
 
 
-def save_section(doc, view, name, orient, labels, slab):
-    """The bodies' slices in slab, in flat colors so the parts stand apart."""
+def save_section(doc, view, name, orient, labels, slab, see_through=()):
+    """The bodies' slices in slab, in flat colors so the parts stand apart. The see_through ones are half transparent."""
     show(doc, ())
     # One color per part, by label prefix, the same in every section.
     colors = {"Bottom": (0.55, 0.6, 0.7), "Top": (0.85, 0.55, 0.35), "Plate": (0.5, 0.75, 0.5)}
@@ -59,6 +63,8 @@ def save_section(doc, view, name, orient, labels, slab):
         piece.Shape = doc.getObject(label).Shape.common(slab)
         piece.ViewObject.DisplayMode = "Flat Lines"
         piece.ViewObject.ShapeColor = next(color for prefix, color in colors.items() if label.startswith(prefix))
+        if label in see_through:
+            piece.ViewObject.Transparency = 50
         pieces.append(piece)
     save(view, name, orient)
     for piece in pieces:
@@ -96,6 +102,37 @@ def render(doc):
     show(doc, ("Bottom",))
     save(view, "bottom-top-view.png", view.viewTop)
 
+    # The knob and indicator corner from above, the top case see-through so the icons under its skin show.
+    derived = layout.derive(values)
+    frame = Placement(Vector(derived["PlateX0"], derived["PlateY0"], derived["PlateZ0"]), Rotation(Vector(1, 0, 0), values["TypingAngle"]))
+    # From left of the F13 opening to past the right face, and from in front of the knob to past the back face.
+    x0, x1 = layout.INDICATOR_X - CORNER_REACH, layout.KNOB[0] + CORNER_REACH
+    y0, y1 = layout.KNOB[1] - CORNER_REACH, derived["BackFace"] + 2
+    corner = Part.makeBox(x1 - x0, y1 - y0, 30, Vector(x0, y0, -15))
+    corner.Placement = frame
+    save_section(doc, view, "corner.png", view.viewTop, ("Top", "Plate"), corner, see_through=("Top",))
+    # A slice through the icons and their chambers at INDICATOR_X, seen from the right.
+    corner = Part.makeBox(0.2, y1 - y0, 30, Vector(layout.INDICATOR_X - 0.1, y0, -15))
+    corner.Placement = frame
+    save_section(doc, view, "indicator-section.png", view.viewRight, ("Bottom", "Top", "Plate"), corner)
+
+
+def render_knob(values):
+    """The knob and its coupons in a row, as printed, in a scratch document."""
+    doc = FreeCAD.newDocument("proto75_knob")
+    try:
+        x = 0
+        for label, shape in knob.parts(values).items():
+            shape.translate(Vector(x - shape.BoundBox.XMin, -shape.BoundBox.Center.y, 0))
+            doc.addObject("Part::Feature", label).Shape = shape
+            x = shape.BoundBox.XMax + 8
+        doc.recompute()
+        view = FreeCADGui.getDocument(doc.Name).ActiveView
+        view.setAnimationEnabled(False)
+        save(view, "knob.png", view.viewIsometric)
+    finally:
+        FreeCAD.closeDocument(doc.Name)
+
 
 def main():
     os.makedirs(IMAGES, exist_ok=True)
@@ -103,6 +140,7 @@ def main():
     try:
         FreeCADGui.updateGui()
         render(doc)
+        render_knob(layout.param_values(doc.getObject("Params")))
     except Exception:
         traceback.print_exc()
         sys.stderr.flush()

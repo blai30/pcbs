@@ -20,6 +20,7 @@ from shapely.affinity import translate
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+import knob  # noqa: E402
 import layout  # noqa: E402
 import tucking  # noqa: E402
 
@@ -47,11 +48,6 @@ def fail(message):
     failures.append(message)
     # Key names like the arrows don't fit the Windows console's code page.
     print("FAIL", message.encode("ascii", "backslashreplace").decode())
-
-
-def param_values(params):
-    """Every PARAMETERS value as a plain number. Float properties have no Value."""
-    return {name: getattr(getattr(params, name), "Value", getattr(params, name)) for name in layout.PARAMETERS}
 
 
 def face(polygon, height):
@@ -89,6 +85,9 @@ def check_derived(params, values):
         actual = getattr(params, name).Value
         if abs(actual - derived[name]) > 1e-6:
             fail("Params.%s is %.4f, layout.derive says %.4f" % (name, actual, derived[name]))
+    # The chamber walls hang from the clamp face down to CHAMBER_FLOOR_GAP, so the clamp face has to be higher.
+    if derived["ClampHeight"] <= layout.CHAMBER_FLOOR_GAP:
+        fail("ClampHeight %.2f isn't over CHAMBER_FLOOR_GAP %.2f, so the chamber walls can't be built" % (derived["ClampHeight"], layout.CHAMBER_FLOOR_GAP))
 
 
 def broken_features(doc):
@@ -604,6 +603,154 @@ def check_top_pads(top, frame, values, derived):
             fail("%s has no ceiling at PadPocketDepth (%.2f mm3 missing)" % (where, missing))
 
 
+def face_prism(outline, bottom, top, frame):
+    """A plate frame Part face extruded between plate heights bottom and top, placed in the case."""
+    solid = outline.copy()
+    solid.translate(Vector(0, 0, bottom))
+    solid = solid.extrude(Vector(0, 0, top - bottom))
+    solid.Placement = frame.multiply(solid.Placement)
+    return solid
+
+
+def runs(shape, frame, start, end):
+    """The lengths of the shape's solid runs along the line from start to end (plate frame points), in order."""
+    line = Part.makeLine(frame.multVec(Vector(*start)), frame.multVec(Vector(*end)))
+    origin = frame.multVec(Vector(*start))
+    edges = sorted(shape.common(line).Edges, key=lambda edge: min((vertex.Point - origin).Length for vertex in edge.Vertexes))
+    return [edge.Length for edge in edges]
+
+
+def check_knob(bottom, top, frame, values, derived):
+    # The knob opening is a round hole along the plate normal, concentric with KNOB, KNOB_GAP from the knob all around.
+    to_plate = frame.inverse()
+    normal = frame.Rotation.multVec(Vector(0, 0, 1))
+    radius = layout.KNOB_DIAMETER / 2 + layout.KNOB_GAP
+    walls = [
+        wall for wall in top.Faces
+        if isinstance(wall.Surface, Part.Cylinder) and abs(wall.Surface.Radius - radius) < 0.01 and abs(wall.Surface.Axis.dot(normal)) > 0.9999
+    ]
+    if not walls:
+        fail("Top has no %.2f mm knob opening" % (2 * radius))
+    for wall in walls:
+        center = to_plate.multVec(wall.Surface.Center)
+        offset = math.hypot(center.x - layout.KNOB[0], center.y - layout.KNOB[1])
+        if offset > 0.05:
+            fail("knob opening is %.3f mm off KNOB" % offset)
+    clamp, surface = derived["ClampHeight"], values["TopAbovePlate"]
+    near = top.common(slab(Point(*layout.KNOB).buffer(20), surface + 30, clamp - 1, frame))
+    volume = overlap(along(frame, *layout.KNOB, clamp - 0.5, surface - clamp + 1, radius - 0.02), near)
+    if volume > 0.01:
+        fail("knob opening isn't clear all the way through (%.2f mm3)" % volume)
+    # The plate stops when the tabs land on the gasket ledge, after knob_travel. They meet solid ledge, not only their pads.
+    travel = layout.knob_travel(values)
+    for side, tab in layout.tabs():
+        pressed = slab(tab, -travel - 0.05, -travel - 0.05 - values["PlateThickness"], frame)
+        # 3 mm2 of ledge under the 0.05 mm probe.
+        if overlap(pressed, bottom) < 0.15:
+            fail("%s tab at plate (%.1f, %.1f) doesn't reach solid ledge after %.2f mm" % (side, tab.centroid.x, tab.centroid.y, travel))
+    # Then the printed knob, pushed home on the shaft, stays KNOB_CLEARANCE from the top case.
+    fit = layout.knob_fit(values)
+    gap = along(frame, *layout.KNOB, surface + fit.seat - travel, layout.KNOB_HEIGHT, layout.KNOB_DIAMETER / 2).distToShape(near)[0]
+    print("knob: %.2f mm from the top case at the ledge stop" % gap)
+    if gap < layout.KNOB_CLEARANCE - 0.01:
+        fail("knob is %.2f mm from the top case at the ledge stop, needs %.1f" % (gap, layout.KNOB_CLEARANCE))
+    # The encoder (body, bushing, and knurled shaft) clears the top case at rest and with the plate pushed up to the tongues.
+    pcb = -values["PcbTop"]
+    for push in (0, values["TongueGap"] - 0.05):
+        body = slab(layout.encoder_cutout(), pcb + layout.ENCODER_MOUNTING + push, pcb + push, frame)
+        bushing = along(frame, *layout.KNOB, pcb + push, layout.ENCODER_BUSHING_TOP, layout.ENCODER_BUSHING_DIAMETER / 2)
+        shaft = along(frame, *layout.KNOB, pcb + push, layout.ENCODER_SHAFT_TIP, 3.0)
+        volume = overlap(body.fuse([bushing, shaft]), near)
+        if volume > 0.01:
+            fail("encoder touches Top %s (%.2f mm3)" % ("pushed up %.2f mm" % push if push else "at rest", volume))
+
+
+def check_indicators(top, frame, values, derived):
+    # Each icon sits over its LED, ICON_SKIN under the top (or through it, inlay), in its own light chamber. The chamber's
+    # walls hang from the clamp face to CHAMBER_FLOOR_GAP over the plate, and the case over the chamber is solid but for
+    # the icon, so light leaves only through it.
+    inlay = layout.INDICATOR_STYLE == "inlay"
+    clamp, floor, surface = derived["ClampHeight"], layout.CHAMBER_FLOOR_GAP, values["TopAbovePlate"]
+    icons = knob.placed_icons()
+    rooms = knob.chambers(icons)
+    block = box(*unary_union(rooms).bounds).buffer(layout.CHAMBER_WALL, join_style="mitre")
+    near = top.common(slab(block.buffer(5), surface + 1, floor - 1, frame))
+    to_plate = frame.inverse()
+    middle = (clamp + floor) / 2
+    x0, y0, x1, y1 = block.bounds
+    for name, icon, room, window, y in zip(knob.ICONS, icons, rooms, layout.indicator_windows(), layout.INDICATOR_YS):
+        where = "%s icon" % name
+        # Centered: the pocket's area centroid across and its bounding box's middle up and down, as icon_center.
+        pocket = slab(room, (clamp + surface) / 2 + 0.05, (clamp + surface) / 2 - 0.05, frame).cut(near)
+        pocket.transformShape(to_plate.toMatrix())
+        volume = sum(solid.Volume for solid in pocket.Solids)
+        if volume < 0.01:
+            fail("%s has no pocket" % where)
+            continue
+        center_x = sum(solid.CenterOfMass.x * solid.Volume for solid in pocket.Solids) / volume
+        center_y = pocket.BoundBox.Center.y
+        offset = math.hypot(center_x - layout.INDICATOR_X, center_y - y)
+        if offset > 0.05:
+            fail("%s is %.3f mm off its indicator position" % (where, offset))
+        if abs(volume / 0.1 - icon.Area) > 0.02 * icon.Area:
+            fail("%s pocket is %.2f mm2 across, the icon %.2f" % (where, volume / 0.1, icon.Area))
+        # The skin over a point well inside a stroke (or none, inlay).
+        inside = icon.makeOffset2D(-0.25).Vertexes[0].Point
+        spans = runs(near, frame, (inside.x, inside.y, clamp + 0.01), (inside.x, inside.y, surface + 1))
+        skin = spans[-1] if spans else 0.0
+        if abs(skin - (0 if inlay else layout.ICON_SKIN)) > 0.01:
+            fail("%s skin is %.2f mm, expected %.2f" % (where, skin, 0 if inlay else layout.ICON_SKIN))
+        if len(spans) > 1:
+            fail("%s pocket doesn't reach the clamp face" % where)
+        # The chamber and the light hole under it are open from the plate pocket up to the clamp face.
+        volume = overlap(slab(room.buffer(-0.02), clamp - 0.01, floor + 0.01, frame), near) + overlap(slab(window, clamp - 0.01, 0, frame), near)
+        if volume > 0.01:
+            fail("%s chamber or light hole isn't open (%.2f mm3)" % (where, volume))
+        # Its two side walls along plate x.
+        sides = runs(near, frame, (x0 - 2, y, middle), (x1 + 2, y, middle))
+        if len(sides) != 2 or min(sides) < layout.CHAMBER_WALL - 0.01:
+            fail("%s chamber's side walls are %s mm, need 2 of at least %.1f" % (where, ", ".join("%.2f" % wall for wall in sides), layout.CHAMBER_WALL))
+        if inlay:
+            plug = face_prism(knob.plug_face(name).translated(Vector(layout.INDICATOR_X, y, 0)), clamp, surface, frame)
+            volume = overlap(plug, near)
+            if volume > 0.01:
+                fail("%s plug doesn't fit its hole (%.2f mm3)" % (where, volume))
+    # The walls along plate y: in front, between the chambers, and behind.
+    walls = runs(near, frame, (layout.INDICATOR_X, y0 - 2, middle), (layout.INDICATOR_X, y1 + 2, middle))
+    print("indicators: chamber walls %s mm" % ", ".join("%.2f" % wall for wall in walls))
+    if len(walls) != len(rooms) + 1 or min(walls) < layout.CHAMBER_WALL - 0.01:
+        fail("chamber walls along the indicators are %s mm, need %d of at least %.1f" % (", ".join("%.2f" % wall for wall in walls), len(rooms) + 1, layout.CHAMBER_WALL))
+    # They stop CHAMBER_FLOOR_GAP over the plate, and nothing of the top case comes nearer it around them.
+    hanging = near.common(slab(block.buffer(1), clamp, -1, frame)).Vertexes
+    lowest = min((to_plate.multVec(vertex.Point).z for vertex in hanging), default=clamp)
+    if abs(lowest - floor) > 0.01:
+        fail("chamber walls stop %.2f mm over the plate, expected %.2f" % (lowest, floor))
+    # The case over the chambers and their walls is solid all the way up, but for the icons: no light reaches the key
+    # or knob openings, the encoder relief, or the other chambers.
+    holes = Part.makeCompound([face_prism(icon.makeOffset2D(0.05), clamp, surface + 1, frame) for icon in icons])
+    deck = slab(block.buffer(-0.02), surface - 0.05, clamp + 0.01, frame).cut(holes)
+    missing = deck.Volume - overlap(deck, near)
+    if missing > 0.01:
+        fail("the case over the light chambers isn't solid but for the icons (%.2f mm3 missing)" % missing)
+
+
+def check_strip(top, frame, values, derived):
+    # The case between F13's opening and the knob opening, along each indicator's y and KNOB's y, at the top surface
+    # (between the chamfers) and at mid-deck (beside the icon pockets). The runs that meet the openings are the strip's
+    # edges. The ones between them are inside the icons.
+    f13 = layout.KEY["F13"]
+    narrowest = math.inf
+    for height in (values["TopAbovePlate"] - 0.01, (derived["ClampHeight"] + values["TopAbovePlate"]) / 2):
+        for y in layout.INDICATOR_YS + (layout.KNOB[1],):
+            strips = runs(top, frame, (f13.x, y, height), (layout.KNOB[0], y, height))
+            edges = min(strips[0], strips[-1]) if strips else 0.0
+            narrowest = min(narrowest, edges)
+            if edges < layout.CNC_WALL - 0.01:
+                listed = ", ".join("%.2f" % strip for strip in strips)
+                fail("the case between F13's opening and the knob opening at plate y %.2f, height %.2f is %s mm, needs %.1f" % (y, height, listed, layout.CNC_WALL))
+    print("corner: %.2f mm between F13's opening and the knob opening at the narrowest" % narrowest)
+
+
 def hook_solids(values, derived):
     """Each hook tooth: the hook_tooth cross-section, HookWidth long."""
     y0, w0, y1, w1 = layout.hook_tooth(values)
@@ -660,7 +807,7 @@ def check_tuck(doc, bottom, top):
                     fail("%s overhangs %.1f degrees at case (%.1f, %.1f, %.1f)" % (label, math.degrees(math.asin(-normal.z)), point.x, point.y, point.z))
                     break
         print("tuck %s: steepest overhang %.1f degrees" % (label, math.degrees(math.asin(worst))))
-    footprint = Polygon([foot[:2] for _, foot, _ in layout.tuck_sections(param_values(doc.getObject("Params")))])
+    footprint = Polygon([foot[:2] for _, foot, _ in layout.tuck_sections(layout.param_values(doc.getObject("Params")))])
     # Printed PLA and the steel bar (densities in g/cm3); the plate and PCB count as FR4.
     materials = ((bottom, 1.24), (top, 1.24), (doc.getObject("Plate").Shape, 1.85), (doc.getObject("Pcb").Shape, 1.85), (doc.getObject("WeightBar").Shape, 7.85))
     # Compounds have no center of mass, so each solid counts on its own.
@@ -866,6 +1013,12 @@ def board_post_regions(values, derived, frame):
     ]
 
 
+def indicator_regions(values, derived, frame):
+    """The light chambers and their walls, from their bottoms up through the top, in the plate frame."""
+    x0, y0, x1, y1 = unary_union(knob.chambers(knob.placed_icons())).buffer(layout.CHAMBER_WALL, join_style="mitre").bounds
+    return [(frame, BoundBox(x0, y0, layout.CHAMBER_FLOOR_GAP, x1, y1, values["TopAbovePlate"]))]
+
+
 # Known CNC exceptions: (body, feature, checks, regions, reason). Each covers only its feature's own region, so a
 # sharp corner or thin wall anywhere else still fails.
 CNC_EXEMPTIONS = (
@@ -880,6 +1033,11 @@ CNC_EXEMPTIONS = (
         "tapped or self-tapped screw bosses: check_board holds their walls to MIN_POST_WALL instead",
     ),
     ("Top", "hook teeth", ("corner",), hook_tooth_regions, "the tooth's top face is an undercut and its ends meet the skirt sharp: hooks need a T-slot cutter or a separate tooth part"),
+    (
+        "Top", "lock indicators", ("corner", "wall"), indicator_regions,
+        "printed case only: the icons' skin, their sharp corners, and the chamber walls are under the CNC minimums. A CNC case "
+        "lights its icons another way (microperforation or a resin fill)",
+    ),
 )
 
 
@@ -1067,6 +1225,9 @@ def check_fit(doc, values, changed=None):
     check_housings(top, frame)
     check_screws(bottom, top, frame, values, derived)
     check_top_pads(top, frame, values, derived)
+    check_knob(bottom, top, frame, values, derived)
+    check_indicators(top, frame, values, derived)
+    check_strip(top, frame, values, derived)
     check_hooks(bottom, top, frame, values, derived)
     if changed is None or changed in REBUILD_ONLY["check_closing"]:
         check_closing(doc, values, derived)
@@ -1088,10 +1249,10 @@ def check_rebuild(doc, params):
         # Only what the checks under this change need is rebuilt: the halves just when the seams or the lap move.
         parts = layout.PRINTED_BODIES if name in REBUILD_ONLY["check_halves"] else ()
         rebuilt = [body for body in (doc.getObject(label) for label in BODIES + parts) if body is not None]
-        original = param_values(params)[name]
+        original = layout.param_values(params)[name]
         setattr(params, name, value)
         # The tucked form's tool shapes are plain shapes, so they don't follow Params on their own.
-        tucking.update_shapes(doc, param_values(params))
+        tucking.update_shapes(doc, layout.param_values(params))
         doc.recompute(rebuilt)
         prefix = "%s = %g: " % (name, value)
         broken = broken_features(doc)
@@ -1100,9 +1261,9 @@ def check_rebuild(doc, params):
         check_bodies(doc, prefix, parts)
         # The clearance checks under each change, with the failures listed under this line.
         print("rebuild check: " + prefix)
-        check_fit(doc, param_values(params), name)
+        check_fit(doc, layout.param_values(params), name)
         setattr(params, name, original)
-        tucking.update_shapes(doc, param_values(params))
+        tucking.update_shapes(doc, layout.param_values(params))
         doc.recompute(rebuilt)
 
 
@@ -1110,7 +1271,7 @@ def main():
     doc = FreeCAD.openDocument(os.path.join(HERE, "proto75-case.FCStd"))
     doc.recompute()
     params = doc.getObject("Params")
-    values = param_values(params)
+    values = layout.param_values(params)
     check_derived(params, values)
     check_features(doc)
     check_fit(doc, values)
