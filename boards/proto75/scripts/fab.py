@@ -22,8 +22,11 @@ SCHEMATIC = BOARD_DIR / "pcb" / "proto75.kicad_sch"
 OUT = BOARD_DIR / "build" / "fab"
 LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 
-# Degrees added to KiCad's rotation for JLCPCB, by LCSC part number. Their part library holds
-# these parts turned from KiCad's convention (checked against pin 1 in their placement preview).
+# JLCPCB's rotation offsets, by LCSC part number. Their part library holds these parts turned from
+# KiCad's convention (checked against pin 1 in their placement preview). A top part gets KiCad's rotation
+# plus the offset. A bottom part gets the offset minus KiCad's rotation: KiCad mirrors a bottom part,
+# while JLCPCB flips it over, so the two turn opposite ways there. The bottom offsets were first checked
+# on parts at 0 and 180 degrees, where both rules agree.
 JLCPCB_ROTATION = {
     # RP2040
     "C2040": 180,
@@ -35,9 +38,11 @@ JLCPCB_ROTATION = {
     "C7519": 90,
     # SK6812MINI-E
     "C5149201": 180,
-    # PEC11R-4215K-S0024. Unconfirmed: worked out from LCSC's EasyEDA footprint (A, C, and B along the bottom
-    # edge at rotation 0, where KiCad's has them along the left), not checked in the placement preview yet.
+    # PEC11R-4215K-S0024 (top). A, C, and B lie along the bottom edge of LCSC's footprint at rotation 0,
+    # where KiCad's has them along the left. Confirmed in the placement preview.
     "C7275025": 270,
+    # X1224WRS-04-LPV01 (bottom). Its pin 1 dot sat on the mounting pad corner in the preview without it.
+    "C528030": 180,
 }
 
 
@@ -150,7 +155,8 @@ def placement(designators):
                 continue
             x, y = centers.get(reference, (float(row["PosX"]), float(row["PosY"])))
             position = [reference, f"{x:.3f}mm", f"{y:.3f}mm", "Top" if row["Side"] == "top" else "Bottom"]
-            rotation = float(row["Rot"]) + JLCPCB_ROTATION.get(designators[reference], 0)
+            offset = JLCPCB_ROTATION.get(designators[reference], 0)
+            rotation = offset + float(row["Rot"]) if row["Side"] == "top" else offset - float(row["Rot"])
             jlcpcb.writerow([*position, f"{rotation % 360:g}"])
             placed.add(reference)
     raw.unlink()

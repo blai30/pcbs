@@ -136,18 +136,18 @@ After uploading the BOM and CPL, JLCPCB matches every line by its LCSC number. C
 
 ## Placement preview
 
-The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, U2 90, LEDs 180, encoder 270). All but the encoder's come from an earlier board that used the same parts on the bottom side. Check every part type:
+The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, U2 90, LEDs 180, J1 180, encoder 270). A bottom part gets the offset minus KiCad's rotation, a top part the offset plus it. The first preview, with the plus rule on the bottom too, turned every bottom part at 90 or 270 degrees around (U1, U2, U4, Q1, J1, and D1 to D82). Check every part type:
 
 - U1: the magenta dot sits at the silkscreen triangle (pin 1 at the QFN corner), and the leads line up with the pads
 - U2, U3, U4, U5, Q1: the magenta dot at the silkscreen triangle, and the leads sit on the pad columns (U4's body lies the long way between its two pad columns). U2 and U4 first: turned 180 degrees, U2 shorts 5 V to GND and U4 shorts 3.3 V to GND
 - U6: the magenta dot at the silkscreen triangle. It has no offset
-- J1: a top-entry header (the plug pushes straight onto the board face). Pins 1 to 4 at the front, open side toward the back, where the wires leave. This is a new part (X1224WRS-04-LPV01, C528030) with no offset. It's the part most likely to come in turned
+- J1: a top-entry header (the plug pushes straight onto the board face). Pins 1 to 4 at the front, open side toward the back, where the wires leave. This is a new part (X1224WRS-04-LPV01, C528030). Its 180 offset comes from the first preview
 - Y1: pin 1 at its silkscreen dot. It was on the top of the earlier board and is on the bottom here. Its offset is unchecked
 - Diodes: the stripe (cathode) faces the row line. D1 to D82 are at the same rotation. D83 (the encoder switch's diode) is turned 90 degrees from them
 - LEDs: "GND" sits on the pad next to the silkscreen triangle. All 85 have the same rotation here. The earlier board alternated them by row
 - Hotswap sockets: the two pins sit in the plated holes and both metal tabs sit on their pads
-- SW83 (encoder, top side): pins A, C, and B face the right board edge, the two switch pins face the left, and the shaft sits on the plate's knob position. Its 270 offset comes from LCSC's EasyEDA footprint and isn't checked yet
+- SW83 (encoder, top side): pins A, C, and B face the right board edge, the two switch pins face the left, and the shaft sits on the plate's knob position. Its 270 offset was right in the first preview
 - SW100 and SW101 (boot and reset, top side, under the spacebar): lined up with their 4 pads the same way as the footprint. 180 degrees is fine (it's a 2-terminal switch). 90 degrees shorts the switch closed. They have no offset. An earlier board (v1.0.0) was built with this same part on its top at rotation 0 and no offset
 - Resistors, capacitors: no polarity. A 90 degree turn on a 0402 would still show on the pads
 
-Rotations that aren't confirmed against JLCPCB's preview: SW83 (new part, offset 270), SW100 and SW101 (no offset, built that way on an earlier board's top, not seen in this board's preview), J1 (new part), Y1 (first time on the bottom), the LEDs (a different rotation phase than the earlier board, same offset), and the diodes (270 here, 0 for D83, 90 and 180 on the earlier board). Everything else uses an offset checked on the earlier board's bottom side.
+After uploading the new CPL, check that every pin 1 dot sits on its silkscreen triangle again, U1, U2, U4, Q1, J1, and a few diodes first.
