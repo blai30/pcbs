@@ -412,13 +412,6 @@ def check_foam_file(values):
         fail("the case foam DXF is stale (%.0f mm2, foam.py makes %.0f mm2): run foam.py" % (dxf.Area, outline.Area))
 
 
-def bar_filler_solid(values, derived):
-    """The printed weight bar filler in place, on the bar."""
-    filler = knob.bar_filler(values, values["BarLength"])
-    filler.translate(Vector((derived["CaseWidth"] - values["BarLength"]) / 2, 0, 0))
-    return filler
-
-
 def check_foam(bottom, frame, values, derived):
     # The case foam (foam.case_foam) lies on the floor up to FoamPreload over the socket bottoms, and fits the bottom case.
     # It's open over the daughterboard pocket, J1 and its plug, the encoder's leads, and the cable's slack bay.
@@ -454,7 +447,7 @@ def check_foam(bottom, frame, values, derived):
     # Every socket keeps FOAM_COVERAGE of foam under it with floor or the bar filler under that (a thin layer just under
     # the floor plane), except the ones the cable slot or the daughterboard pocket crosses.
     layer = slab(box(*layout.cavity_bounds()), floor - 0.05, floor - 0.15, frame)
-    support = Part.makeCompound([bottom.common(layer), bar_filler_solid(values, derived).common(layer)])
+    support = Part.makeCompound([bottom.common(layer), knob.bar_filler(values).common(layer)])
     exempt = FOAM_EXEMPT[layout.DAUGHTERBOARD]
     bare = []
     for key, socket in zip(layout.KEYS, layout.sockets()):
@@ -492,11 +485,26 @@ def check_weight_bar(doc, bottom, values, derived):
     volume = overlap(bar.Shape, bottom)
     if volume > 0.01:
         fail("WeightBar touches Bottom (%.2f mm3)" % volume)
-    filler = bar_filler_solid(values, derived)
+    filler = knob.bar_filler(values)
     for label, shape in (("Bottom", bottom), ("WeightBar", bar.Shape)):
         volume = overlap(filler, shape)
         if volume > 0.01:
             fail("bar filler touches %s (%.2f mm3)" % (label, volume))
+    # The finger notches are open from BAR_NOTCH_DEPTH under the bar's top up through the floor and the filler, with
+    # CNC_WALL of solid case under them outside the pocket.
+    notch_bottom = values["FloorMin"] + values["BarThickness"] - layout.BAR_NOTCH_DEPTH
+    front = derived["BarFrontY"]
+    pocket = box(0, front, derived["CaseWidth"], front + values["BarWidth"] + 2 * layout.BAR_CLEARANCE)
+    for notch in layout.bar_notches(values):
+        room = prism(notch.buffer(-0.05), notch_bottom + 0.05, 60)
+        for label, shape in (("Bottom", bottom), ("the bar filler", filler)):
+            volume = overlap(room, shape)
+            if volume > 0.01:
+                fail("bar notch at case Y %.1f isn't open through %s (%.2f mm3)" % (notch.centroid.y, label, volume))
+        under = prism(notch.difference(pocket).buffer(-0.05), notch_bottom - layout.CNC_WALL, notch_bottom - 0.05)
+        missing = under.Volume - overlap(under, bottom)
+        if missing > 0.01:
+            fail("bar notch at case Y %.1f has less than CNC_WALL under it (%.2f mm3 missing)" % (notch.centroid.y, missing))
     # The pocket's front edge is where the floor meets it. The bar's top sits BAR_CLEARANCE under it.
     x, y = derived["CaseWidth"] / 2 + 50, derived["BarFrontY"] - 0.01
     heights = [vertex.Point.z for vertex in bottom.common(Part.makeLine(Vector(x, y, -1), Vector(x, y, 80))).Vertexes]

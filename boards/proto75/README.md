@@ -399,7 +399,7 @@ Print these slices before the full case, in this order:
 
 ## Assembly
 
-Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar and its filler, lay in the case foam, stick the pads into their pockets, and stick on the feet. Glue the light pipes into the plate's light holes (a dab each).
+Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar and its filler, lay in the case foam, stick the pads into their pockets, and stick on the feet. Glue the light pipes into the plate's light holes (a dab each). The filler and the bar lift out by the two finger notches near the bar's right end (filler first).
 
 1. Plug the cable into the daughterboard, then screw the daughterboard in.
 2. Fit the stabilizers, then the plate foam, then the switches, with the PCB flat on a table.

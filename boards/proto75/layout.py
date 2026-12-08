@@ -1283,6 +1283,26 @@ def bar_filler_profile(values):
     return Polygon([(front, bottom), (back, bottom), (back, floor_z(values, back)), (front, floor_z(values, front))])
 
 
+# Finger notches for lifting the bar out: one on each of the pocket's long edges at plate x BAR_NOTCH_X, BAR_NOTCH_WIDTH
+# wide, reaching BAR_NOTCH_REACH out into the floor and as far into the filler, down to BAR_NOTCH_DEPTH under the bar's
+# top. BAR_NOTCH_X is the one spot along the back edge where neither notch takes floor or filler from under a socket.
+BAR_NOTCH_X = 285.15
+BAR_NOTCH_WIDTH = 18.0
+BAR_NOTCH_REACH = 3.0
+BAR_NOTCH_DEPTH = 2.0
+BAR_NOTCH_RADIUS = 2.5
+
+
+def bar_notches(values):
+    """The finger notches in plan (case X and Y), on the pocket's front edge, then its back edge."""
+    derived = derive(values)
+    x = BAR_NOTCH_X + derived["PlateX0"]
+    front = derived["BarFrontY"]
+    back = front + values["BarWidth"] + 2 * BAR_CLEARANCE
+    half = BAR_NOTCH_WIDTH / 2
+    return [rounded_box(x - half, edge - BAR_NOTCH_REACH, x + half, edge + BAR_NOTCH_REACH, BAR_NOTCH_RADIUS) for edge in (front, back)]
+
+
 # Printed bottom halves join with a lap joint across the seam, in this plate frame y band (behind the
 # weight bar, ahead of the daughterboard pocket). Two M3 screws go down from the floor top into inserts.
 LAP_HALF_LENGTH = 8.0

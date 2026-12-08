@@ -407,6 +407,17 @@ def add_bar_pocket(body, values):
     )
     builder.build(sketch)
     add_pocket(body, "BarPocket", sketch, "Params.BarLength + %g mm" % (2 * layout.BAR_CLEARANCE), symmetric=True)
+    # The finger notches on the pocket's long edges, cut up from BAR_NOTCH_DEPTH under the bar's top through the floor.
+    bottom = "Params.FloorMin + Params.BarThickness - %g mm" % layout.BAR_NOTCH_DEPTH
+    sketch = add_sketch(body, "BarNotchesSketch", origin_feature(body, "XY_Plane"), z=bottom)
+    builder = SketchBuilder()
+    x = "Params.PlateX0 + %g mm" % layout.BAR_NOTCH_X
+    for notch, edge in zip(layout.bar_notches(values), ("Params.BarFrontY", "Params.BarFrontY + Params.BarWidth + %g mm" % clearance)):
+        x0, y0, x1, y1 = notch.bounds
+        builder.rounded_rectangle(((x0 + x1) / 2, (y0 + y1) / 2), x1 - x0, y1 - y0, layout.BAR_NOTCH_RADIUS, center_exprs=(x, edge))
+    builder.build(sketch)
+    rise = "(Params.BarWidth + %g mm) * tan(Params.TypingAngle)" % (clearance + layout.BAR_NOTCH_REACH)
+    add_pocket(body, "BarNotches", sketch, "%g mm + %s + 1 mm" % (layout.BAR_NOTCH_DEPTH + layout.BAR_CLEARANCE, rise), reversed=True)
 
 
 def rounded_face(center, width, depth, radius):

@@ -291,6 +291,40 @@ def test_weight_bar():
     assert VALUES["BarLength"] / layout.BAR_FILLER_PIECES <= 256
 
 
+def test_bar_notches():
+    # A finger notch on each of the bar pocket's long edges, at the same x: BAR_NOTCH_WIDTH wide, BAR_NOTCH_REACH out from
+    # the edge (and as far into the filler), down to BAR_NOTCH_DEPTH under the bar's top.
+    close(layout.BAR_NOTCH_WIDTH, 18.0)
+    close(layout.BAR_NOTCH_REACH, 3.0)
+    close(layout.BAR_NOTCH_DEPTH, 2.0)
+    assert layout.BAR_NOTCH_RADIUS >= layout.CNC_RADIUS
+    front = DERIVED["BarFrontY"]
+    back = front + VALUES["BarWidth"] + 2 * layout.BAR_CLEARANCE
+    notches = layout.bar_notches(VALUES)
+    assert len(notches) == 2
+    for notch, edge in zip(notches, (front, back)):
+        x0, y0, x1, y1 = notch.bounds
+        close((x0 + x1) / 2, layout.BAR_NOTCH_X + DERIVED["PlateX0"])
+        close(x1 - x0, layout.BAR_NOTCH_WIDTH)
+        close(y0, edge - layout.BAR_NOTCH_REACH)
+        close(y1, edge + layout.BAR_NOTCH_REACH)
+        # Inside the bar's length, clear of the daughterboard pocket and the bosses.
+        assert x0 >= (DERIVED["CaseWidth"] - VALUES["BarLength"]) / 2 + 5
+        assert x1 <= (DERIVED["CaseWidth"] + VALUES["BarLength"]) / 2 - 5
+        room = translate(layout.daughterboard().room(), *layout.board_center(VALUES))
+        assert notch.distance(room) >= layout.CNC_WALL
+        # On the floor plane, no socket loses floor or filler under it (the plate y of a case Y on the floor).
+        angle = math.radians(VALUES["TypingAngle"])
+        plate_y0, plate_y1 = ((y - DERIVED["PlateY0"] - DERIVED["FloorDepth"] * math.sin(angle)) / math.cos(angle) for y in (y0, y1))
+        plan = box(x0 - DERIVED["PlateX0"], plate_y0, x1 - DERIVED["PlateX0"], plate_y1)
+        assert plan.distance(unary_union(layout.sockets())) >= layout.SOCKET_MARGIN
+        bosses = unary_union([Point(screw.x, screw.y).buffer(VALUES["BossDiameter"] / 2) for screw in layout.screws()])
+        assert plan.distance(bosses) >= layout.CNC_WALL
+    # The notch floor sits BAR_NOTCH_DEPTH under the bar's top, with CNC_WALL over the pocket's floor level.
+    bottom = VALUES["FloorMin"] + VALUES["BarThickness"] - layout.BAR_NOTCH_DEPTH
+    assert bottom >= VALUES["FloorMin"] + layout.CNC_WALL
+
+
 def test_screw_stack():
     # Boss rims stay clear of the PCB at the ledge stop. No bottom-side part reaches over a boss.
     rim = DERIVED["BossTopW"] + layout.SPACER_SEAT_DEPTH

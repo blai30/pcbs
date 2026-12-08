@@ -184,20 +184,25 @@ def printed_pipes(values):
     return Part.makeCompound(solids)
 
 
-def bar_filler(values, length):
-    """The weight bar filler (layout.bar_filler_profile) in case Y and Z, length long from x 0."""
-    wire = Part.makePolygon([Vector(0, y, z) for y, z in layout.bar_filler_profile(values).exterior.coords])
-    return Part.Face(wire).extrude(Vector(length, 0, 0))
+def bar_filler(values):
+    """The weight bar filler (layout.bar_filler_profile) in place on the bar, with the finger notches cut out."""
+    start = (layout.derive(values)["CaseWidth"] - values["BarLength"]) / 2
+    wire = Part.makePolygon([Vector(start, y, z) for y, z in layout.bar_filler_profile(values).exterior.coords])
+    filler = Part.Face(wire).extrude(Vector(values["BarLength"], 0, 0))
+    for notch in layout.bar_notches(values):
+        filler = filler.cut(part_face(notch).extrude(Vector(0, 0, 50)))
+    return filler
 
 
 def printed_filler(values):
-    """The bar filler's pieces side by side."""
-    length = values["BarLength"] / layout.BAR_FILLER_PIECES
+    """The bar filler cut into BAR_FILLER_PIECES pieces along its length, side by side."""
+    filler = bar_filler(values)
+    bounds = filler.BoundBox
+    length = bounds.XLength / layout.BAR_FILLER_PIECES
     solids = []
     for i in range(layout.BAR_FILLER_PIECES):
-        piece = bar_filler(values, length)
-        bounds = piece.BoundBox
-        piece.translate(Vector(-bounds.XMin, i * (bounds.YLength + 5) - bounds.YMin, -bounds.ZMin))
+        piece = filler.common(Part.makeBox(length, bounds.YLength + 2, bounds.ZLength + 2, Vector(bounds.XMin + i * length, bounds.YMin - 1, bounds.ZMin - 1)))
+        piece.translate(Vector(-bounds.XMin - i * length, i * (bounds.YLength + 5) - bounds.YMin, -bounds.ZMin))
         solids.append(piece)
     return Part.makeCompound(solids)
 
