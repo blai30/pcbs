@@ -144696,6 +144696,18 @@
 			(justify top mirror)
 		)
 	)
+	(gr_text "Brian Lai 2026"
+		(at 157.5 198.2 0)
+		(layer "B.SilkS")
+		(uuid "28259f58-4aa9-4723-8b40-df10105e230a")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.225)
+			)
+			(justify top mirror)
+		)
+	)
 	(segment
 		(start 198.95 183.47)
 		(end 198.717 184.339)
