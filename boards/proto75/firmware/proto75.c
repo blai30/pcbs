@@ -5,6 +5,9 @@
 #include "ws2812.h"
 #include "analog.h"
 #include "led_power.h"
+#ifdef VIA_ENABLE
+#    include "via.h"
+#endif
 
 // analogReadPin returns 0 to 1023 on RP2040 (10-bit default).
 #define ADC_MAX_COUNT 1023
@@ -42,6 +45,9 @@ enum daughterboard {
 
 static const uint32_t budget_caps_ua[DAUGHTERBOARD_COUNT] = {950000, 1300000, 450000};
 
+// VIA's value ID for the daughterboard dropdown, on the custom channel.
+#define VIA_DAUGHTERBOARD_ID 1
+
 static uint8_t  daughterboard    = DAUGHTERBOARD_C5_JST;
 static uint32_t budget_ua        = 950000;
 static uint32_t sense_average    = 0;
@@ -56,7 +62,7 @@ static bool     gauge_held       = false;
 static uint16_t indicators_shown = INDICATORS_STALE;
 
 // Unknown values fall back to the default board.
-__attribute__((unused)) static void set_daughterboard(uint8_t value) {
+static void set_daughterboard(uint8_t value) {
     daughterboard = value < DAUGHTERBOARD_COUNT ? value : DAUGHTERBOARD_C5_JST;
 }
 
@@ -217,6 +223,15 @@ void keyboard_pre_init_kb(void) {
     keyboard_pre_init_user();
 }
 
+// A fresh EEPROM block reads as zeros: C5 JST.
+void keyboard_post_init_kb(void) {
+    uint8_t stored = DAUGHTERBOARD_C5_JST;
+    eeconfig_read_kb_datablock(&stored, 0, sizeof(stored));
+    set_daughterboard(stored);
+    budget_ua = budget_caps_ua[daughterboard];
+    keyboard_post_init_user();
+}
+
 void housekeeping_task_kb(void) {
     static bool     fault_low      = false;
     static uint32_t fault_low_time = 0;
@@ -250,3 +265,29 @@ void suspend_wakeup_init_kb(void) {
     suspended = false;
     suspend_wakeup_init_user();
 }
+
+#ifdef VIA_ENABLE
+// The Daughterboard dropdown in VIA's Lighting menu. data is [command, channel, value ID, value].
+void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
+    uint8_t *command_id = &data[0];
+    uint8_t *value      = &data[3];
+    if (data[1] != id_custom_channel || data[2] != VIA_DAUGHTERBOARD_ID) {
+        *command_id = id_unhandled;
+        return;
+    }
+    switch (*command_id) {
+        case id_custom_set_value:
+            set_daughterboard(*value);
+            break;
+        case id_custom_get_value:
+            *value = daughterboard;
+            break;
+        case id_custom_save:
+            eeconfig_update_kb_datablock(&daughterboard, 0, sizeof(daughterboard));
+            break;
+        default:
+            *command_id = id_unhandled;
+            break;
+    }
+}
+#endif
