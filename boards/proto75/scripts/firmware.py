@@ -189,7 +189,7 @@ def _flat(value):
 def dump(value, indent=0):
     """JSON the way keyboard.json is written: containers of plain values on one line when they fit."""
     inline = json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
-    if _flat(value) and len(inline) <= MAX_INLINE:
+    if not isinstance(value, (dict, list)) or (_flat(value) and len(inline) <= MAX_INLINE):
         return inline
     inner = " " * (indent + INDENT)
     if isinstance(value, dict):

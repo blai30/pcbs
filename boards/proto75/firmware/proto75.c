@@ -61,9 +61,10 @@ static uint32_t power_on_time    = 0;
 static bool     gauge_held       = false;
 static uint16_t indicators_shown = INDICATORS_STALE;
 
-// Unknown values fall back to the default board.
+// Unknown values fall back to the default board. The new budget applies on the next frame.
 static void set_daughterboard(uint8_t value) {
     daughterboard = value < DAUGHTERBOARD_COUNT ? value : DAUGHTERBOARD_C5_JST;
+    budget_ua     = budget_caps_ua[daughterboard];
 }
 
 static void frame_set_color(int index, uint8_t red, uint8_t green, uint8_t blue) {
@@ -228,7 +229,6 @@ void keyboard_post_init_kb(void) {
     uint8_t stored = DAUGHTERBOARD_C5_JST;
     eeconfig_read_kb_datablock(&stored, 0, sizeof(stored));
     set_daughterboard(stored);
-    budget_ua = budget_caps_ua[daughterboard];
     keyboard_post_init_user();
 }
 

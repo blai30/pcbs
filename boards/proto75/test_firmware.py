@@ -79,6 +79,9 @@ def test_via_keymap():
 def test_dump():
     text = firmware.dump({"a": [1, 2], "b": {"c": {"d": True}}, "e": [{"f": "\u2191"}]})
     assert text == '{\n    "a": [1, 2],\n    "b": {\n        "c": {"d": true}\n    },\n    "e": [\n        {"f": "\u2191"}\n    ]\n}'
+    # Scalars stay inline however long they are.
+    long = {"a": "x" * 150}
+    assert json.loads(firmware.dump(long)) == long
 
 
 def test_files_current():
