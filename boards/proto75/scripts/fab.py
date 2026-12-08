@@ -41,6 +41,9 @@ JLCPCB_ROTATION = {
     # PEC11R-4215K-S0024 (top). A, C, and B lie along the bottom edge of LCSC's footprint at rotation 0,
     # where KiCad's has them along the left. Confirmed in the placement preview.
     "C7275025": 270,
+    # X322512MSB4SI crystal (bottom). Its pin 1 dot sat on pin 3 in the preview without it. Either way works
+    # (pins 1 and 3 are the crystal, 2 and 4 both GND), but this matches the silkscreen.
+    "C9002": 180,
     # X1224WRS-04-LPV01 (bottom). Its pin 1 dot sat on the mounting pad corner in the preview without it.
     "C528030": 180,
 }

@@ -136,7 +136,7 @@ After uploading the BOM and CPL, JLCPCB matches every line by its LCSC number. C
 
 ## Placement preview
 
-The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, U2 90, LEDs 180, J1 180, encoder 270). A bottom part gets the offset minus KiCad's rotation, a top part the offset plus it. The first preview, with the plus rule on the bottom too, turned every bottom part at 90 or 270 degrees around (U1, U2, U4, Q1, J1, and D1 to D82). Check every part type:
+The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (or a "GND" label on the LEDs) and the board's pin 1 as a black silkscreen triangle. JLCPCB's part library doesn't always match KiCad's rotations. The offsets are in `JLCPCB_ROTATION` in `fab.py` (RP2040 180, regulator 90, flash 90, U2 90, LEDs 180, J1 180, Y1 180, encoder 270). A bottom part gets the offset minus KiCad's rotation, a top part the offset plus it. The first preview, with the plus rule on the bottom too, turned every bottom part at 90 or 270 degrees around (U1, U2, U4, Q1, J1, and D1 to D82). Check every part type:
 
 - U1: the magenta dot sits at the silkscreen triangle (pin 1 at the QFN corner), and the leads line up with the pads
 - U2, U3, U4, U5, Q1: the magenta dot at the silkscreen triangle, and the leads sit on the pad columns (U4's body lies the long way between its two pad columns). U2 and U4 first: turned 180 degrees, U2 shorts 5 V to GND and U4 shorts 3.3 V to GND
