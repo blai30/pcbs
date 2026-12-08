@@ -81,7 +81,7 @@ Turn on the PCB Assembly switch.
 | PCBA Type | Standard | Default is Economic for some sizes. Standard has no part limits |
 | Assembly Side | Both Sides | Default is Top Side. 371 SMT parts are on the bottom. The top has 2 SMT parts (the boot and reset buttons, SW100 and SW101) and the through-hole encoder (SW83). Standard PCBA does SMT and THT on both sides |
 | PCBA Qty | 5 | Default. Each extra board adds its parts and soldering (setup, stencil, and extended part fees are once per order) |
-| Edge Rails/Fiducials | No | Default is Added by JLCPCB. The board keeps 5 mm clear on both long edges. JLCPCB can assemble it without rails. The board has its own fiducials, three per side (FID1 to FID3 on the bottom, FID4 to FID6 on the top) |
+| Edge Rails/Fiducials | Added by Customer | Default is Added by JLCPCB, which adds two 5 mm rails (316.32 x 137.71 mm). There is no "No" option. The board keeps 5 mm clear on both long edges. JLCPCB can assemble it without rails. The board has its own fiducials, three per side (FID1 to FID3 on the bottom, FID4 to FID6 on the top) |
 | Confirm Parts Placement | Yes | Default is No. Check the placement preview before production (see below) |
 | Stencil Storage | No | Default |
 | Fixture Storage | No | Default |
