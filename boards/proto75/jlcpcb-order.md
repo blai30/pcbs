@@ -8,7 +8,7 @@ Upload from `build/fab/` (run `scripts/fab.py` first):
 - `proto75-bom-jlcpcb.csv`: BOM, after "Next" with assembly turned on
 - `proto75-cpl-jlcpcb.csv`: placement (centroid) file, same step as the BOM. It has JLCPCB's rotation offsets (`JLCPCB_ROTATION` in `fab.py`)
 
-The plate is a separate order. `plate.py` writes its Gerbers.
+The plate is a separate order in the same cart (see [Switch plate](#switch-plate)). `plate.py` writes its Gerbers.
 
 ## PCB
 
@@ -151,3 +151,28 @@ The preview shows each part on the board, with JLCPCB's pin 1 as a magenta dot (
 - Resistors, capacitors: no polarity. A 90 degree turn on a 0402 would still show on the pads
 
 After uploading the new CPL, check that every pin 1 dot sits on its silkscreen triangle again, U1, U2, U4, Q1, J1, and a few diodes first.
+
+## Switch plate
+
+The FR4 plate is a second PCB order with no assembly, added to the same cart. Upload `build/proto75-plate-gerbers.zip` on a new quote page. It's a plain plate with no copper, ordered as the cheapest board that fits. Every field not listed stays at its default.
+
+| Field | Set to | Notes |
+| --- | --- | --- |
+| Layers | 1 | Read from the Gerbers (top copper and mask only) |
+| Dimensions | 327.38 x 136.88 mm | Read from the Gerbers. The outline includes the gasket tabs |
+| PCB Qty | 5 | Default. 5 is the minimum |
+| PCB Thickness | 1.6mm | Default. The case is built for 1.6 mm FR4 |
+| PCB Color | White | Default is Green. Any color works. It shows between the keycaps |
+| Surface Finish | Whichever is cheapest | There's no copper to finish |
+| Confirm Production file | Yes | Default is No. Check that every cutout and slot is there |
+| Mark on PCB | Remove Mark | Default |
+| PCB Remark | Paste the text below | Empty by default |
+| PCB Assembly | Off | Default |
+
+PCB Remark (the box takes 200 characters, this is 183):
+
+```
+Keyboard switch plate, no copper. Please mill every Edge.Cuts cutout, including the 1 mm slots. The 1.1 mm webs beside the stabilizer cutouts are intended. Please produce as designed.
+```
+
+The underside may come without solder mask (bare FR4) on a 1-layer board. It faces the PCB and doesn't show.
