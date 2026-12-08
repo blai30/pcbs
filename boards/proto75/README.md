@@ -8,7 +8,7 @@ Proto75 (placeholder name) is a 75% keyboard built from scratch, with a plate ga
 
 1. Layout, plate, and case: built
 2. PCB: built
-3. Firmware: QMK and VIA, for the GPIO map in [Controller](#controller) and the LED budget of each daughterboard
+3. Firmware: built (QMK and VIA, see [firmware/readme.md](firmware/readme.md))
 
 Everything is built from one shared layout file. The code is the source of truth.
 
@@ -43,9 +43,10 @@ The key area is 314.3 x 123.8 mm. The spot above Insert has no key. The knob sit
 - `scripts/check_pcb.py`: checks the board against `layout.py` and the fab rules, before or after routing
 - `scripts/fab.py`: writes the JLCPCB Gerbers, BOM, and placement file to `build/fab/`
 - `scripts/foam.py`: writes the plate foam and case foam cut files (one case foam per daughterboard) to `build/foam/`
+- `firmware/`: QMK keyboard folder and VIA definition (`proto75-via.json`)
+- `scripts/firmware.py`: writes the firmware's LED layout, key layout, and VIA keymap from `layout.py`, `matrix.json`, and the board's LED chain
+- `test_firmware.py`: checks them
 - `jlcpcb-order.md`: every field on JLCPCB's order form, and what to check in the placement preview
-
-The `firmware/` folder comes in step 3.
 
 ## Building
 
@@ -105,6 +106,13 @@ Fab files and foam:
 ```
 
 `fab.py` writes the zipped Gerbers and drill files, the BOM, and the placement file to `build/fab/`. It reads the LCSC numbers from the schematic and stops with an error naming any part without one. [jlcpcb-order.md](jlcpcb-order.md) walks through the order form. `foam.py` writes `build/foam/` DXFs: the plate foam (between the plate and the PCB) and a case foam for each daughterboard (`proto75-case-foam-c5.dxf` and `proto75-case-foam-s1.dxf`, on the floor, with openings for the bosses, J1's plug, the cable slot and slack bay, and the encoder's leads). `check.py` builds the case foam with `foam.py`'s code and fails if the DXF doesn't match it. Run `foam.py` before it.
+
+Firmware layouts and checks:
+
+```sh
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/firmware.py
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/test_firmware.py
+```
 
 Case model. It needs the FreeCAD 26.3 GUI and leaves the model open when done. Close the model in FreeCAD first. Rerunning overwrites any changes made in FreeCAD.
 
@@ -314,7 +322,7 @@ VBUS comes in on J1 and goes through the reverse block to VCC. The regulator mak
 | C5 Molex | Pico-EZmate, 1.5 A per contact | about 1.3 A |
 | S1 | 0.5 A polyfuse | about 450 mA |
 
-The C5's own polyfuse holds 1.5 A. The firmware can't tell which daughterboard is plugged in. The budget is a setting, and it comes in step 3.
+The C5's own polyfuse holds 1.5 A. The firmware can't tell which daughterboard is plugged in. The budget is the Daughterboard setting in VIA.
 
 LED_5V leaves the controller on two feeds: one along the front band to the left side, and one straight into the right half. The worst LED drop (1 oz copper, even load over the 82 key LEDs):
 
