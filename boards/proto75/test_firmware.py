@@ -81,6 +81,20 @@ def test_dump():
     assert text == '{\n    "a": [1, 2],\n    "b": {\n        "c": {"d": true}\n    },\n    "e": [\n        {"f": "\u2191"}\n    ]\n}'
 
 
+def test_files_current():
+    with open(firmware.KEYBOARD_JSON, encoding="utf-8") as file:
+        keyboard = json.load(file)
+    assert keyboard["rgb_matrix"]["layout"] == RGB_LAYOUT
+    assert keyboard["layouts"]["LAYOUT"]["layout"] == KEY_LAYOUT
+    with open(firmware.VIA_JSON, encoding="utf-8") as file:
+        assert json.load(file)["layouts"]["keymap"] == VIA_KEYMAP
+    # The generator writes exactly what's committed (formatting included).
+    for path in (firmware.KEYBOARD_JSON, firmware.VIA_JSON):
+        with open(path, encoding="utf-8", newline="") as file:
+            text = file.read()
+        assert text == firmware.dump(json.loads(text)) + "\n", path
+
+
 for name, test in sorted(globals().items()):
     if name.startswith("test_"):
         test()
