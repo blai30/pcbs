@@ -1,15 +1,15 @@
-"""The printed knob, its fit coupon, the skin coupon, and the inlay plugs as Part solids, and the indicator icons the
-case shares.
+"""The printed knob, its fit coupon, the skin coupon, the inlay plugs, the light pipes, and the weight bar filler as Part
+solids, and the indicator icons the case shares.
 
 export.py exports the parts and render.py renders them. Each part is built in its print orientation: the knob, the
-fit coupon, and the plugs top face down, the skin coupon skin down.
+fit coupon, and the plugs top face down, the skin coupon skin down, the light pipes head down, and the bar filler's
+pieces on their flat bottoms.
 """
 
 import math
 
 import Part
 from FreeCAD import Vector
-from shapely import box
 
 import layout
 
@@ -34,47 +34,21 @@ SKIN_TEST_THICKNESS = 2.0
 # The icons sit this far behind the tile's center, the A's dots this far in front of it.
 SKIN_TEST_ICON_Y = 1.0
 SKIN_TEST_DOT_Y = -3.5
-# Caps, Num, and Scroll, in INDICATOR_YS order. The letters come from ICON_FONT.
-ICONS = ("caps", "num", "scroll")
-ICON_LETTERS = {"caps": "A", "num": "1"}
 # The inlay plugs are this much smaller than their holes all around, for the glue.
 INLAY_CLEARANCE = 0.05
-# The plugs print in a row, this far apart.
+# The plugs and the light pipes print in a row, this far apart.
 PLUG_PITCH = 7.0
-# Each light chamber reaches this far past its icon and light hole, so none of its walls lines up with an icon's edge.
-CHAMBER_MARGIN = 0.25
-# The down arrow, as fractions of ICON_HEIGHT: its shaft width, head width, and head height.
-ARROW_SHAFT = 0.24
-ARROW_HEAD_WIDTH = 0.84
-ARROW_HEAD_HEIGHT = 0.48
 
 
-def arrow_face():
-    """The down arrow, ICON_HEIGHT tall, centered on the origin."""
-    half = layout.ICON_HEIGHT / 2
-    shaft, head = ARROW_SHAFT * layout.ICON_HEIGHT / 2, ARROW_HEAD_WIDTH * layout.ICON_HEIGHT / 2
-    neck = -half + ARROW_HEAD_HEIGHT * layout.ICON_HEIGHT
-    points = [(-shaft, half), (shaft, half), (shaft, neck), (head, neck), (0, -half), (-head, neck), (-shaft, neck), (-shaft, half)]
-    return Part.Face(Part.makePolygon([Vector(x, y, 0) for x, y in points]))
-
-
-def icon_center(face):
-    """Where an icon is centered: its area centroid across (so the 1's stem lines up with the others), its bounding
-    box's middle up and down."""
-    return Vector(face.CenterOfMass.x, face.BoundBox.Center.y, 0)
+def part_face(polygon):
+    """A shapely polygon (holes included) as a Part face on the XY plane."""
+    wires = [Part.makePolygon([Vector(x, y, 0) for x, y in ring.coords]) for ring in [polygon.exterior, *polygon.interiors]]
+    return Part.makeFace(wires, "Part::FaceMakerBullseye")
 
 
 def icon_face(name):
-    """An indicator icon's outline on the XY plane, read from above (+Z) with y toward the back. It's ICON_HEIGHT tall,
-    with its icon_center on the origin."""
-    if name == "scroll":
-        face = arrow_face()
-    else:
-        wires = Part.makeWireString(ICON_LETTERS[name], layout.ICON_FONT, 10.0, 0)
-        face = Part.Face([wire for character in wires for wire in character], "Part::FaceMakerBullseye")
-        face.scale(layout.ICON_HEIGHT / face.BoundBox.YLength)
-    face.translate(-icon_center(face))
-    return face
+    """An indicator icon's outline (layout.icon_shape) on the XY plane, read from above (+Z) with y toward the back."""
+    return part_face(layout.icon_shape(name))
 
 
 def inlay_face(name):
@@ -88,23 +62,11 @@ def placed_icons():
     to Scroll."""
     shape = inlay_face if layout.INDICATOR_STYLE == "inlay" else icon_face
     faces = []
-    for name, y in zip(ICONS, layout.INDICATOR_YS):
+    for name, y in zip(layout.ICONS, layout.INDICATOR_YS):
         face = shape(name)
         face.translate(Vector(layout.INDICATOR_X, y, 0))
         faces.append(face)
     return faces
-
-
-def chambers(faces):
-    """Each icon's light chamber outline (shapely, plate frame): a box around the icon and its light hole, CHAMBER_MARGIN
-    larger."""
-    result = []
-    for face, window in zip(faces, layout.indicator_windows()):
-        bounds = face.BoundBox
-        x0, y0, x1, y1 = window.bounds
-        outline = box(min(bounds.XMin, x0), min(bounds.YMin, y0), max(bounds.XMax, x1), max(bounds.YMax, y1))
-        result.append(outline.buffer(CHAMBER_MARGIN, join_style="mitre"))
-    return result
 
 
 def knob_body(height):
@@ -192,16 +154,60 @@ def plugs(values):
     underside over the plate (ClampHeight) up to its top surface."""
     thickness = values["TopAbovePlate"] - layout.derive(values)["ClampHeight"]
     solids = []
-    for i, name in enumerate(ICONS):
+    for i, name in enumerate(layout.ICONS):
         face = plug_face(name).mirror(Vector(), Vector(1, 0, 0))
         face.translate(Vector((i - 1) * PLUG_PITCH, 0, 0))
         solids.append(face.extrude(Vector(0, 0, thickness)))
     return Part.makeCompound(solids)
 
 
+def light_pipes(values):
+    """Each indicator's light pipe in the plate frame (z up from the plate top), Caps to Scroll: the stem from PIPE_GAP over
+    the PCB up to the plate top, and the head on the plate up to PIPE_TOP."""
+    bottom = layout.PIPE_GAP - values["PcbTop"]
+    pipes = []
+    for stem, head in layout.light_pipes():
+        stem_solid = part_face(stem).extrude(Vector(0, 0, -bottom))
+        stem_solid.translate(Vector(0, 0, bottom))
+        pipes.append(fused([stem_solid, part_face(head).extrude(Vector(0, 0, layout.PIPE_TOP))]))
+    return pipes
+
+
+def printed_pipes(values):
+    """The light pipes in a row, Caps to Scroll, head down."""
+    solids = []
+    for i, pipe in enumerate(light_pipes(values)):
+        pipe.rotate(Vector(), Vector(1, 0, 0), 180)
+        bounds = pipe.BoundBox
+        pipe.translate(Vector((i - 1) * PLUG_PITCH - bounds.Center.x, -bounds.Center.y, -bounds.ZMin))
+        solids.append(pipe)
+    return Part.makeCompound(solids)
+
+
+def bar_filler(values, length):
+    """The weight bar filler (layout.bar_filler_profile) in case Y and Z, length long from x 0."""
+    wire = Part.makePolygon([Vector(0, y, z) for y, z in layout.bar_filler_profile(values).exterior.coords])
+    return Part.Face(wire).extrude(Vector(length, 0, 0))
+
+
+def printed_filler(values):
+    """The bar filler's pieces side by side."""
+    length = values["BarLength"] / layout.BAR_FILLER_PIECES
+    solids = []
+    for i in range(layout.BAR_FILLER_PIECES):
+        piece = bar_filler(values, length)
+        bounds = piece.BoundBox
+        piece.translate(Vector(-bounds.XMin, i * (bounds.YLength + 5) - bounds.YMin, -bounds.ZMin))
+        solids.append(piece)
+    return Part.makeCompound(solids)
+
+
 def parts(values):
     """Every part by export label. The plugs only in the inlay style."""
-    result = {"Knob": knob(values), "KnobFitTest": fit_coupon(values), "SkinTest": skin_coupon()}
+    result = {
+        "Knob": knob(values), "KnobFitTest": fit_coupon(values), "SkinTest": skin_coupon(), "LightPipes": printed_pipes(values),
+        "BarFiller": printed_filler(values),
+    }
     if layout.INDICATOR_STYLE == "inlay":
         result["IconPlugs"] = plugs(values)
     return result

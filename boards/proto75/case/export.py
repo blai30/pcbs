@@ -1,5 +1,5 @@
-"""Exports the printed and test bodies, the knob, its coupons, and (inlay style) the icon plugs as STEP and STL. Run from
-the repo root with freecadcmd:
+"""Exports the printed and test bodies, the knob, its coupons, the light pipes, the bar filler, and (inlay style) the icon
+plugs as STEP and STL. Run from the repo root with freecadcmd:
 
     "C:/Program Files/FreeCAD 26.3/bin/freecadcmd.exe" boards/proto75/case/export.py
 """
@@ -33,7 +33,8 @@ doc.recompute()
 os.makedirs(EXPORTS, exist_ok=True)
 for label in layout.PRINTED_BODIES + layout.TEST_BODIES:
     export(label, doc.getObject(label).Shape)
-# The knob, the coupons, and the plugs are built in their print orientation, apart from the model.
+# The knob, the coupons, the light pipes, the bar filler, and the plugs are built in their print orientation, apart from
+# the model.
 for label, shape in knob.parts(layout.param_values(doc.getObject("Params"))).items():
     export(label, shape)
 sys.stdout.flush()

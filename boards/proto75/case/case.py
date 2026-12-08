@@ -382,6 +382,13 @@ def add_cavity(body, frame):
     # cavity wall square (a corner crossing the wall would leave a knife edge).
     sketch = pad_pocket_sketch(body, "BottomPadPocketsSketch", frame, "-Params.LedgeDepth", inward=layout.CNC_RADIUS)
     add_pocket(body, "BottomPadPockets", sketch, "Params.PadPocketDepth")
+    # The cable's slack lies in a shallow recess in the floor under the case foam's slack bay.
+    x0, y0, x1, y1 = layout.slack_bay().bounds
+    sketch = add_sketch(body, "SlackBaySketch", frame, z="-Params.FloorDepth")
+    builder = SketchBuilder()
+    builder.rounded_rectangle(((x0 + x1) / 2, (y0 + y1) / 2), x1 - x0, y1 - y0, layout.CNC_RADIUS)
+    builder.build(sketch)
+    add_pocket(body, "SlackBay", sketch, "%g mm" % layout.SLACK_BAY_DEPTH)
 
 
 def add_bar_pocket(body, values):
@@ -515,10 +522,13 @@ def add_board_pocket(doc, body, frame, values):
 
 
 def add_bosses(body, frame):
-    """A boss under each screw from the floor up to BossTopW, perpendicular to the plate, with its insert hole."""
+    """A boss under each screw from the floor up past BossTopW by SPACER_SEAT_DEPTH, perpendicular to the plate, with a
+    counterbore down to BossTopW that locates the spacer, and its insert hole."""
     centers = [(screw.x, screw.y) for screw in layout.screws()]
     sketch = circle_sketch(body, "BossesSketch", frame, centers, "BossDiameter", z="-Params.FloorDepth")
-    add_pad(body, "Bosses", sketch, "Params.BossTopW + Params.FloorDepth")
+    add_pad(body, "Bosses", sketch, "Params.BossTopW + Params.FloorDepth + %g mm" % layout.SPACER_SEAT_DEPTH)
+    sketch = circle_sketch(body, "SpacerSeatsSketch", frame, centers, layout.SPACER_SEAT_DIAMETER, z="Params.BossTopW + %g mm" % layout.SPACER_SEAT_DEPTH)
+    add_pocket(body, "SpacerSeats", sketch, "%g mm" % layout.SPACER_SEAT_DEPTH)
     sketch = circle_sketch(body, "InsertsSketch", frame, centers, "InsertHole", z="Params.BossTopW")
     add_pocket(body, "Inserts", sketch, "Params.InsertDepth")
 
@@ -562,11 +572,11 @@ def build_top(doc, case, values, seam=None):
 
 def add_plate_pocket(body, frame):
     """Room for the plate from the parting plane up to the clamp face, with a pad pocket over each tab. The tabs
-    overlap the plate's rectangle, so they get their own pocket."""
+    overlap the plate's rectangle, so they get their own pockets, TabClearance around them, which locate the plate."""
     main = [(layout.plate_main().bounds, layout.PLATE_CORNER)]
     tabs = [(tab.bounds, layout.TAB_RADIUS) for _, tab in layout.tabs()]
-    for label, rectangles in (("PlatePocket", main), ("TabPockets", tabs)):
-        sketch = grown_sketch(body, label + "Sketch", frame, rectangles, "PlateClearance", "-Params.LedgeDepth")
+    for label, rectangles, clearance in (("PlatePocket", main, "PlateClearance"), ("TabPockets", tabs, "TabClearance")):
+        sketch = grown_sketch(body, label + "Sketch", frame, rectangles, clearance, "-Params.LedgeDepth")
         add_pocket(body, label, sketch, "Params.LedgeDepth + Params.ClampHeight", reversed=True)
     sketch = pad_pocket_sketch(body, "TopPadPocketsSketch", frame, "Params.ClampHeight")
     add_pocket(body, "TopPadPockets", sketch, "Params.PadPocketDepth", reversed=True)
@@ -595,7 +605,7 @@ def add_indicators(body, frame):
     relief = "%g mm - Params.PcbTop - Params.ClampHeight" % (layout.ENCODER_MOUNTING + layout.ENCODER_CLEARANCE)
     add_pocket(body, "EncoderRelief", sketch, relief, reversed=True)
     icons = knob.placed_icons()
-    rooms = unary_union(knob.chambers(icons))
+    rooms = unary_union(layout.chambers())
     walls = box(*rooms.bounds).buffer(layout.CHAMBER_WALL, join_style="mitre").difference(rooms)
     sketch = shape_sketch(body, "ChamberWallsSketch", frame, [walls], z="Params.ClampHeight")
     add_pad(body, "ChamberWalls", sketch, "Params.ClampHeight - %g mm" % layout.CHAMBER_FLOOR_GAP, reversed=True)

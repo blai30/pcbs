@@ -33,7 +33,7 @@ The key area is 314.3 x 123.8 mm. The spot above Insert has no key. The knob sit
 - `plate/proto75-plate.kicad_pcb`: FR4 plate, ordered as a PCB
 - `plate/proto75-plate.dxf`: the same plate for laser cutting PC
 - `case/case.py`: builds `case/proto75-case.FCStd` (`case/sketching.py` holds its sketch helpers, `case/tucking.py` the tucked form's tool shapes)
-- `case/knob.py`: the printed knob, the fit and skin coupons, the inlay plugs, and the indicator icons the case cuts
+- `case/knob.py`: the printed knob, the fit and skin coupons, the inlay plugs, the light pipes, the weight bar filler, and the indicator icons the case cuts
 - `case/check.py`: checks the case model
 - `case/export.py`: writes STEP and STL files to `case/exports/` (gitignored)
 - `case/render.py`: writes the renders in `case/images/`
@@ -42,7 +42,7 @@ The key area is 314.3 x 123.8 mm. The spot above Insert has no key. The knob sit
 - `scripts/pcb.py`: builds the key matrix and LED chain sheets and places the key parts, outline, cuts, and holes from `layout.py`
 - `scripts/check_pcb.py`: checks the board against `layout.py` and the fab rules, before or after routing
 - `scripts/fab.py`: writes the JLCPCB Gerbers, BOM, and placement file to `build/fab/`
-- `scripts/foam.py`: writes the plate foam and case foam cut files to `build/foam/`
+- `scripts/foam.py`: writes the plate foam and case foam cut files (one case foam per daughterboard) to `build/foam/`
 - `jlcpcb-order.md`: every field on JLCPCB's order form, and what to check in the placement preview
 
 The `firmware/` folder comes in step 3.
@@ -93,6 +93,7 @@ PCB checks, DRC, and ERC:
 - The boot and reset buttons sit on their `BOOT_BUTTONS` spots
 - The encoder is in the BOM and the placement file
 - No part sits lower than the hotswap sockets, except J1's plug (it gets a case foam opening)
+- Every bottom courtyard keeps `SCREW_PART_CLEARANCE` (5.5 mm) from each screw's center. It prints the closest one (D70, 5.58 mm from the Right Shift screw)
 
 The keepouts (no bottom copper within 2.5 mm of a stabilizer screw hole, where its screw head sits) are keepout areas in the stabilizer footprints. DRC checks those.
 
@@ -103,7 +104,7 @@ Fab files and foam:
 "C:/Program Files/KiCad/10.0/bin/python.exe" boards/proto75/scripts/foam.py
 ```
 
-`fab.py` writes the zipped Gerbers and drill files, the BOM, and the placement file to `build/fab/`. It reads the LCSC numbers from the schematic and stops with an error naming any part without one. [jlcpcb-order.md](jlcpcb-order.md) walks through the order form. `foam.py` writes `build/foam/` DXFs: the plate foam (between the plate and the PCB) and the case foam (on the floor, with a slot for the daughterboard cable).
+`fab.py` writes the zipped Gerbers and drill files, the BOM, and the placement file to `build/fab/`. It reads the LCSC numbers from the schematic and stops with an error naming any part without one. [jlcpcb-order.md](jlcpcb-order.md) walks through the order form. `foam.py` writes `build/foam/` DXFs: the plate foam (between the plate and the PCB) and a case foam for each daughterboard (`proto75-case-foam-c5.dxf` and `proto75-case-foam-s1.dxf`, on the floor, with openings for the bosses, J1's plug, the cable slot and slack bay, and the encoder's leads). `check.py` builds the case foam with `foam.py`'s code and fails if the DXF doesn't match it. Run `foam.py` before it.
 
 Case model. It needs the FreeCAD 26.3 GUI and leaves the model open when done. Close the model in FreeCAD first. Rerunning overwrites any changes made in FreeCAD.
 
@@ -111,7 +112,7 @@ Case model. It needs the FreeCAD 26.3 GUI and leaves the model open when done. C
 "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/case.py
 ```
 
-For a scripted build, set `PROTO75_QUIT=1` (`PROTO75_QUIT=1 "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/case.py` in bash). FreeCAD closes on its own when the build finishes or fails. The model is built for the C5 daughterboard. For the S1, set `PROTO75_DAUGHTERBOARD=S1` on both `case.py` and `check.py`. The base is tucked by default. For straight walls to the desk, set `PROTO75_CASE_FORM=straight` on both scripts the same way. `PROTO75_INDICATOR_STYLE=inlay` cuts the lock icons through the top for glued-in plugs (the default is `skin`). `PROTO75_KNOB_STYLE=smooth` prints the knob without ribs (the default is `ribbed`). Set them on `case.py`, `check.py`, and `export.py`. The tuning values live in the model's `Params` VarSet, and their start values come from `PARAMETERS` in `layout.py`.
+For a scripted build, set `PROTO75_QUIT=1` (`PROTO75_QUIT=1 "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/case.py` in bash). FreeCAD closes on its own when the build finishes or fails. The model is built for the C5 daughterboard. For the S1, set `PROTO75_DAUGHTERBOARD=S1` on both `case.py` and `check.py`. The base is tucked by default. For straight walls to the desk, set `PROTO75_CASE_FORM=straight` on both scripts the same way. `PROTO75_INDICATOR_STYLE=skin` pockets the lock icons from below under a thin skin (the default is `inlay`, cut through the top for glued-in plugs). `PROTO75_KNOB_STYLE=smooth` prints the knob without ribs (the default is `ribbed`). Set them on `case.py`, `check.py`, and `export.py`. The tuning values live in the model's `Params` VarSet, and their start values come from `PARAMETERS` in `layout.py`.
 
 Case checks (about 15 minutes). It prints each failure and exits with 1 if there are any:
 
@@ -124,21 +125,28 @@ It checks:
 - Every printed and test body is one valid solid
 - Bottomed-out keycaps clear every screw head and tongue
 - The plate floats with full gasket travel outside the tongues
-- The hooks engage, and the top case swings shut without hitting the bottom case
+- The hooks engage, and the top case swings shut from a 25 mm front lift without hitting the bottom case or the encoder (with the plate up on uncompressed pads)
 - The screws can get in
 - Each half fits a 256 mm bed
 - A max-size USB-C plug fits the USB-C opening
 - The CNC rules
 - The tucked base overhangs no more than 52° from vertical, and the center of mass sits at least 20 mm inside the footprint
 - The tucked seam keeps ShellClearance, the top case stays 1.8 mm off the desk, and it lifts off the ledge
-- The knob opening is concentric with the encoder and 1 mm wider than the knob all around
+- The knob opening is concentric with the encoder and 1.5 mm wider than the knob all around
 - The plate tabs land on solid ledge after `ClampHeight` (1.2 mm) of travel, and the printed knob still stays 1.0 mm from the top case there
 - The encoder clears the top case
 - Each icon sits on its LED with `ICON_SKIN` over it (or none, inlay), in its own light chamber with walls of at least 1.2 mm
-- The case over each chamber is solid except for the icon, and the chamber walls stop 1.0 mm over the plate
+- The case over each chamber is solid except for the icon, and the chamber walls stop 0.5 mm over the plate
+- Each light pipe clears the case at rest and with the plate pushed up to the chamber walls (`test_layout.py` checks that the walls overlap the pipe heads in height)
+- The plate tab pockets locate the plate within `TabClearance`. Keycaps, the knob, the encoder relief, and the light pipes still clear with the plate shifted that far
+- A switch puller's tine tips (1.0 x 4.5 mm, at each switch's north and south clips) reach the plate top through the top case on every switch, with the plate shifted `TabClearance` either way
+- The case foam from `foam.py` fits the floor and leaves J1, the encoder's leads, and the slack bay open. The leads and a cable in the bay clear the floor at the ledge stop
+- Every socket has at least 90% case foam under it, with floor or the bar filler under the foam. The sockets the cable slot or the daughterboard pocket crosses are exempt (C5: F7, F8, 8, U, J, and N. S1: F6, 7, H, and N)
+- The bar filler fits its pocket over the bar
+- Each spacer seat is open, with a solid rim around it
 - The case between F13's opening and the knob opening is at least 1.5 mm
 
-Then it changes 12 tuning values one at a time and reruns the fit checks. The CNC check and the test slices run on the base model only. The halves are checked only under the seam and lap values.
+Then it changes 13 tuning values one at a time and reruns the fit checks. The CNC check, the foam DXF match, and the test slices run on the base model only. The halves are checked only under the seam and lap values, and the plate play and the switch puller check only under `TabClearance`.
 
 Five features are exempt from the CNC check:
 
@@ -155,7 +163,7 @@ Exports and renders:
 "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/render.py
 ```
 
-`export.py` writes the four printed halves, the seven test slices, the knob, and its two coupons. In the inlay style it also writes `IconPlugs`. `render.py` closes FreeCAD on its own and doesn't save the model.
+`export.py` writes the four printed halves, the seven test slices, the knob, and its two coupons. In the inlay style it also writes `IconPlugs`. It always writes `LightPipes` (three pipes, printed head down) and `BarFiller` (two pieces, printed on their flat bottoms). `render.py` closes FreeCAD on its own and doesn't save the model.
 
 ## Renders
 
@@ -181,8 +189,7 @@ Measured perpendicular to the plate, at rest:
 | Plate foam (plate bottom to PCB top, MX standard) | 3.4 | 5.0 |
 | PCB | 1.6 | 6.6 |
 | Hotswap sockets | 1.85 | 8.45 |
-| Air gap (covers gasket travel) | 1.2 | 9.65 |
-| Case foam | 2.0 | 11.65 |
+| Case foam (touching the socket bottoms) | 3.2 | 11.65 |
 | Floor at the front edge | 2.5 | 14.15 |
 
 The floor's 2.5 mm is the minimum floor thickness, measured vertically at the cavity's front edge. It isn't perpendicular to the plate like the other rows.
@@ -191,7 +198,7 @@ The top case sits 3.5 mm above the plate top. The case is 335.8 mm wide, 16.6 mm
 
 ## Plate
 
-- 14 mm switch cutouts and 7 x 16 mm stabilizer cutouts
+- 14 mm switch cutouts and 7.6 x 16 mm stabilizer cutouts (about 0.5 mm around the 6.6 mm housing on each side)
 - 13 tabs (5 front, 6 back, 1 on each side), plain rounded rectangles 12 mm wide and 5 mm out from the plate edge. No back tab sits over the daughterboard pocket
 - A round drilled hole for each screw spacer, 0.75 mm bigger than the spacer all around. The plate floats on the spacers
 - Every drilled hole keeps 1.5 mm of plate to any cutout or edge
@@ -329,7 +336,7 @@ J1 is a 4-pin Pico-EZmate header (XKB X1224WRS-04-LPV01, LCSC C528030) on the bo
 | 4 | GND |
 | Mounting pads | GND |
 
-The cable runs along the floor from the daughterboard to J1, in a slot in the case foam. Cables:
+The cable runs along the floor from the daughterboard to J1, in a slot in the case foam. About 60 mm of the 170 mm cable is slack. It lies flat in a U-shaped loop in the slack bay, a 38 x 12 mm opening in the case foam left of J1, over a 0.6 mm recess in the floor (under the spacebar, between the bottom row's and the Shift row's sockets). J1's connector is rated for about 10 plug-ins. Cables:
 
 - C5 JST: Molex Pico-EZmate to JST-SH, 17 cm (CannonKeys)
 - C5 Molex: Molex Pico-EZmate to Pico-EZmate, 17 cm
@@ -339,19 +346,25 @@ The cable runs along the floor from the daughterboard to J1, in a slot in the ca
 
 The top case is a frame around the keys with dividers between the key groups, and a shell that drapes over the bottom case's outside walls. The top case rests on the bottom case's rim all the way around except behind the daughterboard pocket, where the back skirt covers the gap. That hard stop sets the gasket squeeze, not screw torque.
 
+The plate tab pockets in the top case are 0.2 mm (`TabClearance`) wider than the tabs all around. They locate the plate sideways. The rest of the plate keeps 0.5 mm (`PlateClearance`) to the case.
+
 Gasket mount: each plate tab sits between a bottom pad on a ledge in the bottom case and a top pad in the top case. The plate touches nothing else, except at the three screws. There the tongues stop it 0.3 mm (`TongueGap`) above rest. The pads are 10 x 4.2 mm, cut from 2.4 mm self-adhesive PORON, and each one sits in a 0.6 mm pocket. They're squeezed about 25% at rest. The 0.1 mm between a PC and an FR4 plate changes that by a few percent, and one case fits both.
 
 Back: 4 hooks, none at the center. Each is a tooth on the inside of the top case's back skirt that catches a groove in the bottom case's back face. The back skirt stops at the hook line. Below it, the bottom case's back face shows, with the USB-C opening in it. The opening's top sits 2.5 mm below the hook line. The shell and the hooks have 0.3 mm of clearance for the top case to swing shut on the hooks.
 
-Front and right: 3 hidden M2 screws, two under the spacebar and one under the right end of Right Shift. Each goes down through a thin tongue of the top case just above the plate, then through a spacer tube in the plate and PCB holes, into a heat-set insert in a boss in the bottom case. The spacer is the hard stop. The screw heads sit on the tongues under the keycaps, inside the skirt walls. The front-left corner has no screw. An optional M1.6 screw under Tab has a starting point in `layout.py` (`enabled` on the `Tab` screw) if that corner turns out loose. It still needs its own insert, a stop, and a plate hole sized for it.
+Front and right: 3 hidden M2 screws, two under the spacebar and one under the right end of Right Shift. Each goes down through a thin tongue of the top case just above the plate, then through a spacer tube in the plate and PCB holes, into a heat-set insert in a boss in the bottom case. Each boss top has a 4.4 mm counterbore, 0.5 mm deep, that the spacer drops into. The boss is raised 0.5 mm to keep the spacer length. The spacer is the hard stop. The screw heads sit on the tongues under the keycaps, inside the skirt walls. The front-left corner has no screw. An optional M1.6 screw under Tab has a starting point in `layout.py` (`enabled` on the `Tab` screw) if that corner turns out loose. It still needs its own insert, a stop, and a plate hole sized for it.
 
 Daughterboard pocket: a UDB USB-C daughterboard sits sunk into the floor at the back center, with its USB-C port on the case's center line. The default is the C5 (18 x 16.5 mm). It rests on four 3.6 mm corner posts and a ledge along the pocket's back wall. The posts clear the USB-C receptacle's shell legs under the board. M2 self-tapping screws go into 1.6 mm pilot holes (a CNC case would tap M2 there). A plug bay in front of it holds the cable plug. `PROTO75_DAUGHTERBOARD=S1` builds the case for the S1 instead (two posts with M3 inserts, off center). `check.py` checks whichever board the model was built for. The cable runs from the daughterboard to J1 on the PCB, through a slot in the case foam.
 
 Tucked base: the case keeps its full outline (the band) from the top down to the band edge. Below that, the base tucks in along a straight 40° chamfer (from vertical) down to a smaller footprint on the desk. The band edge meets the desk 25 mm back from the front face and rises along the sides to 16 mm at the back corners. Along the back, it arcs from 5.5 mm at the center up to the corners. That keeps the 2 mm wall under the USB-C opening. The front face stays straight to the desk. The back corners tuck in the most (about 13 mm) and are the grip for lifting the board. The top case's shell ends flat 1.0 mm above the band edge, over a ledge on the bottom case. The seam isn't right on the crease because one of the cases would get a thin edge there. The seam line sits 1.8 mm above the desk at the front, follows the band edge up the sides, and rises to the hook line around the back corners. See the [seam section](case/images/seam-section.png). The rubber feet go inside the smaller footprint, not out at the band. `PROTO75_CASE_FORM=straight` builds the old straight walls instead.
 
-Knob: the case fits the common aluminum EC11 knob (14.4 mm across, 17 mm tall, press fit on the 18-tooth knurled shaft) or the printed one from `knob.py`. The knob opening is a round hole 1 mm wider than the knob all around. The printed knob gets pushed all the way onto the shaft, until the shaft tip hits the end of its bore. It then sits 2.2 mm above the case top at rest, and 1.0 mm above it with the plate pressed down to the gasket ledges (1.2 mm of travel). A bought knob gets pushed on until its bottom sits about 2.2 mm over the case top. With a bore shallower than 10.8 mm it bottoms out higher (the shaft tip is 13 mm over the case top). Check the bore depth before buying one. The encoder body sticks up 0.3 mm past the top case's underside. The top case has a round relief over it (0.5 mm of clearance on top, 1.5 mm of case left over it). The printed knob is a plain ribbed cylinder (`PROTO75_KNOB_STYLE=smooth` for no ribs). It has a 5.9 mm press-fit bore (`KNOB_BORE`) and an 8 mm recess over the bushing. It prints top face down.
+Knob: the case fits the common aluminum EC11 knob (14.4 mm across, 17 mm tall, press fit on the 18-tooth knurled shaft) or the printed one from `knob.py`. The knob opening is a round hole 1.5 mm wider than the knob all around. The printed knob gets pushed all the way onto the shaft, until the shaft tip hits the end of its bore. It then sits 2.2 mm above the case top at rest, and 1.0 mm above it with the plate pressed down to the gasket ledges (1.2 mm of travel). A bought knob gets pushed on until its bottom sits about 2.2 mm over the case top. With a bore shallower than 10.8 mm it bottoms out higher (the shaft tip is 13 mm over the case top). Check the bore depth before buying one. The encoder body sticks up 0.3 mm past the top case's underside. The top case has a round relief over it (0.5 mm of clearance on top, 1.5 mm of case left over it). The printed knob is a plain ribbed cylinder (`PROTO75_KNOB_STYLE=smooth` for no ribs). It has a 5.9 mm press-fit bore (`KNOB_BORE`) and an 8 mm recess over the bushing. It prints top face down.
 
-Lock indicators: an A (Caps), a 1 (Num), and a down arrow (Scroll) sit in the top case between F13 and the knob, 4.5 mm tall, right over their LEDs. In the default `skin` style each icon is pocketed from below and leaves 0.4 mm of case (`ICON_SKIN`) over it. Unlit, the top looks plain. Lit, the icon shows through. In the `inlay` style the icons are cut through the top, and translucent plugs (`IconPlugs`) get glued in from below. The A's plug fills its counter (the case would leave it loose). The lit A has no hole. Each icon has its own light chamber under it. Its walls hang down to 1.0 mm over the plate and keep most of the light away from the other icons, F13, and the knob. Some can still get out through the 1.0 mm gap under the walls.
+Lock indicators: an A (Caps), a 1 (Num), and a down arrow (Scroll) sit in the top case between F13 and the knob, 4.5 mm tall, right over their LEDs. The icons are drawn polygons in `layout.py` (`ICON_OUTLINES`). In the default `inlay` style the icons are cut through the top, and translucent plugs (`IconPlugs`) get glued in from below. The A's plug fills its counter (the case would leave it loose). The lit A has no hole. In the `skin` style each icon is pocketed from below and leaves 0.4 mm of case (`ICON_SKIN`) over it. Unlit, the top looks plain. Lit, the icon shows through. Each icon has its own light chamber under it. Its walls hang down to 0.5 mm over the plate and keep most of the light away from the other icons, F13, and the knob.
+
+Light pipes: a translucent printed pipe sits in each indicator's plate light hole, a slip fit (0.1 mm under the hole per side) held with a dab of glue. Its stem reaches down through the plate foam to 0.3 mm over the LED window. Its head is as deep as the hole front to back and 0.35 mm wider on the left and right, where it rests on the plate. It rises 0.6 mm over the plate top and keeps at least 0.4 mm to the chamber walls. The walls stop 0.5 mm over the plate and overlap the head in height, which reduces bleed into the next chamber. The pipes come out with the plate.
+
+Hot-swap in the case: the switches go in and come out with the keyboard assembled and the keycaps off, using a standard wire switch puller. The case foam's top touches the socket bottoms at rest (`FoamPreload` is 0). A switch push moves the plate and PCB down into the foam until the tabs land on the gasket ledges after 1.2 mm. The partly squeezed foam and the ledges take the push instead of the PCB bending. The foam has an opening under the encoder's leads and lugs. The weight bar pocket opens through the floor behind its front edge. A printed filler (`BarFiller`) lies on the bar and fills it flush with the floor. The foam over the pocket rests on it. Measure the foam before cutting it. If it's thinner than 3.2 mm, shim under it to bring its top to the socket bottoms.
 
 The back wedge has a pocket for a steel flat bar (printed case only). The halves print on a 256 mm bed in PETG (5 walls, 40% gyroid). The bottom halves join with a lap joint and two M3 screws from the floor top into inserts. The top halves are cut straight at the center and glued. The seams are staggered.
 
@@ -367,10 +380,10 @@ The back wedge has a pocket for a steel flat bar (printed case only). The halves
 - UDB C5 daughterboard with 4 M2 x 5 self-tapping screws
 - For the C5: a 17 cm cable, Pico-EZmate to JST-SH (C5 JST) or Pico-EZmate to Pico-EZmate (C5 Molex)
 - Or a UDB S1 daughterboard with its 4-pin Pico-EZmate cable, 2 M3 x 5 x 4 heat-set inserts, and 2 M3 screws (length not set yet)
-- Plate foam and 2 mm case foam
+- Plate foam, and 1/8" (3.2 mm) soft open-cell case foam (PORON 4701-30 Extra Soft or a similar soft polyurethane foam, it sits on the socket bottoms)
 - Bourns PEC11R-4215K-S0024 encoder (EC11, 15 mm knurled 18-tooth shaft, push switch, LCSC C7275025). JLCPCB assembles it on the PCB's top. Bourns measures the 15 mm from the mounting surface (the base of the bushing). The part is 21.5 mm tall overall, so the shaft tip sits about 13 mm above the case top (8.5 mm above the PCB). The 5 mm M7 bushing ends about 3 mm above the case top. Fallback if it's out of stock: PEC11R-4215F-S0024 (LCSC C143790), the same part with a D-shaft. The knob then needs a D bore
 - Knob: a standard aluminum press-fit knob for 18-tooth knurled EC11 shafts (for example Keebio's EC11 knob, 14.4 mm across and 17 mm tall), or the printed `Knob`
-- For the inlay style: translucent filament for the plugs, and glue
+- Translucent filament for the light pipes and the inlay plugs, and glue for both
 - Stick-on rubber feet (inside the tucked footprint)
 
 ## Test prints
@@ -386,20 +399,21 @@ Print these slices before the full case, in this order:
 
 ## Assembly
 
-Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar, screw in the daughterboard, lay in the case foam, stick the pads into their pockets, and stick on the feet.
+Before the first assembly, press in the inserts, join the bottom halves with the lap screws, glue the top halves, drop in the weight bar and its filler, lay in the case foam, stick the pads into their pockets, and stick on the feet. Glue the light pipes into the plate's light holes (a dab each).
 
-1. Install the switches through the plate into the PCB.
-2. Set the plate on the bottom pads.
-3. Drop a spacer through each screw hole onto its boss.
-4. Plug in the daughterboard cable.
-5. Hook the top case in at the back and lower the front.
+1. Plug the cable into the daughterboard, then screw the daughterboard in.
+2. Fit the stabilizers, then the plate foam, then the switches, with the PCB flat on a table.
+3. Plug in J1 with the PCB held over the case, lay the cable in its slot and slack bay, and lower the plate's tabs onto the pads.
+4. Drop a spacer through each screw hole into its boss seat.
+5. Hook the top case in at the back, with the front lifted 25 mm or less, and lower it.
 6. Drive the 3 screws.
-7. Put on the keycaps.
+7. Put on the keycaps, then the knob.
 
-Opening reverses it. Pull the spacebar and Right Shift keycaps first, take out the 3 screws, then lift the front of the top case and unhook it at the back. A thin PORON strip on each hook tooth stops rattle if the fit turns out loose.
+Switches swap in the case with the keycaps off. Opening reverses it. Take the knob off first (the top case swings over the encoder), then pull the spacebar and Right Shift keycaps, take out the 3 screws, lift the front of the top case, and unhook it at the back. A thin PORON strip on each hook tooth stops rattle if the fit turns out loose.
 
 ## Open items
 
 - JLCPCB placement rotations for SW83, SW100, SW101, J1, Y1, the LEDs, and the diodes aren't confirmed yet. SW100 and SW101 have no offset. An earlier board (v1.0.0) was built with the same part on its top at rotation 0. Check them in the placement preview ([jlcpcb-order.md](jlcpcb-order.md))
 - JLCPCB publishes no web rule for drilled NPTH holes. The 1.5 mm is our own margin
+- The light pipe slip fit (0.1 mm per side) and the cable's 1.6 mm thickness are untested
 - 2.4 mm PORON in a self-adhesive version isn't confirmed. If it can't be had, the squeeze depends only on the pad thickness (2.0 mm gives about 20%)

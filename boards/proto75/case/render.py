@@ -1,4 +1,4 @@
-"""Renders the case, the knob, and its coupons to images/. Run from the repo root with the GUI:
+"""Renders the case, the knob, its coupons, and the light pipes to images/. Run from the repo root with the GUI:
 
     "C:/Program Files/FreeCAD 26.3/bin/freecad.exe" boards/proto75/case/render.py
 
@@ -56,7 +56,7 @@ def save_section(doc, view, name, orient, labels, slab, see_through=()):
     """The bodies' slices in slab, in flat colors so the parts stand apart. The see_through ones are half transparent."""
     show(doc, ())
     # One color per part, by label prefix, the same in every section.
-    colors = {"Bottom": (0.55, 0.6, 0.7), "Top": (0.85, 0.55, 0.35), "Plate": (0.5, 0.75, 0.5)}
+    colors = {"Bottom": (0.55, 0.6, 0.7), "Top": (0.85, 0.55, 0.35), "Plate": (0.5, 0.75, 0.5), "LightPipes": (0.95, 0.85, 0.3)}
     pieces = []
     for index, label in enumerate(labels):
         piece = doc.addObject("Part::Feature", "Section%d" % index)
@@ -102,7 +102,7 @@ def render(doc):
     show(doc, ("Bottom",))
     save(view, "bottom-top-view.png", view.viewTop)
 
-    # The knob and indicator corner from above, the top case see-through so the icons under its skin show.
+    # The knob and indicator corner from above, the top case see-through so the icons and light pipes under it show.
     derived = layout.derive(values)
     frame = Placement(Vector(derived["PlateX0"], derived["PlateY0"], derived["PlateZ0"]), Rotation(Vector(1, 0, 0), values["TypingAngle"]))
     # From left of the F13 opening to past the right face, and from in front of the knob to past the back face.
@@ -110,11 +110,17 @@ def render(doc):
     y0, y1 = layout.KNOB[1] - CORNER_REACH, derived["BackFace"] + 2
     corner = Part.makeBox(x1 - x0, y1 - y0, 30, Vector(x0, y0, -15))
     corner.Placement = frame
-    save_section(doc, view, "corner.png", view.viewTop, ("Top", "Plate"), corner, see_through=("Top",))
-    # A slice through the icons and their chambers at INDICATOR_X, seen from the right.
+    # The light pipes in their light holes, for the corner renders only.
+    pipes = doc.addObject("Part::Feature", "LightPipes")
+    pipes.Shape = Part.makeCompound(knob.light_pipes(values))
+    pipes.Placement = frame
+    pipes.Visibility = False
+    save_section(doc, view, "corner.png", view.viewTop, ("Top", "Plate", "LightPipes"), corner, see_through=("Top",))
+    # A slice through the icons, their chambers, and the light pipes at INDICATOR_X, seen from the right.
     corner = Part.makeBox(0.2, y1 - y0, 30, Vector(layout.INDICATOR_X - 0.1, y0, -15))
     corner.Placement = frame
-    save_section(doc, view, "indicator-section.png", view.viewRight, ("Bottom", "Top", "Plate"), corner)
+    save_section(doc, view, "indicator-section.png", view.viewRight, ("Bottom", "Top", "Plate", "LightPipes"), corner)
+    doc.removeObject(pipes.Name)
 
 
 def render_knob(values):

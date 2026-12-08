@@ -11,6 +11,7 @@ import sys
 import traceback
 
 import FreeCAD
+import Import
 import MeshPart
 import Part
 from FreeCAD import BoundBox, Placement, Rotation, Vector
@@ -20,19 +21,23 @@ from shapely.affinity import translate
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
+import foam  # noqa: E402
 import knob  # noqa: E402
 import layout  # noqa: E402
 import tucking  # noqa: E402
 
 BED = 256.0
 # Changed one at a time to check that the model rebuilds.
-REBUILD = {"AirGap": 2.0, "PadSqueeze": 0.3, "PadThickness": 3.2, "FoamThickness": 3.0, "SeamOffset": 52.0, "LapSplitDepth": 20.25, "ShellClearance": 0.35, "PlateThickness": 1.5, "BarThickness": 6.0, "BarWidth": 32.0, "TongueThickness": 1.4, "HookClearance": 0.4}
+REBUILD = {"FoamPreload": 0.2, "PadSqueeze": 0.3, "PadThickness": 3.2, "FoamThickness": 3.5, "TabClearance": 0.25, "SeamOffset": 52.0, "LapSplitDepth": 20.25, "ShellClearance": 0.35, "PlateThickness": 1.5, "BarThickness": 6.0, "BarWidth": 32.0, "TongueThickness": 1.4, "HookClearance": 0.4}
 # Checks that only run under the REBUILD changes that can affect them (and on the unchanged model). The
 # closing sweep depends on the clearances and on where the parting plane (the rim) sits. The halves are
-# only rebuilt and checked when the seams or the lap move, and the test slices only on the unchanged model.
+# only rebuilt and checked when the seams or the lap move, the plate's play only when the tab pockets change, and the
+# test slices only on the unchanged model.
 REBUILD_ONLY = {
     "check_closing": ("ShellClearance", "HookClearance", "PadThickness", "PadSqueeze", "PlateThickness"),
     "check_halves": ("SeamOffset", "LapSplitDepth"),
+    "check_play": ("TabClearance",),
 }
 # Bodies the model must have.
 BODIES = ("Case", "Bottom", "Top") + layout.REFERENCE_BODIES
@@ -41,6 +46,18 @@ PARTS = layout.PRINTED_BODIES + layout.TEST_BODIES
 M3_HEAD = 5.5
 # The CNC check samples each face's wall thickness on a grid this fine (mm).
 CNC_GRID = 5.0
+# A wire switch puller's tine tip: thickness (from the switch's clip out) and width across the clip (mm).
+PULLER_TINE = (1.0, 4.5)
+# Every socket keeps at least this much case foam with floor or the bar filler under it, but for the sockets the cable
+# slot or the daughterboard pocket crosses.
+FOAM_COVERAGE = 0.9
+FOAM_EXEMPT = {"C5": {"F7", "F8", "8", "U", "J", "N"}, "S1": {"F6", "7", "H", "N"}}
+# The README has the top case hooked in at the back with its front lifted this much or less (mm). Past about 27 mm
+# (10.9 degrees) the back skirt's bottom edge lands on the bottom case's back step.
+CLOSING_LIFT = 25.0
+# A keycap skirt's outside corner radius (MX keycaps run about 1 mm). With the plate shifted diagonally, a sharp
+# corner would reach into the openings' CNC_RADIUS corners.
+KEYCAP_CORNER = 0.5
 failures = []
 
 
@@ -263,8 +280,13 @@ def plate_solid(values, derived, push):
 
 
 def pcb_solid(values, derived, push):
-    """The PCB envelope from its top down to the socket bottoms, moved along the plate normal by push."""
-    return slab(layout.pcb_outline(), push - values["PcbTop"], push - derived["SocketDepth"], plate_placement(values, derived))
+    """The PCB, and its parts' envelope under it down to the socket bottoms (SCREW_PART_CLEARANCE clear of each screw), moved
+    along the plate normal by push."""
+    frame = plate_placement(values, derived)
+    bottom = push - values["PcbTop"] - values["PcbThickness"]
+    clear = unary_union([Point(screw.x, screw.y).buffer(layout.SCREW_PART_CLEARANCE) for screw in layout.screws()])
+    board = slab(layout.pcb_outline(), push - values["PcbTop"], bottom, frame)
+    return Part.makeCompound([board, slab(layout.pcb_outline().difference(clear), bottom, push - derived["SocketDepth"], frame)])
 
 
 def board_outline(values):
@@ -274,13 +296,7 @@ def board_outline(values):
 
 def board_room(values):
     """The daughterboard pocket and its plug bay (from the pocket's front wall forward), case X and Y."""
-    board = layout.daughterboard()
-    room = board.outline().buffer(layout.BOARD_CLEARANCE)
-    if board.plug_bay != (0, 0):
-        width, length = board.plug_bay
-        x, front = board.connector[0], -board.depth / 2 - layout.BOARD_CLEARANCE
-        room = room.union(box(x - width / 2, front - length, x + width / 2, front))
-    return translate(room, *layout.board_center(values))
+    return translate(layout.daughterboard().room(), *layout.board_center(values))
 
 
 def board_solid(values, derived):
@@ -296,6 +312,33 @@ def board_solid(values, derived):
     connector_x, connector_y = x + connector_x, y + connector_y
     connector = case_box(connector_x - width / 2, connector_y - depth / 2, top, connector_x + width / 2, connector_y + depth / 2, top + height)
     return solid.fuse([receptacle, connector])
+
+
+def chamber_block():
+    """The light chambers and their walls in plan, plate frame."""
+    return box(*unary_union(layout.chambers()).bounds).buffer(layout.CHAMBER_WALL, join_style="mitre")
+
+
+def encoder_solid(values, frame, push=0):
+    """The encoder on the PCB under frame (its body either way round, the bushing, and the knurled shaft), moved along the
+    plate normal by push."""
+    pcb = push - values["PcbTop"]
+    body = slab(layout.encoder_body(), pcb + layout.ENCODER_MOUNTING, pcb, frame)
+    bushing = along(frame, *layout.KNOB, pcb, layout.ENCODER_BUSHING_TOP, layout.ENCODER_BUSHING_DIAMETER / 2)
+    shaft = along(frame, *layout.KNOB, pcb, layout.ENCODER_SHAFT_TIP, 3.0)
+    return body.fuse([bushing, shaft])
+
+
+def knob_solid(values, frame, push=0):
+    """The printed knob pushed home on the shaft under frame, moved along the plate normal by push."""
+    return along(frame, *layout.KNOB, values["TopAbovePlate"] + layout.knob_fit(values).seat + push, layout.KNOB_HEIGHT, layout.KNOB_DIAMETER / 2)
+
+
+def pipe_solids(values, frame, push=0):
+    """The light pipes in the plate under frame, moved along the plate normal by push."""
+    pipes = Part.makeCompound(knob.light_pipes(values))
+    pipes.Placement = frame.multiply(Placement(Vector(0, 0, push), Rotation()))
+    return pipes
 
 
 def usb_plug(values, derived):
@@ -315,27 +358,27 @@ def check_float(bottom, top, values, derived):
     def plate(outline, push):
         return slab(outline, push, push - values["PlateThickness"], frame)
 
-    # Pressed down by the full air gap, only the tabs may reach the bottom case (they land on the ledges
-    # first). The plate's main rectangle touches nothing.
-    for push, outline in ((0, layout.plate_outline()), (0.05 - values["AirGap"], layout.plate_main())):
+    # Pressed down to the ledge stop, only the tabs may reach the bottom case (they land on the ledges first). The plate's
+    # main rectangle touches nothing.
+    travel = layout.knob_travel(values)
+    for push, outline in ((0, layout.plate_outline()), (0.05 - travel, layout.plate_main())):
         volume = overlap(plate(outline, push), bottom)
         if volume > 0.01:
             fail("plate %s touches Bottom (%.2f mm3)" % ("pressed down %.2f mm outside its tabs" % -push if push else "at rest", volume))
     # Pushed up, the plate touches nothing in the top case (the top pads sit in their pockets) until it
-    # reaches the screw tongues, TongueGap above it. Outside the tongues it clears a full pad release.
-    tongues = unary_union([layout.tongue(screw).buffer(layout.CNC_RADIUS) for screw in layout.screws()])
+    # reaches the screw tongues, TongueGap above it. Outside the tongues it clears a full pad release. The light chambers'
+    # walls, CHAMBER_FLOOR_GAP over it, are a stop there like the tongues.
+    stops = unary_union([layout.tongue(screw).buffer(layout.CNC_RADIUS) for screw in layout.screws()] + [chamber_block().buffer(layout.CNC_RADIUS)])
     release = values["PadThickness"] - derived["Compressed"]
     for push, state, outline in (
         (0, "at rest", layout.plate_outline()),
         (values["TongueGap"] - 0.05, "pushed up %.2f mm" % (values["TongueGap"] - 0.05), layout.plate_outline()),
-        (release, "pushed up a full release (%.2f mm) outside the tongues" % release, layout.plate_outline().difference(tongues)),
+        (release, "pushed up a full release (%.2f mm) outside the tongues and chamber walls" % release, layout.plate_outline().difference(stops)),
     ):
         volume = overlap(plate(outline, push), top)
         if volume > 0.01:
             fail("plate %s touches Top (%.2f mm3)" % (state, volume))
-    # The PCB touches nothing at rest, or pressed down as far as it goes: the full air gap, or until the
-    # tabs reach the ledges.
-    travel = min(values["AirGap"], derived["LedgeDepth"] - values["PlateThickness"])
+    # The PCB touches nothing at rest, or pressed down as far as it goes: until the tabs reach the ledges.
     for push in (0, 0.05 - travel):
         state = "pressed down %.2f mm" % -push if push else "at rest"
         part = pcb_solid(values, derived, push)
@@ -345,14 +388,83 @@ def check_float(bottom, top, values, derived):
                 fail("PCB touches %s %s (%.2f mm3)" % (label, state, volume))
 
 
+def foam_face():
+    """The case foam's outline from foam.py's DXF for this daughterboard, as a face on the XY plane, or None if there's none."""
+    path = os.path.join(os.path.dirname(HERE), "build", "foam", "proto75-case-foam-%s.dxf" % layout.DAUGHTERBOARD.lower())
+    if not os.path.isfile(path):
+        return None
+    doc = FreeCAD.newDocument("foam")
+    try:
+        Import.readDXF(path, doc.Name)
+        return Part.makeFace([wire for obj in doc.Objects if obj.TypeId == "Part::Feature" for wire in obj.Shape.Wires], "Part::FaceMakerBullseye")
+    finally:
+        FreeCAD.closeDocument(doc.Name)
+
+
+def check_foam_file(values):
+    # foam.py's DXF for this daughterboard is the case foam check_foam checks.
+    dxf = foam_face()
+    if dxf is None:
+        fail("no case foam DXF for %s in build/foam: run foam.py" % layout.DAUGHTERBOARD)
+        return
+    outline = face(foam.case_foam(values), 0)
+    if abs(dxf.Area - outline.Area) > 1 or abs(dxf.common(outline).Area - outline.Area) > 1:
+        fail("the case foam DXF is stale (%.0f mm2, foam.py makes %.0f mm2): run foam.py" % (dxf.Area, outline.Area))
+
+
+def bar_filler_solid(values, derived):
+    """The printed weight bar filler in place, on the bar."""
+    filler = knob.bar_filler(values, values["BarLength"])
+    filler.translate(Vector((derived["CaseWidth"] - values["BarLength"]) / 2, 0, 0))
+    return filler
+
+
 def check_foam(bottom, frame, values, derived):
-    # The case foam lies on the floor, with holes around the bosses and the daughterboard pocket and plug bay cut out.
-    bosses = unary_union([Point(screw.x, screw.y).buffer(values["BossDiameter"] / 2 + 0.5) for screw in layout.screws()])
-    foam = slab(layout.plate_main().buffer(-0.5).difference(bosses), values["FoamThickness"] - derived["FloorDepth"], -derived["FloorDepth"], frame)
-    foam = foam.cut(prism(board_room(values), -1, 60))
-    volume = overlap(foam, bottom)
+    # The case foam (foam.case_foam) lies on the floor up to FoamPreload over the socket bottoms, and fits the bottom case.
+    # It's open over the daughterboard pocket, J1 and its plug, the encoder's leads, and the cable's slack bay.
+    outline = foam.case_foam(values)
+    floor, travel = -derived["FloorDepth"], layout.knob_travel(values)
+    foam_solid = slab(outline, floor + values["FoamThickness"], floor, frame)
+    volume = overlap(foam_solid, bottom)
     if volume > 0.01:
         fail("case foam doesn't fit Bottom (%.2f mm3)" % volume)
+    pcb_bottom = -values["PcbTop"] - values["PcbThickness"]
+    leads = layout.encoder_pads().buffer(-0.01)
+    openings = (
+        ("the daughterboard pocket", prism(board_room(values), -1, 60)),
+        ("J1 and its plug", slab(layout.j1_opening().buffer(-0.01), pcb_bottom, floor - 1, frame)),
+        ("the encoder's leads", slab(leads, pcb_bottom, floor - 1, frame)),
+        ("the cable's slack bay", slab(layout.slack_bay().buffer(-0.01), pcb_bottom, floor - 1, frame)),
+    )
+    for name, room in openings:
+        volume = overlap(foam_solid, room)
+        if volume > 0.01:
+            fail("case foam covers %s (%.2f mm3)" % (name, volume))
+    # At the ledge stop, the encoder's leads clear the floor, and the cable has CABLE_THICKNESS of room over the slack
+    # bay's floor recess, under the PCB's parts.
+    volume = overlap(slab(leads, pcb_bottom - travel, pcb_bottom - travel - layout.ENCODER_LEADS, frame), bottom)
+    if volume > 0.01:
+        fail("encoder's leads touch Bottom at the ledge stop (%.2f mm3)" % volume)
+    recess = floor - layout.SLACK_BAY_DEPTH
+    cable = slab(layout.slack_bay().buffer(-layout.CNC_RADIUS), recess + layout.CABLE_THICKNESS, recess + 0.01, frame)
+    for label, shape in (("Bottom", bottom), ("the PCB at the ledge stop", pcb_solid(values, derived, -travel))):
+        volume = overlap(cable, shape)
+        if volume > 0.01:
+            fail("the cable in the slack bay touches %s (%.2f mm3)" % (label, volume))
+    # Every socket keeps FOAM_COVERAGE of foam under it with floor or the bar filler under that (a thin layer just under
+    # the floor plane), except the ones the cable slot or the daughterboard pocket crosses.
+    layer = slab(box(*layout.cavity_bounds()), floor - 0.05, floor - 0.15, frame)
+    support = Part.makeCompound([bottom.common(layer), bar_filler_solid(values, derived).common(layer)])
+    exempt = FOAM_EXEMPT[layout.DAUGHTERBOARD]
+    bare = []
+    for key, socket in zip(layout.KEYS, layout.sockets()):
+        backed = socket.intersection(outline)
+        covered = overlap(slab(backed, floor - 0.05, floor - 0.15, frame), support) / (0.1 * socket.area) if not backed.is_empty else 0
+        if covered < FOAM_COVERAGE:
+            bare.append("%s %.0f%%" % (key.name, 100 * covered))
+            if key.name not in exempt:
+                fail("%s socket has %.0f%% backed case foam under it, needs %.0f%%" % (key.name.encode("ascii", "backslashreplace").decode(), 100 * covered, 100 * FOAM_COVERAGE))
+    print("case foam: sockets under %.0f%% (exempt: %s): %s" % (100 * FOAM_COVERAGE, ", ".join(sorted(exempt)), ", ".join(bare).encode("ascii", "backslashreplace").decode() or "none"))
 
 
 def check_pads(bottom, frame, values, derived):
@@ -380,6 +492,11 @@ def check_weight_bar(doc, bottom, values, derived):
     volume = overlap(bar.Shape, bottom)
     if volume > 0.01:
         fail("WeightBar touches Bottom (%.2f mm3)" % volume)
+    filler = bar_filler_solid(values, derived)
+    for label, shape in (("Bottom", bottom), ("WeightBar", bar.Shape)):
+        volume = overlap(filler, shape)
+        if volume > 0.01:
+            fail("bar filler touches %s (%.2f mm3)" % (label, volume))
     # The pocket's front edge is where the floor meets it. The bar's top sits BAR_CLEARANCE under it.
     x, y = derived["CaseWidth"] / 2 + 50, derived["BarFrontY"] - 0.01
     heights = [vertex.Point.z for vertex in bottom.common(Part.makeLine(Vector(x, y, -1), Vector(x, y, 80))).Vertexes]
@@ -410,9 +527,9 @@ def check_board(doc, bottom, top, values, derived):
     volume = overlap(solid, bottom)
     if volume > 0.01:
         fail("daughterboard touches Bottom (%.2f mm3)" % volume)
-    gap = solid.distToShape(pcb_solid(values, derived, -values["AirGap"]))[0]
+    gap = solid.distToShape(pcb_solid(values, derived, -layout.knob_travel(values)))[0]
     if gap < 0.5:
-        fail("daughterboard is %.2f mm from the PCB pressed down by AirGap, needs 0.5" % gap)
+        fail("daughterboard is %.2f mm from the PCB at the ledge stop, needs 0.5" % gap)
     volume = overlap(usb_plug(values, derived), bottom)
     if volume > 0.01:
         fail("USB-C plug touches Bottom (%.2f mm3)" % volume)
@@ -474,14 +591,23 @@ def check_board_back(bottom, frame, values, derived):
 
 
 def check_bosses(bottom, frame, values, derived):
-    # Each insert hole is open, with solid boss (or floor) all around it.
+    # Each insert hole is open, with solid boss (or floor) all around it. Over it, the spacer seat is open, with the boss's
+    # rim all around it.
     top, depth = derived["BossTopW"], -values["InsertDepth"]
+    seat, rim = layout.SPACER_SEAT_DEPTH, layout.SPACER_SEAT_DIAMETER / 2
     for screw in layout.screws():
+        volume = overlap(along(frame, screw.x, screw.y, top, seat, rim - 0.02), bottom)
+        if volume > 0.01:
+            fail("%s spacer seat isn't open (%.2f mm3)" % (screw.name, volume))
+        wall = ring(frame, screw.x, screw.y, top, seat, rim + 0.02, values["BossDiameter"] / 2 - 0.02)
+        missing = wall.Volume - overlap(wall, bottom)
+        if missing > 0.01:
+            fail("%s boss rim isn't solid around the spacer seat (%.2f mm3 missing)" % (screw.name, missing))
         volume = overlap(along(frame, screw.x, screw.y, top, depth, values["InsertHole"] / 2), bottom)
         if volume > 0.01:
             fail("%s insert hole isn't open (%.2f mm3)" % (screw.name, volume))
-        ring = along(frame, screw.x, screw.y, top, depth, values["BossDiameter"] / 2 - 0.2).cut(along(frame, screw.x, screw.y, top, depth, values["InsertHole"] / 2 + 0.2))
-        missing = ring.Volume - overlap(ring, bottom)
+        wall = ring(frame, screw.x, screw.y, top, depth, values["InsertHole"] / 2 + 0.2, values["BossDiameter"] / 2 - 0.2)
+        missing = wall.Volume - overlap(wall, bottom)
         if missing > 0.01:
             fail("%s boss isn't solid around its insert (%.2f mm3 missing)" % (screw.name, missing))
 
@@ -492,11 +618,11 @@ def crossings(shape, frame, start, end):
     return [frame.inverse().multVec(vertex.Point) for vertex in shape.common(line).Vertexes]
 
 
-def keycap_solids(values, derived):
-    """Each keycap's skirt footprint from its bottom edge up 8 mm, bottomed out."""
+def keycap_solids(frame):
+    """Each keycap's skirt footprint (KEYCAP_CORNER corners) from its bottom edge up 8 mm, bottomed out, on the plate at
+    frame."""
     bottom = layout.KEYCAP_BOTTOM_OUT
-    frame = plate_placement(values, derived)
-    return [slab(cap, bottom + 8, bottom, frame) for cap in layout.keycaps()]
+    return [slab(cap.buffer(-KEYCAP_CORNER).buffer(KEYCAP_CORNER), bottom + 8, bottom, frame) for cap in layout.keycaps()]
 
 
 def screw_solids(values, derived):
@@ -509,7 +635,7 @@ def screw_solids(values, derived):
 def check_keycaps(top, frame, values, derived):
     # Pressed keycaps clear the top case. Their skirt walls clear every screw head, and so do a multi-stem
     # spacebar's spare stems (by 1 mm).
-    caps = keycap_solids(values, derived)
+    caps = keycap_solids(frame)
     volume = overlap(Part.makeCompound(caps), top)
     if volume > 0.01:
         names = [key.name for key, cap in zip(layout.KEYS, caps) if overlap(cap, top) > 0.01]
@@ -572,7 +698,8 @@ def check_screws(bottom, top, frame, values, derived):
             if volume > 0.01:
                 fail("%s driver path is blocked by %s (%.2f mm3)" % (name, label, volume))
         # The spacer spans the boss top to the tongue's underside exactly, and passes the plate and PCB holes.
-        boss_top = normal_span(bottom, frame, screw.x + (values["InsertHole"] + values["BossDiameter"]) / 4, screw.y)[1]
+        # The spacer stands on the seat, between the insert hole and the rim.
+        boss_top = normal_span(bottom, frame, screw.x + (values["InsertHole"] + layout.SPACER_SEAT_DIAMETER) / 4, screw.y)[1]
         if abs(low - boss_top - values["SpacerLength"]) > 0.01:
             fail("%s boss top to tongue is %.2f, SpacerLength is %.2f" % (name, low - boss_top, values["SpacerLength"]))
         spacer = along(frame, screw.x, screw.y, derived["BossTopW"], values["SpacerLength"], screw.spacer / 2)
@@ -649,18 +776,13 @@ def check_knob(bottom, top, frame, values, derived):
         if overlap(pressed, bottom) < 0.15:
             fail("%s tab at plate (%.1f, %.1f) doesn't reach solid ledge after %.2f mm" % (side, tab.centroid.x, tab.centroid.y, travel))
     # Then the printed knob, pushed home on the shaft, stays KNOB_CLEARANCE from the top case.
-    fit = layout.knob_fit(values)
-    gap = along(frame, *layout.KNOB, surface + fit.seat - travel, layout.KNOB_HEIGHT, layout.KNOB_DIAMETER / 2).distToShape(near)[0]
+    gap = knob_solid(values, frame, -travel).distToShape(near)[0]
     print("knob: %.2f mm from the top case at the ledge stop" % gap)
     if gap < layout.KNOB_CLEARANCE - 0.01:
         fail("knob is %.2f mm from the top case at the ledge stop, needs %.1f" % (gap, layout.KNOB_CLEARANCE))
     # The encoder (body, bushing, and knurled shaft) clears the top case at rest and with the plate pushed up to the tongues.
-    pcb = -values["PcbTop"]
     for push in (0, values["TongueGap"] - 0.05):
-        body = slab(layout.encoder_cutout(), pcb + layout.ENCODER_MOUNTING + push, pcb + push, frame)
-        bushing = along(frame, *layout.KNOB, pcb + push, layout.ENCODER_BUSHING_TOP, layout.ENCODER_BUSHING_DIAMETER / 2)
-        shaft = along(frame, *layout.KNOB, pcb + push, layout.ENCODER_SHAFT_TIP, 3.0)
-        volume = overlap(body.fuse([bushing, shaft]), near)
+        volume = overlap(encoder_solid(values, frame, push), near)
         if volume > 0.01:
             fail("encoder touches Top %s (%.2f mm3)" % ("pushed up %.2f mm" % push if push else "at rest", volume))
 
@@ -672,15 +794,15 @@ def check_indicators(top, frame, values, derived):
     inlay = layout.INDICATOR_STYLE == "inlay"
     clamp, floor, surface = derived["ClampHeight"], layout.CHAMBER_FLOOR_GAP, values["TopAbovePlate"]
     icons = knob.placed_icons()
-    rooms = knob.chambers(icons)
-    block = box(*unary_union(rooms).bounds).buffer(layout.CHAMBER_WALL, join_style="mitre")
+    rooms = layout.chambers()
+    block = chamber_block()
     near = top.common(slab(block.buffer(5), surface + 1, floor - 1, frame))
     to_plate = frame.inverse()
     middle = (clamp + floor) / 2
     x0, y0, x1, y1 = block.bounds
-    for name, icon, room, window, y in zip(knob.ICONS, icons, rooms, layout.indicator_windows(), layout.INDICATOR_YS):
+    for name, icon, room, window, y in zip(layout.ICONS, icons, rooms, layout.indicator_windows(), layout.INDICATOR_YS):
         where = "%s icon" % name
-        # Centered: the pocket's area centroid across and its bounding box's middle up and down, as icon_center.
+        # Centered: the pocket's area centroid across and its bounding box's middle up and down, as layout.icon_shape.
         pocket = slab(room, (clamp + surface) / 2 + 0.05, (clamp + surface) / 2 - 0.05, frame).cut(near)
         pocket.transformShape(to_plate.toMatrix())
         volume = sum(solid.Volume for solid in pocket.Solids)
@@ -732,6 +854,12 @@ def check_indicators(top, frame, values, derived):
     missing = deck.Volume - overlap(deck, near)
     if missing > 0.01:
         fail("the case over the light chambers isn't solid but for the icons (%.2f mm3 missing)" % missing)
+    # The light pipes clear the top case at rest and with the plate pushed up to the chamber walls (they're the stop by
+    # the indicators).
+    for push, state in ((0, "at rest"), (layout.CHAMBER_FLOOR_GAP - 0.05, "pushed up to the chamber walls")):
+        volume = overlap(pipe_solids(values, frame, push), near)
+        if volume > 0.01:
+            fail("light pipes touch Top %s (%.2f mm3)" % (state, volume))
 
 
 def check_strip(top, frame, values, derived):
@@ -821,21 +949,80 @@ def check_tuck(doc, bottom, top):
 
 
 def check_closing(doc, values, derived):
-    # Hooked in at the back with each tooth up against its groove's ceiling, the top case swings closed
-    # about the teeth's top inner edges without running into the bottom case.
+    # Hooked in at the back with each tooth up against its groove's ceiling, the top case swings closed about the teeth's
+    # top inner edges, from its front lifted CLOSING_LIFT, without running into the bottom case or the encoder (the knob
+    # comes off first). With the top case off, the bottom pads are uncompressed and the plate and encoder sit higher.
     bottom, top = doc.getObject("Bottom").Shape, doc.getObject("Top").Shape
     frame = plate_placement(values, derived)
     y0, _, _, w1 = layout.hook_tooth(values)
     lift = frame.Rotation.multVec(Vector(0, 0, values["HookClearance"]))
     pivot = frame.multVec(Vector(0, y0, w1)) + lift
-    for angle in (2, 4, 6, 8):
+    widest = math.degrees(math.asin(CLOSING_LIFT / (y0 - derived["FrontFace"])))
+    encoder = encoder_solid(values, frame, values["PadThickness"] - derived["Compressed"])
+    for angle in [0.5, 1] + list(range(2, int(widest), 2)) + [widest]:
         moved = top.copy()
         moved.translate(lift)
         # A negative turn about +X lifts the front.
         moved.rotate(pivot, Vector(1, 0, 0), -angle)
-        volume = overlap(moved, bottom)
+        for label, shape in (("Bottom", bottom), ("the encoder", encoder)):
+            volume = overlap(moved, shape)
+            if volume > 0.01:
+                fail("Top swung open %.1f degrees about the hooks overlaps %s (%.2f mm3)" % (angle, label, volume))
+
+
+def check_play(top, frame, values, derived):
+    # The tab pockets locate the plate: shifted TabClearance less 0.05 along x or y, its tabs touch nothing in the top case,
+    # and 0.05 more they meet a pocket wall.
+    play = values["TabClearance"]
+    tabs = unary_union([tab for _, tab in layout.tabs()])
+    near = top.common(slab(tabs.buffer(2), derived["ClampHeight"], -derived["LedgeDepth"], frame))
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for amount, located in ((play - 0.05, False), (play + 0.05, True)):
+            volume = overlap(slab(translate(tabs, dx * amount, dy * amount), 0, -values["PlateThickness"], frame), near)
+            if (volume > 0.01) != located:
+                state = "doesn't meet a tab pocket wall" if located else "touches Top"
+                fail("plate shifted %.2f mm along plate (%d, %d) %s (%.2f mm3)" % (amount, dx, dy, state, volume))
+    # Shifted that far both ways, the pressed keycaps clear the top case, the knob its opening (at rest and at the ledge
+    # stop), the encoder its relief (at rest and pushed up), and the light pipes their chambers (at rest and pushed up to
+    # the chamber walls).
+    travel, push, pipe_push = layout.knob_travel(values), values["TongueGap"] - 0.05, layout.CHAMBER_FLOOR_GAP - 0.05
+    corner = Point(*layout.KNOB).buffer(20).union(chamber_block().buffer(5))
+    near = top.common(slab(corner, values["TopAbovePlate"] + 30, -values["PcbTop"] - 1, frame))
+    for dx, dy in ((play, play), (play, -play), (-play, play), (-play, -play)):
+        moved = frame.multiply(Placement(Vector(dx, dy, 0), Rotation()))
+        where = "with the plate shifted (%.2f, %.2f)" % (dx, dy)
+        volume = overlap(Part.makeCompound(keycap_solids(moved)), top)
         if volume > 0.01:
-            fail("Top swung open %d degrees about the hooks overlaps Bottom (%.2f mm3)" % (angle, volume))
+            fail("pressed keycaps touch Top %s (%.2f mm3)" % (where, volume))
+        for label, shape in (
+            ("knob at rest", knob_solid(values, moved)),
+            ("knob at the ledge stop", knob_solid(values, moved, -travel)),
+            ("encoder at rest", encoder_solid(values, moved)),
+            ("encoder pushed up", encoder_solid(values, moved, push)),
+            ("light pipes at rest", pipe_solids(values, moved)),
+            ("light pipes pushed up", pipe_solids(values, moved, pipe_push)),
+        ):
+            volume = overlap(shape, near)
+            if volume > 0.01:
+                fail("%s touches Top %s (%.2f mm3)" % (label, where, volume))
+
+
+def check_swap(top, frame, values):
+    # Switches go in and come out with the case closed and the keycaps off. With the plate shifted TabClearance either way
+    # (the tab pockets locate it), each top housing passes its key opening, and so do a wire puller's tine tips at its
+    # north and south clips, from the plate top up.
+    half, clip = layout.SWITCH_HOUSING / 2, layout.SWITCH_CUTOUT / 2
+    thick, wide = PULLER_TINE
+    shift = values["TabClearance"]
+    for dx, dy in ((shift, 0), (-shift, 0), (0, shift), (0, -shift)):
+        probes = []
+        for key in layout.KEYS:
+            x, y = key.x + dx, key.y + dy
+            footprint = box(x - half, y - half, x + half, y + half).union(box(x - wide / 2, y - clip - thick, x + wide / 2, y + clip + thick))
+            probes.append(slab(footprint, values["TopAbovePlate"] + 1, 0, frame))
+        if overlap(Part.makeCompound(probes), top) > 0.01:
+            names = [key.name for key, probe in zip(layout.KEYS, probes) if overlap(probe, top) > 0.01]
+            fail("switch or puller touches Top with the plate shifted (%.2f, %.2f): %s" % (dx, dy, ", ".join(names).encode("ascii", "backslashreplace").decode()))
 
 
 def ring(frame, x, y, w, length, inner, outer):
@@ -1015,7 +1202,7 @@ def board_post_regions(values, derived, frame):
 
 def indicator_regions(values, derived, frame):
     """The light chambers and their walls, from their bottoms up through the top, in the plate frame."""
-    x0, y0, x1, y1 = unary_union(knob.chambers(knob.placed_icons())).buffer(layout.CHAMBER_WALL, join_style="mitre").bounds
+    x0, y0, x1, y1 = chamber_block().bounds
     return [(frame, BoundBox(x0, y0, layout.CHAMBER_FLOOR_GAP, x1, y1, values["TopAbovePlate"]))]
 
 
@@ -1216,6 +1403,8 @@ def check_fit(doc, values, changed=None):
     check_float(bottom, top, values, derived)
     check_reference(doc, "Plate", plate_solid(values, derived, 0))
     check_foam(bottom, frame, values, derived)
+    if changed is None:
+        check_foam_file(values)
     check_pads(bottom, frame, values, derived)
     check_weight_bar(doc, bottom, values, derived)
     check_board(doc, bottom, top, values, derived)
@@ -1223,12 +1412,16 @@ def check_fit(doc, values, changed=None):
     check_bosses(bottom, frame, values, derived)
     check_keycaps(top, frame, values, derived)
     check_housings(top, frame)
+    if changed is None or changed in REBUILD_ONLY["check_play"]:
+        check_swap(top, frame, values)
     check_screws(bottom, top, frame, values, derived)
     check_top_pads(top, frame, values, derived)
     check_knob(bottom, top, frame, values, derived)
     check_indicators(top, frame, values, derived)
     check_strip(top, frame, values, derived)
     check_hooks(bottom, top, frame, values, derived)
+    if changed is None or changed in REBUILD_ONLY["check_play"]:
+        check_play(top, frame, values, derived)
     if changed is None or changed in REBUILD_ONLY["check_closing"]:
         check_closing(doc, values, derived)
     if changed is None or changed in REBUILD_ONLY["check_halves"]:

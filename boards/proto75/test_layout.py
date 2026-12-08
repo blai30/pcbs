@@ -9,6 +9,7 @@ import re
 import sys
 
 from shapely import LineString, Point, box, unary_union
+from shapely.affinity import translate
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout  # noqa: E402
@@ -39,6 +40,11 @@ def test_stabilizers():
         big = [y for _, y, diameter in stabilizer.holes() if diameter > 3.5]
         # The big holes (and the wire) sit behind the switch only on the flipped spacebar.
         assert all((y > stabilizer.key.y) == stabilizer.flipped for y in big)
+        # Each cutout is 7.6 x 16, about 0.5 mm per side around a 6.6 mm housing.
+        for cutout in stabilizer.cutouts():
+            x0, y0, x1, y1 = cutout.bounds
+            close(x1 - x0, 7.6)
+            close(y1 - y0, 16.0)
 
 
 def test_screws_hidden():
@@ -137,6 +143,51 @@ def test_stack():
     close(DERIVED["FloorDepth"], 11.65)
 
 
+def test_case_foam():
+    """The case foam fills the floor up to the socket bottoms (FoamPreload into them at rest, nominally none) and backs
+    the PCB for switch swaps."""
+    close(DERIVED["FloorDepth"] - DERIVED["SocketDepth"], VALUES["FoamThickness"] - VALUES["FoamPreload"])
+    assert 0 <= VALUES["FoamPreload"] <= 0.2
+    # The encoder's leads and lugs reach past the foam's top, so the foam has an opening under them. At the ledge stop
+    # they still clear the floor.
+    leads = VALUES["PcbTop"] + VALUES["PcbThickness"] + layout.ENCODER_LEADS
+    assert leads > DERIVED["SocketDepth"] - VALUES["FoamPreload"]
+    assert leads + layout.knob_travel(VALUES) <= DERIVED["FloorDepth"] - 1.0
+    # The opening covers SW83's pads on the ordered board, and every socket keeps its foam.
+    assert layout.encoder_pads().contains(box(296.8, 107.55, 313.3, 121.05))
+    assert layout.encoder_pads().distance(unary_union(layout.sockets())) >= layout.SOCKET_MARGIN - 1e-9
+
+
+def test_sockets():
+    # The hotswap socket's bottom courtyard, north of each switch (CPG151101S11 footprint on the ordered board).
+    assert len(layout.sockets()) == len(layout.KEYS)
+    x0, y0, x1, y1 = layout.sockets()[0].bounds
+    key = layout.KEYS[0]
+    close(x0 - key.x, -8.71)
+    close(y1 - key.y, 6.78)
+
+
+def test_slack_bay():
+    """The cable's slack lies flat in a U loop in a bay in the case foam, clear of every socket, and clear of the
+    sockets at the ledge stop."""
+    bay = layout.slack_bay()
+    assert bay.distance(unary_union(layout.sockets())) >= layout.SOCKET_MARGIN - 1e-9
+    # The bay's floor recess keeps the room with check.py's thicker pads (more travel) too.
+    for values in (VALUES, {**VALUES, "PadThickness": 3.2}):
+        room = values["FoamThickness"] - values["FoamPreload"] + layout.SLACK_BAY_DEPTH - layout.knob_travel(values)
+        assert room >= layout.CABLE_THICKNESS + 0.2, room
+    # It opens into J1's plug opening, and keeps clear of the screw bosses.
+    x0, y0, x1, y1 = bay.bounds
+    close(x1, layout.J1[0])
+    assert y0 < layout.j1_opening().bounds[3] < y1
+    bosses = unary_union([Point(screw.x, screw.y).buffer(VALUES["BossDiameter"] / 2) for screw in layout.screws()])
+    assert bay.distance(bosses) >= 5
+    # The loop: out along one long side, a half turn, and back along the other, single layer.
+    radius = (y1 - y0 - layout.CABLE_THICKNESS) / 2
+    extra = 2 * (x1 - x0 - radius) + math.pi * radius - 2 * radius
+    assert extra >= layout.CABLE_SLACK, extra
+
+
 def test_pad_squeeze_both_plates():
     # The bottom pad fills the pocket floor to the plate bottom. PC is 0.1 mm thinner than the FR4 the case is sized for.
     pocket_floor = DERIVED["LedgeDepth"] + VALUES["PadPocketDepth"]
@@ -227,11 +278,28 @@ def test_weight_bar():
     close(layout.floor_z(VALUES, DERIVED["BarFrontY"]), DERIVED["BarTopZ"])
     inside = layout.AREA_WIDTH + 2 * layout.PLATE_MARGIN
     assert VALUES["BarLength"] + 2 * layout.BAR_CLEARANCE < inside
+    # The printed filler lies on the bar and fills the pocket's trench up to the floor, so the case foam over it has
+    # support. It fits the pocket, and each piece fits the bed.
+    filler = layout.bar_filler_profile(VALUES)
+    front, bottom, back, _ = filler.bounds
+    close(bottom, VALUES["FloorMin"] + VALUES["BarThickness"])
+    for case_y in (front, back):
+        top = max(z for y, z in filler.exterior.coords if abs(y - case_y) < 1e-9)
+        close(top, layout.floor_z(VALUES, case_y))
+    assert layout.bar_pocket_profile(VALUES).contains(filler.buffer(layout.BAR_CLEARANCE - 0.01))
+    assert layout.floor_z(VALUES, front) - bottom >= 0.3
+    assert VALUES["BarLength"] / layout.BAR_FILLER_PIECES <= 256
 
 
 def test_screw_stack():
-    # Boss tops stay clear of the PCB pushed down by the air gap.
-    assert DERIVED["BossTopW"] <= -(VALUES["PcbTop"] + VALUES["PcbThickness"]) - VALUES["AirGap"] - 0.3
+    # Boss rims stay clear of the PCB at the ledge stop. No bottom-side part reaches over a boss.
+    rim = DERIVED["BossTopW"] + layout.SPACER_SEAT_DEPTH
+    assert rim <= -(VALUES["PcbTop"] + VALUES["PcbThickness"]) - layout.knob_travel(VALUES) - 0.3
+    assert layout.SCREW_PART_CLEARANCE >= VALUES["BossDiameter"] / 2 + 0.5
+    # Each boss top has a counterbore that locates the spacer tube, with CNC_WALL of rim around it.
+    assert layout.M2["spacer"] < layout.SPACER_SEAT_DIAMETER <= layout.M2["spacer"] + 0.5
+    assert VALUES["BossDiameter"] - layout.SPACER_SEAT_DIAMETER >= 2 * layout.CNC_WALL - 1e-9
+    close(layout.SPACER_SEAT_DEPTH, 0.5)
     engagement = VALUES["ScrewLength"] - VALUES["TongueThickness"] - VALUES["SpacerLength"]
     assert 2.0 <= engagement <= VALUES["InsertDepth"] - 0.3, engagement
     for screw in layout.screws():
@@ -763,29 +831,45 @@ def test_case_form():
 
 
 def test_corner_options():
-    assert layout.INDICATOR_STYLES == ("skin", "inlay")
+    # Inlay is the default.
+    assert layout.INDICATOR_STYLES == ("inlay", "skin")
     assert layout.INDICATOR_STYLE in layout.INDICATOR_STYLES
     assert layout.KNOB_STYLES == ("ribbed", "smooth")
     assert layout.KNOB_STYLE in layout.KNOB_STYLES
 
 
+def test_plate_location():
+    """The tab pockets locate the plate within TabClearance, tighter than PlateClearance around its main edge. Shifted that
+    far both ways, the keycaps keep 0.3 mm to the dividers and the knob 1.2 mm to its opening."""
+    play = VALUES["TabClearance"]
+    assert play <= 0.2 + 1e-9 and play < VALUES["PlateClearance"]
+    assert VALUES["DividerClearance"] - play >= 0.3
+    assert layout.KNOB_GAP - play * math.sqrt(2) >= 1.2
+    # The tab pockets' corners stay CNC-cuttable.
+    assert layout.TAB_RADIUS + play >= layout.CNC_RADIUS
+
+
 def test_corner_constants():
     close(layout.KNOB_DIAMETER, 14.4)
     close(layout.KNOB_HEIGHT, 17.0)
-    close(layout.KNOB_GAP, 1.0)
+    close(layout.KNOB_GAP, 1.5)
     close(layout.KNOB_BORE, 5.9)
     # PEC11R-4xxxK-S, 15 mm shaft: a 6.5 mm body, then the shaft 15 mm on from the mounting surface, its first 5 mm the M7 bushing.
     close(layout.ENCODER_SHAFT_TIP, 21.5)
     close(layout.ENCODER_BUSHING_TOP, 11.5)
     close(layout.ENCODER_BUSHING_DIAMETER, 7.0)
+    # The plate cutout is the body's longer side plus 0.5 mm per side.
+    close(layout.ENCODER_BODY[0], layout.ENCODER_BODY_SIDE + 1.0)
+    assert layout.encoder_cutout().contains(layout.encoder_body())
     close(layout.ICON_SKIN, 0.4)
     close(layout.ICON_HEIGHT, 4.5)
     close(layout.ICON_STROKE, 0.6)
     close(layout.CHAMBER_WALL, 1.2)
-    close(layout.CHAMBER_FLOOR_GAP, 1.0)
-    assert os.path.isfile(layout.ICON_FONT), layout.ICON_FONT
-    # The chamber walls hang from the clamp face down to CHAMBER_FLOOR_GAP over the plate.
+    close(layout.CHAMBER_FLOOR_GAP, 0.5)
+    # The chamber walls hang from the clamp face down to CHAMBER_FLOOR_GAP over the plate, which rises only TongueGap
+    # toward them.
     assert DERIVED["ClampHeight"] > layout.CHAMBER_FLOOR_GAP
+    assert layout.CHAMBER_FLOOR_GAP >= VALUES["TongueGap"] + 0.2
     # The encoder body stands over the clamp face. Its relief leaves CNC_WALL of top case, and it reaches past the
     # knob opening to the plate cutout's corners.
     relief = layout.ENCODER_MOUNTING + layout.ENCODER_CLEARANCE - VALUES["PcbTop"]
@@ -793,6 +877,68 @@ def test_corner_constants():
     assert VALUES["TopAbovePlate"] - relief >= layout.CNC_WALL - 1e-9
     close(layout.encoder_relief_radius(), (layout.ENCODER_BODY[0] / 2 - layout.CUTOUT_RADIUS) * math.sqrt(2) + layout.CUTOUT_RADIUS, 0.01)
     assert layout.encoder_relief_radius() > layout.KNOB_DIAMETER / 2 + layout.KNOB_GAP
+
+
+def test_icons():
+    """The icons are drawn polygons, ICON_HEIGHT tall, centered by area centroid across and bounding box up and down, with
+    every stroke at least ICON_STROKE wide."""
+    assert layout.ICONS == ("caps", "num", "scroll")
+    for name in layout.ICONS:
+        shape = layout.icon_shape(name)
+        assert shape.is_valid and shape.geom_type == "Polygon", name
+        x0, y0, x1, y1 = shape.bounds
+        close(y1 - y0, layout.ICON_HEIGHT)
+        close((y0 + y1) / 2, 0, 1e-9)
+        close(shape.centroid.x, 0, 1e-9)
+        # Eroding by half the stroke leaves one piece, and an opening by the stroke keeps nearly all of it: no stroke
+        # is thinner (the corners it rounds off are a few percent).
+        assert shape.buffer(-layout.ICON_STROKE / 2).geom_type == "Polygon", name
+        opened = shape.buffer(-layout.ICON_STROKE / 2).buffer(layout.ICON_STROKE / 2)
+        assert opened.area >= 0.95 * shape.area, (name, opened.area / shape.area)
+    # The A has its counter. The inlay plug fills it.
+    assert len(layout.icon_shape("caps").interiors) == 1
+    assert all(not layout.icon_shape(name).interiors for name in ("num", "scroll"))
+
+
+def test_light_pipes():
+    """One translucent post per indicator: a slip fit in the plate's light hole, from PIPE_GAP over the PCB up into its
+    chamber, with clearance to the chamber walls, which overlap it in height."""
+    pipes = layout.light_pipes()
+    assert len(pipes) == 3
+    assert -0.1 - 1e-9 <= layout.PIPE_FIT <= -0.05 + 1e-9
+    for (stem, head), window, room in zip(pipes, layout.indicator_windows(), layout.chambers()):
+        x0, y0, x1, y1 = window.bounds
+        sx0, sy0, sx1, sy1 = stem.bounds
+        close(sx1 - sx0, x1 - x0 + 2 * layout.PIPE_FIT)
+        close(sy1 - sy0, y1 - y0 + 2 * layout.PIPE_FIT)
+        close(stem.centroid.x, window.centroid.x)
+        close(stem.centroid.y, window.centroid.y)
+        # The head spans the hole front to back (no face points at a neighbor's chamber past the stem) and rests on the
+        # plate PIPE_LIP past it on the left and right.
+        hx0, hy0, hx1, hy1 = head.bounds
+        close(hy0, y0)
+        close(hy1, y1)
+        close(x0 - hx0, layout.PIPE_LIP)
+        close(hx1 - x1, layout.PIPE_LIP)
+        assert layout.PIPE_LIP + layout.PIPE_FIT >= 0.2
+        # It keeps PIPE_CLEARANCE to the walls, more than the plate's play.
+        assert room.buffer(-layout.PIPE_CLEARANCE + 1e-6, join_style="mitre").contains(head)
+        assert layout.PIPE_CLEARANCE >= VALUES["TabClearance"] * math.sqrt(2) + 0.1
+    close(layout.PIPE_GAP, 0.3)
+    # The walls overlap the head in height at rest. Pushed up CHAMBER_FLOOR_GAP (the walls meet the plate), the head stays
+    # under the clamp face.
+    assert layout.PIPE_TOP - layout.CHAMBER_FLOOR_GAP >= 0.1 - 1e-9
+    assert layout.PIPE_TOP + layout.CHAMBER_FLOOR_GAP < DERIVED["ClampHeight"]
+
+
+def test_chambers():
+    # Each chamber is a box around its icon, light hole, and pipe head, CHAMBER_MARGIN larger, apart from the others.
+    rooms = layout.chambers()
+    for room, window, y in zip(rooms, layout.indicator_windows(), layout.INDICATOR_YS):
+        icon = translate(layout.icon_shape(layout.ICONS[layout.INDICATOR_YS.index(y)]), layout.INDICATOR_X, y)
+        assert room.buffer(-layout.CHAMBER_MARGIN + 1e-6).contains(window.union(icon))
+    for room, following in zip(rooms, rooms[1:]):
+        assert room.distance(following) >= layout.CHAMBER_WALL - 1e-9
 
 
 def test_knob_fit():

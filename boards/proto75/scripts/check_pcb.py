@@ -235,6 +235,25 @@ def check_heights(board):
             fail(f"{reference} is {height} mm tall, more than the {SOCKET_HEIGHT} mm sockets")
 
 
+def check_screw_parts(board):
+    """Every bottom courtyard (bottom-side parts, and the stabilizers' screw heads) keeps SCREW_PART_CLEARANCE from each
+    screw's center, so the bosses fit under the PCB. Prints the closest one."""
+    closest = (float("inf"), None, None)
+    for footprint in board.GetFootprints():
+        footprint.BuildCourtyardCaches()
+        courtyard = footprint.GetCourtyard(pcbnew.B_CrtYd)
+        for index in range(courtyard.OutlineCount()):
+            ring = courtyard.Outline(index)
+            shape = Polygon([plate_xy(ring.CPoint(i)) for i in range(ring.PointCount())])
+            for screw in layout.screws():
+                distance = shape.distance(Point(screw.x, screw.y))
+                closest = min(closest, (distance, footprint.GetReference(), screw.name))
+    distance, reference, screw = closest
+    print(f"closest bottom courtyard to a screw: {reference} at {distance:.2f} mm from {screw}")
+    if distance < layout.SCREW_PART_CLEARANCE:
+        fail(f"{reference}'s courtyard is {distance:.2f} mm from {screw}, less than SCREW_PART_CLEARANCE")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--board", type=Path, default=PCB_FILE, help="board to check (default: pcb/proto75.kicad_pcb)")
@@ -251,6 +270,7 @@ def main():
     check_buttons(board)
     check_j1(board)
     check_heights(board)
+    check_screw_parts(board)
     if FAILURES:
         sys.exit(f"{len(FAILURES)} failures")
     print("check_pcb: ok")

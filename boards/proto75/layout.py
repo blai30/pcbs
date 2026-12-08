@@ -13,7 +13,8 @@ import os
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from shapely import LineString, MultiPoint, Point, box, unary_union
+from shapely import LineString, MultiPoint, Point, Polygon, box, unary_union
+from shapely.affinity import scale, translate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT_JSON = os.path.join(HERE, "layout.json")
@@ -117,8 +118,9 @@ STAB_HOUSING_HALF = 3.5
 STAB_HOUSING_Y = (-10.5, 8.8)
 # The wire's sweep, either side of the big holes' line.
 STAB_WIRE_HALF = 2.0
-# Plate cutout per housing, standard orientation: width, then front and back edges from the key's y.
-STAB_CUTOUT = (7.0, -9.0, 7.0)
+# Plate cutout per housing, standard orientation: width (about 0.5 mm per side around the 6.6 mm housing), then front
+# and back edges from the key's y.
+STAB_CUTOUT = (7.6, -9.0, 7.0)
 
 
 @dataclass(frozen=True)
@@ -205,6 +207,13 @@ class Screw:
 
 
 SPACER_CLEARANCE = 0.75
+# A counterbore in each boss top locates the spacer tube's end. The boss rises by its depth, so the counterbore's floor
+# (the spacer seat) stays at BossTopW.
+SPACER_SEAT_DIAMETER = 4.4
+SPACER_SEAT_DEPTH = 0.5
+# Bottom courtyards stay at least this far from each screw's center (5.58 at the closest, D70 by the Right Shift screw, on
+# the ordered board, measured by check_pcb.py), so the bosses fit under the PCB.
+SCREW_PART_CLEARANCE = 5.5
 M2 = {"size": 2.0, "head": 3.8, "head_height": 1.55, "spacer": 4.0}
 M16 = {"size": 1.6, "head": 3.0, "head_height": 1.25, "spacer": 0.0}
 
@@ -310,9 +319,10 @@ def plate_outline():
 
 # The EC11 encoder's shaft, on the nav column in the F-row (no key there).
 KNOB = (KEY["Insert"].x, KEY["Esc"].y)
-# Its plate cutout, x by y: square, the Bourns PEC11R body (12.5 x 13.4, centered on the shaft)
-# plus 0.5 mm per side on the longer side, so it fits either way round.
-ENCODER_BODY = (14.4, 14.4)
+# The Bourns PEC11R body is 12.5 x 13.4, centered on the shaft. Its plate cutout, x by y, is square: the longer side
+# plus 0.5 mm per side, so it fits either way round.
+ENCODER_BODY_SIDE = 13.4
+ENCODER_BODY = (ENCODER_BODY_SIDE + 1.0, ENCODER_BODY_SIDE + 1.0)
 # Caps, Num, and Scroll Lock indicators from the back, 1/3 u apart (5 mm breaks the 3 mm web between windows).
 # Caps keeps its pads PART_EDGE_CLEARANCE (plus about 0.3 mm) from the back edge.
 INDICATOR_X = 290.3
@@ -321,7 +331,7 @@ INDICATOR_YS = (119.2, 112.85, 106.5)
 KNOB_DIAMETER = 14.4
 KNOB_HEIGHT = 17.0
 # Knob to the case's knob opening, per side.
-KNOB_GAP = 1.0
+KNOB_GAP = 1.5
 # The printed knob's press-fit bore. Print the KnobFitTest coupon and set this to the bore that grips without splitting.
 KNOB_BORE = 5.9
 # The knob's bottom clears the case top by at least this with the plate at its lowest.
@@ -340,20 +350,94 @@ KNOB_RECESS = ENCODER_BUSHING_DIAMETER + 2 * RECESS_CLEARANCE
 # past the knob opening. A round relief in the top case's underside clears it by this on top.
 ENCODER_CLEARANCE = 0.5
 # Lock indicator icons: A (Caps), 1 (Num), and a down arrow (Scroll), ICON_HEIGHT tall with strokes at least ICON_STROKE.
-# The letters come from this bold sans font, the arrow is drawn.
 ICON_HEIGHT = 4.5
 ICON_STROKE = 0.6
-ICON_FONT = "C:/Windows/Fonts/arialbd.ttf"
+ICONS = ("caps", "num", "scroll")
+# Each icon's outline in fractions of ICON_HEIGHT, drawn like a bold sans: its outer ring, then any holes (the A's counter).
+ICON_OUTLINES = {
+    "caps": (
+        ((-0.5, -0.5), (-0.3, -0.5), (-0.222, -0.3), (0.222, -0.3), (0.3, -0.5), (0.5, -0.5), (0.11, 0.5), (-0.11, 0.5)),
+        ((-0.1596, -0.14), (0.1596, -0.14), (0.0, 0.269)),
+    ),
+    "num": (((-0.08, -0.5), (0.12, -0.5), (0.12, 0.5), (-0.02, 0.5), (-0.3, 0.25), (-0.3, 0.05), (-0.08, 0.25)),),
+    "scroll": (((-0.12, 0.5), (-0.12, -0.02), (-0.42, -0.02), (0.0, -0.5), (0.42, -0.02), (0.12, -0.02), (0.12, 0.5)),),
+}
 # In the skin style, the case left over each icon, pocketed from below.
 ICON_SKIN = 0.4
-# Each icon's light chamber: walls between chambers, and the gap from its floor down to the plate top.
+# Each icon's light chamber: walls between chambers, the gap from their bottoms down to the plate top (the plate rises
+# only TongueGap toward them), and how far each chamber reaches past its icon and light hole, so none of its walls lines
+# up with an icon's edge.
 CHAMBER_WALL = 1.2
-CHAMBER_FLOOR_GAP = 1.0
+CHAMBER_FLOOR_GAP = 0.5
+CHAMBER_MARGIN = 0.25
+# A translucent printed light pipe per indicator: a stem PIPE_FIT bigger than the plate's light hole all around (negative,
+# a slip fit held with a dab of glue), from PIPE_GAP over the PCB up to the plate top, and a head on the plate up to
+# PIPE_TOP. The head spans the hole front to back, so none of its faces points at a neighbor's chamber past the stem, and
+# reaches PIPE_LIP past it on the left and right, where it rests on the plate. Its chamber keeps PIPE_CLEARANCE around
+# it. The walls overlap the head in height, which reduces bleed under them.
+PIPE_FIT = -0.1
+PIPE_GAP = 0.3
+PIPE_TOP = 0.6
+PIPE_LIP = 0.35
+PIPE_CLEARANCE = 0.4
 
 
 def encoder_cutout():
     half_width, half_depth = ENCODER_BODY[0] / 2, ENCODER_BODY[1] / 2
     return rounded_box(KNOB[0] - half_width, KNOB[1] - half_depth, KNOB[0] + half_width, KNOB[1] + half_depth)
+
+
+def encoder_body():
+    """The encoder body's footprint either way round: an ENCODER_BODY_SIDE square on KNOB."""
+    half = ENCODER_BODY_SIDE / 2
+    return box(KNOB[0] - half, KNOB[1] - half, KNOB[0] + half, KNOB[1] + half)
+
+
+# The encoder's pads from the shaft, plus at least 0.35 mm: along x the pin rows, along y the mounting lugs. Both reach
+# past the body. Its leads and lugs reach ENCODER_LEADS under the PCB, past the socket bottoms.
+ENCODER_PAD_REACH = (9.0, 7.1)
+ENCODER_LEADS = 2.0
+
+
+def encoder_pads():
+    reach_x, reach_y = ENCODER_PAD_REACH
+    return box(KNOB[0] - reach_x, KNOB[1] - reach_y, KNOB[0] + reach_x, KNOB[1] + reach_y)
+
+
+def icon_shape(name):
+    """An indicator icon's outline, read from above with y toward the back, ICON_HEIGHT tall. Centered across by its area
+    centroid (so the 1's stem lines up with the others) and up and down by its bounding box."""
+    outer, *holes = ICON_OUTLINES[name]
+    shape = scale(Polygon(outer, holes), ICON_HEIGHT, ICON_HEIGHT, origin=(0, 0))
+    _, y0, _, y1 = shape.bounds
+    return translate(shape, -shape.centroid.x, -(y0 + y1) / 2)
+
+
+def pipe_head(window):
+    """A light pipe's head over its light hole: the hole's depth front to back, PIPE_LIP wider on the left and right."""
+    x0, y0, x1, y1 = window.bounds
+    return box(x0 - PIPE_LIP, y0, x1 + PIPE_LIP, y1)
+
+
+def chambers():
+    """Each icon's light chamber, Caps to Scroll: a box around the icon, its light hole, and its pipe head (that one
+    PIPE_CLEARANCE in from the walls), CHAMBER_MARGIN larger."""
+    rooms = []
+    for name, y, window in zip(ICONS, INDICATOR_YS, indicator_windows()):
+        icon = translate(icon_shape(name), INDICATOR_X, y)
+        head = pipe_head(window).buffer(PIPE_CLEARANCE - CHAMBER_MARGIN, join_style="mitre")
+        rooms.append(box(*unary_union([icon, window, head]).bounds).buffer(CHAMBER_MARGIN, join_style="mitre"))
+    return rooms
+
+
+def light_pipes():
+    """Each indicator's light pipe in plan, Caps to Scroll, as (stem, head). The stem's corners clear a routed hole's."""
+    pipes = []
+    for window in indicator_windows():
+        x0, y0, x1, y1 = window.bounds
+        stem = rounded_box(x0 - PIPE_FIT, y0 - PIPE_FIT, x1 + PIPE_FIT, y1 + PIPE_FIT)
+        pipes.append((stem, pipe_head(window)))
+    return pipes
 
 
 def encoder_relief_radius():
@@ -568,6 +652,16 @@ class Daughterboard:
         x, y = self.width / 2 - self.corner, self.depth / 2 - self.corner
         return MultiPoint([(-x, -y), (x, -y), (x, y), (-x, y)]).buffer(self.corner, quad_segs=16).convex_hull
 
+    def room(self):
+        """The pocket (the outline plus BOARD_CLEARANCE) and its plug bay (from the pocket's front wall forward), around
+        the board's center."""
+        room = self.outline().buffer(BOARD_CLEARANCE)
+        if self.plug_bay != (0, 0):
+            width, length = self.plug_bay
+            x, front = self.connector[0], -self.depth / 2 - BOARD_CLEARANCE
+            room = room.union(box(x - width / 2, front - length, x + width / 2, front))
+        return room
+
     def leg_pads(self):
         """The shell legs' oval pads, grown by LEG_CLEARANCE."""
         return [
@@ -635,6 +729,39 @@ def daughterboard():
 # J1, the cable header on the PCB bottom (right angle, opening toward the back), plate frame center and size.
 J1 = (146.0, 15.73)
 J1_SIZE = (6.6, 4.5, 1.4)
+# The case foam's opening for J1: the header plus 1 mm, and J1_PLUG behind it for the cable plug.
+J1_PLUG = 8.0
+# Each hotswap socket's bottom courtyard from its switch's center (x0, y0, x1, y1), north of the switch (the
+# CPG151101S11 footprint on the ordered board). The case foam's own openings keep SOCKET_MARGIN to them.
+SOCKET_COURTYARD = (-8.71, 0.84, 7.44, 6.78)
+SOCKET_MARGIN = 0.5
+# The cable from the daughterboard to J1 has about CABLE_SLACK more than its path needs (the 170 mm cables). It lies
+# flat in a U loop, single layer, in a bay in the case foam: a band left of J1's plug opening between the bottom row's
+# sockets and the Shift row's, SLACK_BAY_LENGTH long. CABLE_THICKNESS is a twisted 4-wire cable. The floor under the
+# bay is recessed SLACK_BAY_DEPTH, so the cable keeps its room at the ledge stop with thicker pads too.
+CABLE_SLACK = 60.0
+CABLE_THICKNESS = 1.6
+SLACK_BAY_LENGTH = 38.0
+SLACK_BAY_DEPTH = 0.6
+
+
+def j1_opening():
+    half_width, half_depth = J1_SIZE[0] / 2 + 1, J1_SIZE[1] / 2 + 1
+    return box(J1[0] - half_width, J1[1] - half_depth, J1[0] + half_width, J1[1] + J1_SIZE[1] / 2 + J1_PLUG)
+
+
+def sockets():
+    """Every key's hotswap socket courtyard, in KEYS order."""
+    x0, y0, x1, y1 = SOCKET_COURTYARD
+    return [box(key.x + x0, key.y + y0, key.x + x1, key.y + y1) for key in KEYS]
+
+
+def slack_bay():
+    front = KEY["Space"].y + SOCKET_COURTYARD[3] + SOCKET_MARGIN
+    back = KEY["Shift"].y + SOCKET_COURTYARD[1] - SOCKET_MARGIN
+    return box(J1[0] - SLACK_BAY_LENGTH, front, J1[0], back)
+
+
 # The controller's parts sit in this box under the spacebar (x0, y0, x1, y1, plate frame).
 CONTROLLER_ZONE = (96.0, 3.0, 166.0, 18.0)
 # The USB-C opening's top stays this far below the hook line. The bottom case's back step sits
@@ -649,9 +776,9 @@ HOOK_MARGIN = 1.0
 # the band edge, along a straight chamfer TUCK_ANGLE from vertical, to a smaller footprint on the desk.
 CASE_FORMS = ("tucked", "straight")
 CASE_FORM = _option("PROTO75_CASE_FORM", CASE_FORMS)
-# PROTO75_INDICATOR_STYLE=inlay cuts the icons through the top case, for glued-in translucent plugs. The default leaves
-# ICON_SKIN over each icon.
-INDICATOR_STYLES = ("skin", "inlay")
+# The default inlay style cuts the icons through the top case, for glued-in translucent plugs. PROTO75_INDICATOR_STYLE=skin
+# leaves ICON_SKIN over each icon instead.
+INDICATOR_STYLES = ("inlay", "skin")
 INDICATOR_STYLE = _option("PROTO75_INDICATOR_STYLE", INDICATOR_STYLES)
 # PROTO75_KNOB_STYLE=smooth prints the knob without its fine vertical ribs.
 KNOB_STYLES = ("ribbed", "smooth")
@@ -696,7 +823,8 @@ PARAMETERS = {
     "ShellClearance": (0.3, "Length", "Case", "Top case shell to bottom case (room to swing it closed)"),
     "FloorMin": (2.5, "Length", "Case", "Thinnest floor or skin under anything"),
     "PlateThickness": (1.6, "Length", "Plate", "FR4 1.6, PC 1.5"),
-    "PlateClearance": (0.5, "Length", "Plate", "Plate and tabs to the case"),
+    "PlateClearance": (0.5, "Length", "Plate", "Plate to the case"),
+    "TabClearance": (0.2, "Length", "Plate", "Plate tabs to their pockets in the top case (locates the plate)"),
     "PadThickness": (2.4, "Length", "Gasket", "PORON sheet, uncompressed"),
     "PadSqueeze": (0.25, "Float", "Gasket", "Pad compression at rest, as a fraction"),
     "PadPocketDepth": (0.6, "Length", "Gasket", "Pad pocket depth, top and bottom"),
@@ -705,14 +833,14 @@ PARAMETERS = {
     "PcbTop": (5.0, "Length", "Stack", "Plate top to PCB top (MX)"),
     "PcbThickness": (1.6, "Length", "Stack", "PCB thickness"),
     "SocketHeight": (1.85, "Length", "Stack", "Hotswap sockets below the PCB"),
-    "AirGap": (1.2, "Length", "Stack", "Sockets to the case foam"),
-    "FoamThickness": (2.0, "Length", "Stack", "Case foam"),
+    "FoamThickness": (3.2, "Length", "Stack", "Case foam (1/8 in), uncompressed"),
+    "FoamPreload": (0.0, "Length", "Stack", "Case foam squeezed by the socket bottoms at rest"),
     "TongueGap": (0.3, "Length", "Screws", "Tongue underside above the plate top"),
     "TongueThickness": (1.5, "Length", "Screws", "Screw tongue thickness"),
     "SpacerLength": (10.0, "Length", "Screws", "M2 spacer tube, 4 mm outside"),
     "ScrewLength": (14.0, "Length", "Screws", "M2 low head screws"),
     "ScrewClearance": (2.4, "Length", "Screws", "M2 clearance hole"),
-    "BossDiameter": (6.2, "Length", "Screws", "Boss under each spacer"),
+    "BossDiameter": (7.4, "Length", "Screws", "Boss under each spacer"),
     "InsertHole": (3.2, "Length", "Screws", "M2 x 3 heat-set insert hole"),
     "InsertDepth": (4.0, "Length", "Screws", "M2 insert hole depth"),
     "HookWidth": (16.0, "Length", "Hooks", "Hook tooth width"),
@@ -750,7 +878,7 @@ DERIVED = {
     "LedgeDepth": ("Params.PlateThickness + Params.Compressed - Params.PadPocketDepth", "Parting plane and gasket ledge below the plate top"),
     "ClampHeight": ("Params.Compressed - Params.PadPocketDepth", "Top case clamp face above the plate top"),
     "SocketDepth": ("Params.PcbTop + Params.PcbThickness + Params.SocketHeight", "Socket bottoms below the plate top"),
-    "FloorDepth": ("Params.SocketDepth + Params.AirGap + Params.FoamThickness", "Floor top below the plate top"),
+    "FloorDepth": ("Params.SocketDepth + Params.FoamThickness - Params.FoamPreload", "Floor top below the plate top"),
     "SideReach": (
         "%g mm + Params.PlateClearance + Params.WallThickness + Params.ShellThickness + Params.ShellClearance" % (PLATE_MARGIN + TAB_DEPTH),
         "Key area edge to the outside face",
@@ -781,7 +909,7 @@ DERIVED = {
         "Params.PlateY0 + (Params.BarTopZ - Params.PlateZ0 + Params.FloorDepth * %s) / %s + Params.FloorDepth * %s" % (_COS, _TAN, _SIN),
         "Weight bar pocket front, case Y (where the floor reaches the bar's top)",
     ),
-    "BossTopW": ("Params.TongueGap - Params.SpacerLength", "Boss tops, plate height"),
+    "BossTopW": ("Params.TongueGap - Params.SpacerLength", "Spacer seats (the boss counterbores' floors), plate height"),
     "BottomSeamX": ("Params.CaseWidth / 2 - Params.SeamOffset", "Bottom seam, case X"),
     "TopSeamX": ("Params.CaseWidth / 2", "Top seam, case X"),
 }
@@ -796,7 +924,7 @@ def derive(values):
     derived["LedgeDepth"] = values["PlateThickness"] + derived["Compressed"] - values["PadPocketDepth"]
     derived["ClampHeight"] = derived["Compressed"] - values["PadPocketDepth"]
     derived["SocketDepth"] = values["PcbTop"] + values["PcbThickness"] + values["SocketHeight"]
-    derived["FloorDepth"] = derived["SocketDepth"] + values["AirGap"] + values["FoamThickness"]
+    derived["FloorDepth"] = derived["SocketDepth"] + values["FoamThickness"] - values["FoamPreload"]
     derived["SideReach"] = PLATE_MARGIN + TAB_DEPTH + values["PlateClearance"] + values["WallThickness"] + values["ShellThickness"] + values["ShellClearance"]
     derived["CaseWidth"] = AREA_WIDTH + 2 * derived["SideReach"]
     derived["FrontFace"] = -derived["SideReach"]
@@ -1138,6 +1266,21 @@ def bar_pocket_profile(values):
     front = derived["BarFrontY"]
     back = front + values["BarWidth"] + 2 * BAR_CLEARANCE
     return box(front, values["FloorMin"], back, floor_z(values, back) + 1.0)
+
+
+# The pocket opens through the floor behind its front edge. A printed filler lies on the bar and fills that trench up to
+# the floor, in BAR_FILLER_PIECES pieces end to end.
+BAR_FILLER_PIECES = 2
+
+
+def bar_filler_profile(values):
+    """The bar filler's cross-section (case Y, Z): from the bar's top up to the floor, BAR_CLEARANCE in from the pocket's
+    front and back walls."""
+    derived = derive(values)
+    front = derived["BarFrontY"] + BAR_CLEARANCE
+    back = derived["BarFrontY"] + values["BarWidth"] + BAR_CLEARANCE
+    bottom = values["FloorMin"] + values["BarThickness"]
+    return Polygon([(front, bottom), (back, bottom), (back, floor_z(values, back)), (front, floor_z(values, front))])
 
 
 # Printed bottom halves join with a lap joint across the seam, in this plate frame y band (behind the
