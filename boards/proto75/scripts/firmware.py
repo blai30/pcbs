@@ -32,7 +32,7 @@ QMK_HEIGHT = 64
 LED_FLAG_MODIFIER = 1
 LED_FLAG_KEYLIGHT = 4
 LED_FLAG_INDICATOR = 8
-# Keys flagged as modifiers, the same set as the Fuji75 RGB's.
+# Keys flagged as modifiers.
 MODIFIERS = {"Esc", "Backspace", "Tab", "Caps Lock", "Enter", "Shift", "Right Shift", "Ctrl", "Win", "Alt", "Right Alt", "Fn", "Right Ctrl"}
 # The knob's push switch in matrix.json. It sits where a key above Insert would.
 KNOB = "Knob"
@@ -87,8 +87,9 @@ def led_targets():
 def chain_names(positions):
     """What each LED in the chain lights, in data order."""
     names = []
+    targets = led_targets()
     for x, y in positions:
-        matches = [name for name, (target_x, target_y) in led_targets().items() if math.hypot(x - target_x, y - target_y) <= MATCH_TOLERANCE]
+        matches = [name for name, (target_x, target_y) in targets.items() if math.hypot(x - target_x, y - target_y) <= MATCH_TOLERANCE]
         if len(matches) != 1:
             sys.exit(f"The LED at ({x:.2f}, {y:.2f}) matches {matches}")
         names.append(matches[0])
