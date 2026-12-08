@@ -38,7 +38,7 @@ Enter the bootloader one of these ways:
 - Hold Esc while plugging in the cable
 - Press Fn+Esc
 - Hold BOOT and tap RESET (pull the spacebar keycap, then press them through the plate window left of the spacebar switch)
-- Press the reset button twice within 200 ms. Every start waits out that window before the keyboard runs
+- Press the reset button twice within 200 ms (every start waits out that window before the keyboard runs)
 - A board with blank flash starts in the bootloader on its own
 
 The board shows up as a drive named `RPI-RP2`. Copy the `.uf2` file onto it. It restarts on its own.
@@ -73,9 +73,9 @@ Holding Fn turns off every key without an Fn action. The keys that stay lit are 
 - Purple: lighting (RGB controls, LED gauge)
 - White: anything else
 
-The colors follow the brightness setting. Pressing any lighting key (Fn+arrows, Fn+Insert) hides the hints until Fn is released, so the effect and brightness being adjusted show on every key.
+The colors follow the brightness setting. The hints follow the live keymap, including VIA remaps. They only show while the key lighting is on.
 
-It follows the live keymap, including VIA remaps. The hints only show while the key lighting is on.
+Pressing any lighting key (Fn+arrows, Fn+Insert) hides the hints until Fn is released. The effect and brightness being adjusted then show on every key.
 
 ## Idle timeout
 
@@ -83,7 +83,7 @@ The key LEDs turn off after 10 minutes without a keypress. The next keypress tur
 
 ## Brightness
 
-Each frame is measured before it goes out. If it would draw more than the budget, the whole frame scales down evenly. Fewer lit keys or mixed effects reach full brightness when they stay under budget.
+Each frame is measured before it goes out. If it would draw more than the budget, the whole frame scales down evenly. A frame under the budget goes out unchanged.
 
 The budget starts at the daughterboard's cap. If the LED voltage sags under 4.5 V, the budget drops, down to 300 mA at the lowest.
 
@@ -95,7 +95,7 @@ The toggle also switches the key lighting. If the lighting was on before the fau
 
 ## LED gauge
 
-Hold Fn+Backslash to see the current budget on keys 1 through Backspace. Each key is 100 mA, so all 13 keys is 1.3 A. The bar goes from red at 1 to green at Backspace. It only shows while the key lighting is on.
+Hold Fn+Backslash to see the current budget on keys 1 through Backspace. Each key is 100 mA (all 13 keys is 1.3 A). The bar goes from red at 1 to green at Backspace. It only shows while the key lighting is on.
 
 ## Console
 

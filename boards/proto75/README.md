@@ -301,7 +301,7 @@ GPIO map (also on the bottom silkscreen, along the front edge beside the control
 | 29 (ADC3) | LED_SENSE |
 | 0, 16, 21 | Not connected |
 
-Firmware notes for step 3:
+Firmware notes (the firmware is in [firmware/](firmware/readme.md)):
 
 - The knob is an encoder on GPIO15 (A) and GPIO22 (B). Its push switch is row 0, column 14
 - The lock indicators are LED indices 14 to 16 (Caps, Num, Scroll) with `LED_FLAG_INDICATOR`
