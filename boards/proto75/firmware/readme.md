@@ -85,7 +85,9 @@ The key LEDs turn off after 10 minutes without a keypress. The next keypress tur
 
 Each frame is measured before it goes out. If it would draw more than the budget, the whole frame scales down evenly. A frame under the budget goes out unchanged.
 
-The budget starts at the daughterboard's cap. If the LED voltage sags under 4.5 V, the budget drops, down to 300 mA at the lowest.
+The budget starts at the daughterboard's cap. If the LED voltage sags under 4.5 V, the budget drops, down to 300 mA at the lowest. It climbs back toward the cap once the voltage recovers above 4.6 V.
+
+The lock lights follow the brightness setting. At brightness 0 they're dark too.
 
 ## LED power fault
 
@@ -129,4 +131,4 @@ Debug output is off after every restart.
 4. Turn on Caps, Num, and Scroll Lock. Each lights its icon, also with the key lighting off.
 5. Plug in while holding Esc, then press Fn+Esc. Both enter the bootloader.
 6. Change the Daughterboard setting and hold Fn+Backslash. The gauge's length changes with it.
-7. Turn on debug output. The console shows close to 5000 mV at idle.
+7. Turn on debug output with the key lighting on. The console shows close to 5000 mV at idle.
