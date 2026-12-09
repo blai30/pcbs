@@ -817,6 +817,8 @@ PARAMETERS = {
     "TopAbovePlate": (3.5, "Length", "Case", "Top surface above the plate top"),
     "CornerRadius": (3.5, "Length", "Case", "Outside corner radius, perpendicular to the plate"),
     "EdgeChamfer": (1.0, "Length", "Case", "Chamfer on the top edges"),
+    "FrontBevel": (4.2, "Length", "Case", "Front bevel depth back along the top surface (front_bevel_wall limits it)"),
+    "FrontBevelAngle": (40.0, "Angle", "Case", "Front bevel angle from the desk"),
     "WallThickness": (1.85, "Length", "Case", "Bottom case wall outside the pad pockets"),
     "BackWallExtra": (1.5, "Length", "Case", "Extra back wall, for the hook grooves"),
     "ShellThickness": (1.6, "Length", "Case", "Top case shell around the bottom case"),
@@ -885,6 +887,7 @@ DERIVED = {
     ),
     "CaseWidth": ("%g mm + 2 * Params.SideReach" % AREA_WIDTH, "Outside width"),
     "FrontFace": ("-Params.SideReach", "Front face, plate frame y"),
+    "FrontBevelDrop": ("Params.FrontBevel * tan(Params.FrontBevelAngle - Params.TypingAngle)", "Front bevel depth down the front face"),
     "BackFace": ("%g mm + Params.SideReach + Params.BackWallExtra" % AREA_DEPTH, "Back face, plate frame y"),
     "PlateX0": ("Params.SideReach", "Plate frame origin X"),
     "PlateY0": ("Params.TopAbovePlate * %s + Params.SideReach * %s" % (_SIN, _COS), "Plate frame origin Y"),
@@ -928,6 +931,8 @@ def derive(values):
     derived["SideReach"] = PLATE_MARGIN + TAB_DEPTH + values["PlateClearance"] + values["WallThickness"] + values["ShellThickness"] + values["ShellClearance"]
     derived["CaseWidth"] = AREA_WIDTH + 2 * derived["SideReach"]
     derived["FrontFace"] = -derived["SideReach"]
+    # The top surface leans TypingAngle up toward the back, so in the plate frame the bevel is that much flatter.
+    derived["FrontBevelDrop"] = values["FrontBevel"] * math.tan(math.radians(values["FrontBevelAngle"] - values["TypingAngle"]))
     derived["BackFace"] = AREA_DEPTH + derived["SideReach"] + values["BackWallExtra"]
     derived["PlateX0"] = derived["SideReach"]
     derived["PlateY0"] = values["TopAbovePlate"] * sin + derived["SideReach"] * cos
@@ -951,6 +956,17 @@ def derive(values):
     derived["BottomSeamX"] = derived["CaseWidth"] / 2 - values["SeamOffset"]
     derived["TopSeamX"] = derived["CaseWidth"] / 2
     return derived
+
+
+def front_bevel_wall(values):
+    """The top case between the front bevel and the front pad pockets. The bevel is a plane along plate x, so the
+    thinnest wall is in the plate frame section, at the pockets' top front edge."""
+    derived = derive(values)
+    run, drop = values["FrontBevel"], derived["FrontBevelDrop"]
+    front = min(pad.bounds[1] for (side, _), pad in zip(tabs(), pads()) if side == "front") - values["PadClearance"]
+    ceiling = derived["ClampHeight"] + values["PadPocketDepth"]
+    # Distance into the case from the bevel line, which runs from (FrontFace, TopAbovePlate - drop) to (FrontFace + run, TopAbovePlate).
+    return ((front - derived["FrontFace"]) * drop - (ceiling - values["TopAbovePlate"] + drop) * run) / math.hypot(run, drop)
 
 
 def knob_travel(values):

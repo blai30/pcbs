@@ -29,7 +29,7 @@ import tucking  # noqa: E402
 
 BED = 256.0
 # Changed one at a time to check that the model rebuilds.
-REBUILD = {"FoamPreload": 0.2, "PadSqueeze": 0.3, "PadThickness": 3.2, "FoamThickness": 3.5, "TabClearance": 0.25, "SeamOffset": 52.0, "LapSplitDepth": 20.25, "ShellClearance": 0.35, "PlateThickness": 1.5, "BarThickness": 6.0, "BarWidth": 32.0, "TongueThickness": 1.4, "HookClearance": 0.4}
+REBUILD = {"FoamPreload": 0.2, "PadSqueeze": 0.3, "PadThickness": 3.2, "FoamThickness": 3.5, "TabClearance": 0.25, "SeamOffset": 52.0, "LapSplitDepth": 20.25, "ShellClearance": 0.35, "PlateThickness": 1.5, "BarThickness": 6.0, "BarWidth": 32.0, "TongueThickness": 1.4, "HookClearance": 0.4, "FrontBevel": 3.5}
 # Checks that only run under the REBUILD changes that can affect them (and on the unchanged model). The
 # closing sweep depends on the clearances and on where the parting plane (the rim) sits. The halves are
 # only rebuilt and checked when the seams or the lap move, the plate's play only when the tab pockets change, and the
@@ -38,6 +38,8 @@ REBUILD_ONLY = {
     "check_closing": ("ShellClearance", "HookClearance", "PadThickness", "PadSqueeze", "PlateThickness"),
     "check_halves": ("SeamOffset", "LapSplitDepth"),
     "check_play": ("TabClearance",),
+    # Like the CNC check: the pad values thin the wall over the front pad pockets on purpose.
+    "check_front_bevel": ("FrontBevel",),
 }
 # Bodies the model must have.
 BODIES = ("Case", "Bottom", "Top") + layout.REFERENCE_BODIES
@@ -162,11 +164,11 @@ def plate_placement(values, derived):
     return Placement(Vector(derived["PlateX0"], derived["PlateY0"], derived["PlateZ0"]), Rotation(Vector(1, 0, 0), values["TypingAngle"]))
 
 
-def top_front_height(doc):
-    """Z of the top case's highest point at case Y 1.5 (just behind the front edge chamfer), on the center line."""
+def top_height(doc, y):
+    """Z of the top case's highest point at case Y, on the center line."""
     shape = doc.getObject("Top").Shape
     center = doc.getObject("Params").CaseWidth.Value / 2
-    line = Part.makeLine(Vector(center, 1.5, -5), Vector(center, 1.5, 80))
+    line = Part.makeLine(Vector(center, y, -5), Vector(center, y, 80))
     return max(point.z for point in (vertex.Point for vertex in shape.common(line).Vertexes))
 
 
@@ -736,6 +738,38 @@ def check_top_pads(top, frame, values, derived):
         missing = roof.Volume - overlap(roof, top)
         if missing > 0.01:
             fail("%s has no ceiling at PadPocketDepth (%.2f mm3 missing)" % (where, missing))
+
+
+def check_front_bevel(top, frame, values, derived):
+    # The front bevel is a flat face FrontBevelAngle from the desk, from FrontBevel back along the top to FrontBevelDrop
+    # down the front face, across the whole case.
+    angle = math.radians(values["FrontBevelAngle"])
+    normal = Vector(0, -math.sin(angle), math.cos(angle))
+    faces = [face for face in top.Faces if face.Surface.isPlanar() and face.normalAt(0, 0).isEqual(normal, 1e-6)]
+    if len(faces) != 1:
+        fail("the top case has %d front bevel faces, expected 1" % len(faces))
+        return
+    bevel = faces[0]
+    to_plate = frame.inverse()
+    points = [to_plate.multVec(vertex.Point) for vertex in bevel.Vertexes]
+    run = max(point.y for point in points) - derived["FrontFace"]
+    drop = values["TopAbovePlate"] - min(point.z for point in points)
+    if abs(run - values["FrontBevel"]) > 0.01 or abs(drop - derived["FrontBevelDrop"]) > 0.01:
+        fail("the front bevel runs %.2f back and %.2f down, expected %.2f and %.2f" % (run, drop, values["FrontBevel"], derived["FrontBevelDrop"]))
+    if bevel.BoundBox.XLength < derived["CaseWidth"] - 2 * values["CornerRadius"]:
+        fail("the front bevel is %.1f mm wide, it should run across the case" % bevel.BoundBox.XLength)
+    # The wall between the bevel and each front pad pocket keeps CNC_WALL (layout.front_bevel_wall).
+    ceiling = derived["ClampHeight"] + values["PadPocketDepth"]
+    walls = []
+    for (side, _), pad in zip(layout.tabs(), layout.pads()):
+        if side != "front":
+            continue
+        pocket = slab(pad.buffer(values["PadClearance"]), ceiling, derived["ClampHeight"], frame)
+        wall = pocket.distToShape(bevel)[0]
+        walls.append(wall)
+        if wall < layout.CNC_WALL - 0.01:
+            fail("the front bevel leaves %.2f mm over the top pad pocket at plate (%.1f, %.1f), needs %.1f" % (wall, pad.centroid.x, pad.centroid.y, layout.CNC_WALL))
+    print("front bevel: %d front pad pockets, thinnest wall %.3f" % (len(walls), min(walls)))
 
 
 def face_prism(outline, bottom, top, frame):
@@ -1424,6 +1458,8 @@ def check_fit(doc, values, changed=None):
         check_swap(top, frame, values)
     check_screws(bottom, top, frame, values, derived)
     check_top_pads(top, frame, values, derived)
+    if changed is None or changed in REBUILD_ONLY["check_front_bevel"]:
+        check_front_bevel(top, frame, values, derived)
     check_knob(bottom, top, frame, values, derived)
     check_indicators(top, frame, values, derived)
     check_strip(top, frame, values, derived)
@@ -1439,8 +1475,11 @@ def check_fit(doc, values, changed=None):
         check_tuck(doc, bottom, top)
     # The plain bounding box is padded around curved faces.
     bounds = doc.getObject("Case").Shape.optimalBoundingBox()
-    # Case Y 1.5 is behind the top chamfer, where the 7 degree top surface sits up to 0.18 mm higher.
-    for name, actual, expected, tolerance in (("width", bounds.XLength, derived["CaseWidth"], 0.05), ("front height", top_front_height(doc), values["FrontHeight"], 0.25)):
+    # The top surface runs back up from the top front edge (FrontHeight at case Y 0), so behind the front bevel it's
+    # that much higher.
+    probe = values["FrontBevel"] + 1
+    front_height = top_height(doc, probe) - probe * math.tan(math.radians(values["TypingAngle"]))
+    for name, actual, expected, tolerance in (("width", bounds.XLength, derived["CaseWidth"], 0.05), ("front height", front_height, values["FrontHeight"], 0.05)):
         if abs(actual - expected) > tolerance:
             fail("Case %s is %.2f, expected %.2f" % (name, actual, expected))
 

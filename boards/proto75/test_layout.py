@@ -200,6 +200,17 @@ def test_top_material_over_pads():
     assert VALUES["TopAbovePlate"] - DERIVED["ClampHeight"] - VALUES["PadPocketDepth"] >= 1.5
 
 
+def test_front_bevel():
+    # The bevel runs FrontBevelAngle from the desk: FrontBevel back along the top and FrontBevelDrop down the front face.
+    run, drop = VALUES["FrontBevel"], DERIVED["FrontBevelDrop"]
+    close(math.degrees(math.atan2(drop, run)) + VALUES["TypingAngle"], VALUES["FrontBevelAngle"])
+    close(drop, 2.73)
+    close(math.hypot(run, drop), 5.0, 0.05)
+    # It keeps CNC_WALL to the front pad pockets, and is about as big as it can be while it does.
+    assert layout.front_bevel_wall(VALUES) >= layout.CNC_WALL
+    assert layout.front_bevel_wall(dict(VALUES, FrontBevel=run + 0.05)) < layout.CNC_WALL
+
+
 def test_case_size():
     close(DERIVED["CaseWidth"], 335.825)
     # The top front edge is FrontHeight at case Y 0.

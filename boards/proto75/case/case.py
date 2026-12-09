@@ -15,6 +15,7 @@ import traceback
 import FreeCAD
 import FreeCADGui
 import Part
+import Sketcher
 from FreeCAD import Placement, Rotation, Vector
 from shapely import LineString, Point, box, unary_union
 from shapely.geometry.polygon import orient
@@ -573,12 +574,47 @@ def build_top(doc, case, values, seam=None):
         # Below the hook line, each side shell's end follows the bottom case's junction round.
         sketch = shell_end_sketch(body, "ShellEndRoundSketch", frame, values)
         add_pocket(body, "ShellEndRound", sketch)
+    add_front_bevel(body, frame, values)
     add_plate_pocket(body, frame)
     add_key_openings(doc, body, frame, values)
     add_indicators(body, frame)
     add_tongues(body, frame, values)
     add_hooks(body, frame, values, tooth=True)
     return body
+
+
+def add_front_bevel(body, frame, values):
+    """A flat bevel along the whole top front edge, FrontBevelAngle from the desk, FrontBevel back along the top and
+    FrontBevelDrop down the front face. It takes the front edge's chamfer with it and wraps around the plan corners.
+    The sketch stands in the plate frame's y-w plane with its origin on the top front edge, and the pocket runs
+    across the whole case."""
+    derived = layout.derive(values)
+    run, drop = values["FrontBevel"], derived["FrontBevelDrop"]
+    sketch = add_sketch(body, "FrontBevelSketch", frame, x="Params.CaseWidth / 2 - Params.PlateX0", y="Params.FrontFace", z="Params.TopAbovePlate")
+    # Sketch x, y, and normal are plate y, w, and x.
+    sketch.AttachmentOffset = Placement(sketch.AttachmentOffset.Base, Rotation(Vector(1, 1, 1), 120))
+    # A triangle over the edge: the bevel line, run on past the front face and the top, closed in the air beyond.
+    reach = 10.0
+    corner, back, low = Vector(-reach, reach, 0), Vector(run + reach * run / drop, reach, 0), Vector(-reach, -drop - reach * drop / run, 0)
+    builder = SketchBuilder()
+    over, bevel, front = builder.add([Part.LineSegment(corner, back), Part.LineSegment(low, back), Part.LineSegment(low, corner)])
+    on_front, on_top = builder.add([Part.Point(Vector(0, -drop, 0)), Part.Point(Vector(run, 0, 0))])
+    builder.join(over, bevel, "Coincident")
+    builder.join(bevel, front, "Coincident")
+    builder.join(front, over, "Coincident")
+    builder.constrain(Sketcher.Constraint("Horizontal", over))
+    builder.constrain(Sketcher.Constraint("Vertical", front))
+    builder.constrain(Sketcher.Constraint("DistanceX", over, 1, -1, 1, reach))
+    builder.constrain(Sketcher.Constraint("DistanceY", -1, 1, over, 1, reach))
+    # The bevel line passes through the front face FrontBevelDrop down and the top FrontBevel back.
+    builder.constrain(Sketcher.Constraint("PointOnObject", on_front, 1, -2))
+    builder.constrain(Sketcher.Constraint("DistanceY", on_front, 1, -1, 1, drop), "Params.FrontBevelDrop")
+    builder.constrain(Sketcher.Constraint("PointOnObject", on_front, 1, bevel))
+    builder.constrain(Sketcher.Constraint("PointOnObject", on_top, 1, -1))
+    builder.constrain(Sketcher.Constraint("DistanceX", -1, 1, on_top, 1, run), "Params.FrontBevel")
+    builder.constrain(Sketcher.Constraint("PointOnObject", on_top, 1, bevel))
+    builder.build(sketch)
+    add_pocket(body, "FrontBevel", sketch, "Params.CaseWidth + 20 mm", symmetric=True)
 
 
 def add_plate_pocket(body, frame):
