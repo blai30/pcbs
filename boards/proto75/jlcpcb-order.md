@@ -27,8 +27,8 @@ The plate is a separate order in the same cart (see [Switch plate](#switch-plate
 | Different Design | 1 | Default |
 | Delivery Format | Single PCB | Default. The board isn't panelized |
 | PCB Thickness | 1.6mm | Default. The plate and case expect it |
-| PCB Color | White | Default is Green |
-| Silkscreen | Black | Default is White. Switches to black on its own with a white board |
+| PCB Color | Red | Default is Green. The first order was red. White works too (the silkscreen then switches to black) |
+| Silkscreen | White | Default |
 | Material Type | FR4 TG135 | Default |
 | Surface Finish | ENIG | Default is OSP. ENIG gives flat pads for the QFN and the fine-pitch parts |
 | Gold Thickness | 1 U" | Default. Shows up once ENIG is picked |
@@ -81,7 +81,7 @@ Turn on the PCB Assembly switch.
 | PCBA Type | Standard | Default is Economic for some sizes. Standard has no part limits |
 | Assembly Side | Both Sides | Default is Top Side. 371 SMT parts are on the bottom. The top has 2 SMT parts (the boot and reset buttons, SW100 and SW101) and the through-hole encoder (SW83). Standard PCBA does SMT and THT on both sides |
 | PCBA Qty | 5 | Default. Each extra board adds its parts and soldering (setup, stencil, and extended part fees are once per order) |
-| Edge Rails/Fiducials | Added by Customer | Default is Added by JLCPCB, which adds two 5 mm rails (316.32 x 137.71 mm). There is no "No" option. The board keeps 5 mm clear on both long edges. JLCPCB can assemble it without rails. The board has its own fiducials, three per side (FID1 to FID3 on the bottom, FID4 to FID6 on the top) |
+| Edge Rails/Fiducials | Added by Customer | Default is Added by JLCPCB, which adds two 5 mm rails (316.32 x 137.71 mm). There is no "No" option. The board keeps 5 mm clear on both long edges. JLCPCB added the 5 mm rails on the first order anyway (V-cut, with the SMT fiducials and a serial QR code). The board has its own fiducials, three per side (FID1 to FID3 on the bottom, FID4 to FID6 on the top) |
 | Confirm Parts Placement | Yes | Default is No. Check the placement preview before production (see below) |
 | Stencil Storage | No | Default |
 | Fixture Storage | No | Default |
@@ -97,7 +97,7 @@ Turn on the PCB Assembly switch.
 | Conformal Coating | No | Default |
 | Packaging | Antistatic bubble film | Default |
 | Special stencil | No | Default |
-| Depanel boards & edge rail before delivery | No | Default. There are no rails to remove |
+| Depanel boards & edge rail before delivery | Yes | Default is No. JLCPCB adds rails anyway, and Yes ($3.31 on the first order) has them removed before shipping. Set after payment under Advanced Options |
 | Solder Paste | High temp. | Default (lead-free) |
 | Flying Probe Test | No | Default |
 | Nitrogen reflow soldering | No | Default |
