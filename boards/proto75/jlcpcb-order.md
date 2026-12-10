@@ -1,6 +1,6 @@
 # JLCPCB order
 
-Every field on JLCPCB's PCB + assembly quote form, top to bottom. The Notes column says when a field is left at the form's default, or what the default was when it's changed. The board has never been ordered. Nothing here is confirmed against the live form yet.
+Every field on JLCPCB's PCB + assembly quote form, top to bottom. The Notes column says when a field is left at the form's default, or what the default was when it's changed. The first order (5 assembled PCBs and 5 FR4 plates) was placed with these settings on 2026-12-09.
 
 Upload from `build/fab/` (run `scripts/fab.py` first):
 
@@ -119,7 +119,7 @@ SW1-SW82: coordinates are the socket body center. SW83: shaft center.
 U2 and U4: pin 1 at the silkscreen triangle. Turned 180 degrees they short power to GND.
 ```
 
-SW83's through-hole pads are 3 to 4.4 mm from LED83 to LED85 on the bottom, under the 5 mm JLCPCB wants around a wave-soldered part. Hand soldering avoids that. If JLCPCB sends a DFM question about it, answer with the same. The 1.5 mm lead trim keeps SW83's leads clear of the case foam under the board. The hotswap sockets stand 1.85 mm tall.
+SW83's through-hole pads are 3 to 4.4 mm from LED83 to LED85 on the bottom, under the 5 mm JLCPCB wants around a wave-soldered part. Hand soldering avoids that. If JLCPCB sends a DFM question about it, answer with the same. The 1.5 mm lead trim keeps SW83's leads clear of the case foam under the board. The hotswap sockets stand 1.85 mm tall. On the first order JLCPCB replied it can't promise the 1.5 mm (about 3 mm either way). The answer was to trim as short as possible, 3.5 mm at most, and clip anything longer by hand.
 
 ## BOM and placement
 

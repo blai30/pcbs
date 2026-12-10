@@ -1,6 +1,6 @@
 # Proto75
 
-Proto75 (placeholder name) is a 75% keyboard built from scratch, with a plate gasket mount and a case that opens from the top. The case follows CNC rules (1.5 mm inside corner radius, 1.5 mm thinnest wall) and is prototyped on a 3D printer. It's an experiment first, and it may never get ordered.
+Proto75 (placeholder name) is a 75% keyboard built from scratch, with a plate gasket mount and a case that opens from the top. The case follows CNC rules (1.5 mm inside corner radius, 1.5 mm thinnest wall) and is prototyped on a 3D printer. It's an experiment first. The first run (5 assembled PCBs and 5 FR4 plates) was ordered from JLCPCB on 2026-12-09.
 
 ![Assembled case](case/images/assembled.png)
 
@@ -424,7 +424,8 @@ Switches swap in the case with the keycaps off. Opening reverses it. Take the kn
 
 ## Open items
 
-- JLCPCB placement rotations for SW83, SW100, SW101, J1, Y1, the LEDs, and the diodes aren't confirmed yet. SW100 and SW101 have no offset. An earlier board (v1.0.0) was built with the same part on its top at rotation 0. Check them in the placement preview ([jlcpcb-order.md](jlcpcb-order.md))
+- JLCPCB placement rotations looked right in the final placement preview, but JLCPCB confirms placement only during production. Check SW83, SW100, SW101, J1, Y1, the LEDs, and the diodes on the assembled boards
+- JLCPCB can't promise the 1.5 mm encoder lead trim (about 3 mm either way). The case has 3.85 mm under the PCB at the encoder at the ledge stop. Clip any lead or lug longer than 2 mm on the assembled boards. The PEC11R lug length isn't checked against the datasheet
 - JLCPCB publishes no web rule for drilled NPTH holes. The 1.5 mm is our own margin
 - The light pipe slip fit (0.1 mm per side) and the cable's 1.6 mm thickness are untested
 - 2.4 mm PORON in a self-adhesive version isn't confirmed. If it can't be had, the squeeze depends only on the pad thickness (2.0 mm gives about 20%)
