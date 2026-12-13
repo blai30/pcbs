@@ -7,7 +7,7 @@ QMK firmware for the Fuji75 RGB, a replacement hotswap PCB for the Sakura Worksh
 
 ## Building
 
-This folder is a QMK keyboard folder. Link it into a QMK checkout as `fuji75_rgb` once.
+This folder is a QMK keyboard folder. Link it into a QMK checkout as `fuji75_rgb` once. The link points back here, so the source only lives in this repo.
 
 Windows (PowerShell):
 
@@ -27,7 +27,7 @@ Then build in QMK MSYS (or any shell with the `qmk` CLI):
 qmk compile -kb fuji75_rgb -km default
 ```
 
-The firmware file is `fuji75_rgb_default.uf2` in the QMK checkout's root.
+The firmware file is `fuji75_rgb_default.uf2` in the QMK checkout's root (eg. `~/qmk_firmware/fuji75_rgb_default.uf2`), not in this repo. Each build overwrites it.
 
 ## Flashing
 
@@ -62,7 +62,7 @@ They only show while RGB is on (Fn+Insert). On v1.1.0 the LEDs also lose power w
 
 Holding Fn turns off every key without an Fn action. The keys that stay lit are colored by what they do:
 
-- Red: firmware (bootloader, keyboard lock, debug)
+- Red: firmware (bootloader, Key Lock, debug)
 - Yellow: system and navigation (Print Screen, Scroll Lock, Pause, Home, End)
 - Green: numpad and Num Lock
 - Blue: media and volume

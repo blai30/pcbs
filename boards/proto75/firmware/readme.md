@@ -7,7 +7,7 @@ QMK firmware for the Proto75, a 75% keyboard with an RP2040, per-key RGB, a knob
 
 ## Building
 
-This folder is a QMK keyboard folder. Link it into a QMK checkout as `proto75` once.
+This folder is a QMK keyboard folder. Link it into a QMK checkout as `proto75` once. The link points back here, so the source only lives in this repo.
 
 Windows (PowerShell):
 
@@ -27,7 +27,7 @@ Then build in QMK MSYS (or any shell with the `qmk` CLI):
 qmk compile -kb proto75 -km default
 ```
 
-The firmware file is `proto75_default.uf2` in the QMK checkout's root.
+The firmware file is `proto75_default.uf2` in the QMK checkout's root (eg. `~/qmk_firmware/proto75_default.uf2`), not in this repo. Each build overwrites it.
 
 The layouts in `keyboard.json` and `proto75-via.json` come from `scripts/firmware.py`. Run it after changing `layout.py`, `matrix.json`, or the LED chain.
 
